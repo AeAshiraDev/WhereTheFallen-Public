@@ -41,3 +41,46 @@
 .game-options-grid button { min-width: 4.4rem; }
 .game-options p { margin: .25rem 0; color: #d7cfd5; font-size: .9rem; }
 .game-options .game-options-status { min-height: 1.3em; color: #fcdff7; }
+
+
+.game-options #options-video .video-option-group + .video-option-group {
+  margin-block-start:.52rem;
+  padding-block-start:.48rem;
+  border-block-start:1px solid #7494ae50;
+}
+.game-options #options-video .video-option-group h3 {
+  margin:0 0 .25rem;
+  color:#ffdb9e;
+  font-size:.92rem;
+}
+.game-options #options-video .video-option-group label { min-height:2.35rem; }
+.game-options #options-video .video-option-group label > select {
+  flex:0 1 15rem;
+  inline-size:min(15rem,54%);
+  min-inline-size:0;
+}
+.game-options #options-video .video-option-group label > input[type=checkbox] { flex:none; margin-inline-end:.25rem; }
+.game-options #options-video .video-option-group small { display:block; margin:.02rem 0 .38rem; line-height:1.35; }
+@media(max-width:450px){
+ .game-options #options-video .video-option-group label { font-size:.91rem; gap:.35rem; }
+ .game-options #options-video .video-option-group label > select { padding-inline:.35rem; font-size:.85rem; }
+}
+
+.game-options .options-more{
+  min-width:0; padding:.65rem .45rem .45rem;
+  border:1px solid #58708c; border-radius:.3rem;
+}
+.game-options .options-more h3{margin:0 0 .5rem;padding-inline:.15rem;font-size:.92rem;color:#ffdb9e}
+.game-options .options-profile-link{display:block;width:100%;min-height:44px;margin-top:.55rem}
+
+/* Keep the Profile name label and field on one row, like other settings. */
+.game-options #options-user label:has(> [data-player-name]){
+  gap:.65rem;white-space:nowrap;min-height:2.5rem;margin-bottom:.35rem;
+}
+.game-options #options-user [data-player-name]{
+  box-sizing:border-box;flex:0 1 15rem;width:min(15rem,62%);max-width:62%;min-height:2.35rem;
+  padding:.35rem .65rem;font:inherit;line-height:1.25;
+}
+@media(max-width:450px){
+  .game-options #options-user [data-player-name]{font-size:16px}
+}

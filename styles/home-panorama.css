@@ -1,0 +1,91 @@
+/* Launcher home: a left rail for play/character, the panorama as the main view. */
+body.azure-ui.field-journal #intro-panel.intro-panel:is(:not([data-title-page]),[data-title-page=home]):not([hidden]){
+  --home-rail:clamp(14.5rem,22vw,26rem);
+  --home-gutter:clamp(.9rem,2.1vw,2.4rem);
+  position:absolute; inset:0; transform:none; box-sizing:border-box;
+  width:100%; max-width:none; height:100%; max-height:none;
+  display:grid; grid-template-columns:var(--home-rail) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr);
+  align-items:center; column-gap:0; row-gap:0; padding:0;
+  overflow:auto; isolation:isolate; pointer-events:none;
+  background:linear-gradient(180deg,#09142186 0%,transparent 28%,transparent 75%,#09142165 100%) right top / calc(100% - var(--home-rail)) 100% no-repeat!important;
+  border:0!important; border-radius:0!important; box-shadow:none!important; backdrop-filter:none;
+}
+#intro-panel:is(:not([data-title-page]),[data-title-page=home])::before{
+  content:""; grid-area:1/1/-1/2; align-self:stretch; z-index:-1;
+  pointer-events:none; border-right:1px solid #8db0d45c;
+  background:linear-gradient(180deg,#0e1d32b8,#0e1b2be6);
+}
+#intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #intro-title{
+  grid-area:1/2; place-self:start center; z-index:1; margin:max(1.25rem,5dvh,env(safe-area-inset-top)) var(--home-gutter) 0;
+  padding:0; font-size:clamp(2rem,4.5vw,5.4rem); line-height:1.08; text-align:center; overflow-wrap:anywhere;
+}
+#intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #intro-title em{font-size:inherit!important}
+#intro-panel:is(:not([data-title-page]),[data-title-page=home]) > .intro-dashboard{display:none}
+#intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #title-navigation:not([hidden]){
+  grid-area:2/1; display:grid; grid-template-columns:minmax(0,1fr); gap:.45rem;
+  box-sizing:border-box; justify-self:center; align-self:start;
+  width:calc(100% - 2 * var(--home-gutter)); max-width:19.5rem;
+  margin:0; padding:0 0 .85rem; pointer-events:auto;
+}
+body.azure-ui.field-journal #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #title-navigation > button{
+  grid-column:1; min-height:clamp(2.6rem,5.25dvh,3.1rem);
+  text-align:left; padding-inline:.85rem; white-space:normal;
+}
+/* The character is drawn on terrain; this aside only anchors Dressing Room. */
+#intro-panel:is(:not([data-title-page]),[data-title-page=home]) > .title-avatar{
+  grid-area:3/2/5/3; place-self:end end; width:min(14rem,30%); pointer-events:auto;
+  margin:0 max(var(--home-gutter),env(safe-area-inset-right)) max(1.25rem,5dvh,env(safe-area-inset-bottom)) 0;
+}
+body.azure-ui.field-journal #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > .title-avatar button{width:100%;min-height:42px}
+#intro-panel .title-patches{display:none}
+#intro-panel:is(:not([data-title-page]),[data-title-page=home]) > .title-patches{
+  display:block; grid-area:3/2/5/3; place-self:end start;
+  width:min(26rem,calc(60% - 2 * var(--home-gutter))); min-width:0; box-sizing:border-box;
+  margin:0 var(--home-gutter) max(1.25rem,5dvh,env(safe-area-inset-bottom));
+  padding:.8rem 1rem; color:#eef5fd; background:#0f1e31cc; border:1px solid #7d9bb176; border-radius:.28rem;
+  pointer-events:auto; text-align:left;
+}
+#title-patch-heading{margin:0 0 .45rem; padding:0 0 .4rem; border-bottom:1px solid #7794b174; color:#ffdda3; font-size:1rem}
+#title-patch-body{margin:0; color:#e4eff9; font:inherit; font-size:.86rem; line-height:1.48; white-space:pre-wrap; overflow-wrap:anywhere; max-height:min(18dvh,8rem); overflow:auto; overscroll-behavior:contain; user-select:text}
+#title-patch-body:focus-visible{outline:2px solid #efcf89;outline-offset:3px}
+
+@media(max-width:680px){
+  body.azure-ui.field-journal #intro-panel.intro-panel:is(:not([data-title-page]),[data-title-page=home]):not([hidden]){
+    --home-gutter:clamp(.6rem,3.2vw,1rem);
+    grid-template-columns:minmax(8.2rem,43%) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto minmax(0,.65fr) auto;
+    gap:.45rem; padding:max(.8rem,3dvh,env(safe-area-inset-top)) max(var(--home-gutter),env(safe-area-inset-right)) max(.7rem,env(safe-area-inset-bottom)) max(var(--home-gutter),env(safe-area-inset-left));
+    background-size:100% 28dvh!important;
+  }
+  #intro-panel:is(:not([data-title-page]),[data-title-page=home])::before{content:none}
+  body.azure-ui.field-journal #intro-panel.intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #intro-title{
+    grid-area:1/1/2/-1; margin:0; font-size:clamp(1.45rem,7.7vw,3.25rem)!important;
+  }
+  #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #title-navigation:not([hidden]){
+    grid-area:3/1; width:100%; max-width:none; align-self:center; padding:.35rem 0;
+  }
+  #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > .title-avatar{grid-area:5/2; width:min(100%,11rem); margin:0}
+  #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > .title-patches{grid-area:5/1; width:100%; margin:0; padding:.6rem}
+  #title-patch-body{max-height:12dvh}
+}
+@media(max-height:460px){
+  #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #intro-title{margin-top:.65rem}
+  #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #title-navigation:not([hidden]){gap:.25rem; margin-top:.4rem; padding-top:.4rem}
+  body.azure-ui.field-journal #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #title-navigation > button{min-height:36px}
+}
+@media(forced-colors:active){
+  #intro-panel:is(:not([data-title-page]),[data-title-page=home])::before,
+  #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > .title-patches{background:Canvas; color:CanvasText; border-color:CanvasText}
+  #title-patch-heading,#title-patch-body{color:CanvasText}
+}
+/* The global scene shade also covers the shared canvas. Home already shades
+   the panorama in its own right-hand column, so leave the preview unfiltered. */
+.game-shell:has(> #intro-panel:is(:not([data-title-page]),[data-title-page=home]):not([hidden])) > #shade{background:none}
+
+/* Invisible hit area follows the projected model without blocking the menu. */
+#title-world-spin{position:absolute; z-index:0; pointer-events:auto; touch-action:none; user-select:none; cursor:grab}
+#title-world-spin[hidden]{display:none}
+#title-world-spin[data-dragging=true]{cursor:grabbing}
+#title-world-spin:focus-visible{outline:2px solid #efd18f; outline-offset:-2px; border-radius:.35rem}
+#intro-panel:is(:not([data-title-page]),[data-title-page=home]) > :is(#title-navigation,.title-avatar,.title-patches){z-index:1}

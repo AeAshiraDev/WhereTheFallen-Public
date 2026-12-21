@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="./styles/vehicle-selection.css?v=preview1-palette1" />
     <link rel="stylesheet" href="./styles/skills.css?v=roomskills2-palette1" />
     <link rel="stylesheet" href="./styles/skill-meters.css?v=armor1" />
-    <link rel="stylesheet" href="./styles/game-options.css?v=1-palette1" />
+    <link rel="stylesheet" href="./styles/game-options.css?v=1-palette1-videogroups1-more1-name1" />
     <link rel="stylesheet" href="./styles/game-chat.css?v=complete1" />
     <link rel="stylesheet" href="./styles/world-map.css?v=routepin1-palette1" />
     <style>.art-studio-link{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}</style>
@@ -58,14 +58,15 @@
 </style>
     <link rel="stylesheet" href="./styles/fallensignal.css?v=1" />
     <link rel="stylesheet" href="./styles/game-menus.css?v=38-menu-basics" />
-    <link rel="stylesheet" href="./styles/java-menu-layout.css?v=6" />
+    <link rel="stylesheet" href="./styles/java-menu-layout.css?v=7-tools" />
     <link rel="stylesheet" href="./styles/npc-menu.css?v=13-recipe-preview-overhead1-npcbag2" />
     <link rel="stylesheet" href="./styles/field-journal.css?v=field-journal3" />
     <link rel="stylesheet" href="./styles/azure-expedition.css?v=azure-expedition2">
     <link rel="stylesheet" href="./styles/world-topbar.css?v=inventory-profile3">
     <link rel="stylesheet" href="./styles/inventory-fit.css?v=fit19">
-    <link rel="stylesheet" href="./styles/fallen-theme.css?v=8">
+    <link rel="stylesheet" href="./styles/fallen-theme.css?v=10">
   <style>#action-reticle{position:fixed;z-index:7;width:13px;height:13px;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #ffd674;box-shadow:0 0 0 1px #101019,0 0 9px #f4bb5e93;pointer-events:none}#action-reticle[hidden],.touch-buttons [hidden]{display:none!important}.touch-buttons:has([data-touch=actionDodge]:not([hidden])) [data-touch=actionDodge]{grid-area:1/1}.touch-buttons:has([data-touch=actionDodge]:not([hidden])) [data-touch=actionLock]{grid-area:1/2}.touch-buttons:has([data-touch=actionDodge]:not([hidden])) [data-touch=break]{grid-area:2/1}.touch-buttons:has([data-touch=actionDodge]:not([hidden])) [data-touch=place]{grid-area:3/1}.touch-buttons:has([data-touch=actionDodge]:not([hidden])) [data-touch=jump]{grid-area:2/2/4/3}</style>
+    <link rel="stylesheet" href="./styles/home-panorama.css?v=13-spin">
   </head>
   <body class="wildgrid-game field-journal azure-ui">
     <section id="load-screen" aria-labelledby="load-heading" data-phase="indeterminate" tabindex="-1">
@@ -202,9 +203,13 @@
           <button class="secondary-button open-options-button" type="button">Options</button>
           <button class="secondary-button" type="button" data-title-view="tools">Add-ons &amp; Tools</button>
         </nav>
+        <div id="title-world-spin" role="slider" tabindex="0" aria-label="Rotate character" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" hidden></div>
         <aside class="title-avatar" aria-label="Character">
-          <div id="title-avatar-stage" role="img" aria-label="Current character preview" data-locale-ignore><span aria-hidden="true"></span></div>
           <button class="secondary-button" type="button" data-model-menu aria-haspopup="dialog">Dressing Room</button>
+        </aside>
+        <aside class="title-patches" aria-labelledby="title-patch-heading" data-locale-ignore>
+          <h2 id="title-patch-heading">Patch Notes</h2>
+          <p id="title-patch-body" tabindex="0" aria-labelledby="title-patch-heading">No patch notes yet.</p>
         </aside>
         <div class="intro-dashboard">
 <section class="title-view" id="title-single" hidden><h2 tabindex="-1">Select World</h2><div class="title-pane-scroll">        <p class="title-world-label" id="title-world-label">World</p>
@@ -219,6 +224,7 @@
           <div class="world-picker"><label for="world-select-creative">Creative worlds</label><select id="world-select-creative"></select><button id="world-delete-creative" class="world-delete-button" type="button" aria-label="Delete selected Creative world" title="Delete selected world" disabled>Delete</button></div>
         </div>
         <p id="world-list-status" class="model-status" role="status"></p>
+        <p class="model-status" role="status" id="backup-export-status"></p>
 
         <div class="title-world-adapters" hidden>
           <button class="primary-button" id="survival-enter-button" type="button" disabled>Play Survival</button>
@@ -231,28 +237,17 @@
           <button class="secondary-button" type="button" id="title-edit" disabled>Edit</button>
           <button class="secondary-button" type="button" id="title-delete" disabled>Delete</button>
           <button class="secondary-button" type="button" id="title-world-import" data-world-import aria-haspopup="dialog">Import World</button>
+          <button class="secondary-button" id="backup-download" type="button">Export worlds</button>
           <button class="secondary-button" type="button" data-title-view="home">Cancel</button>
         </div></section>
 <section class="title-view" id="title-create" hidden><h2 tabindex="-1">Create New World</h2><div class="java-create-tabs" role="tablist" aria-label="World setup"><button type="button" role="tab" id="world-tab-game" aria-controls="world-setup-game" aria-selected="true" tabindex="0">Game</button><button type="button" role="tab" id="world-tab-world" aria-controls="world-setup-world" aria-selected="false" tabindex="-1">World</button><button type="button" role="tab" id="world-tab-more" aria-controls="world-setup-more" aria-selected="false" tabindex="-1">More</button></div><div class="title-pane-scroll"><section class="model-tools" id="new-world"><form id="new-world-form" class="world-create"><div class="java-setup-fields" id="world-setup-game" role="tabpanel" aria-labelledby="world-tab-game"><label>World name <input id="new-world-name" maxlength="48" placeholder="New world"></label><label>Game Mode <select id="new-world-mode"><option value="survival">Survival</option><option value="creative">Creative</option></select></label></div><div class="java-setup-fields" id="world-setup-world" role="tabpanel" aria-labelledby="world-tab-world" hidden><label>World Type <select id="new-world-terrain"><option value="frontier-1024-v1">Default</option><option value="flat-v2">Flat</option></select></label><label>Seed <input id="new-world-seed" spellcheck="false" maxlength="96" placeholder="Leave blank to randomize"></label></div><div class="java-setup-fields" id="world-setup-more" role="tabpanel" aria-labelledby="world-tab-more" hidden><p>To restore an existing world, import a backup instead of creating a new one.</p><button class="secondary-button" type="button" data-world-import aria-haspopup="dialog">Import World</button></div><output id="new-world-status" role="status"></output></form></section></div><div class="world-menu title-pane-footer"><button class="primary-button" type="submit" form="new-world-form">Create New World</button><button class="secondary-button" type="button" data-title-view="single">Cancel</button></div></section>
-<section class="title-view" id="title-tools" hidden><h2 tabindex="-1">Add-ons &amp; Tools</h2><div class="title-pane-scroll">        <section class="model-tools">
-        <button class="secondary-button" type="button" data-model-menu aria-haspopup="dialog">Player appearance</button>
-        <section class="model-tools"><h3>World backups</h3>
-          <p class="model-status">World saves live in this browser. Export before moving to another machine.</p>
-          <button class="secondary-button" id="backup-download" type="button">Export worlds</button>
-          <button class="secondary-button" type="button" data-world-import aria-haspopup="dialog">Import World</button>
-          <p class="model-status" role="status" id="backup-export-status"></p>
-        </section>
-        <section class="model-tools"><h3>Model tools</h3>
-        <div class="library-model-picker">
-          <select aria-label="Web CPM model" disabled><option value="">Loading web models…</option></select>
-          <button class="secondary-button load-library-model" type="button" disabled>Use model</button>
-        </div>
-        <button class="secondary-button choose-model-button" type="button">Open CPM file…</button>
-        <p class="model-status" id="model-status" role="status" data-avatar-status>No model selected · choose a local .cpmproject or .cpmmodel file.</p>
-        <input id="model-file" type="file" accept=".cpmproject,.cpmmodel" hidden />
-        <a class="crowd-link" href="./crowd.html">CPM Crowd Lab</a></section>          <a class="secondary-button art-studio-link" href="./asset-studio.html?v=mobglow1" target="_blank" rel="noopener">Asset Studio</a>
-        </section>
-</div><div class="world-menu title-pane-footer"><button class="secondary-button" type="button" data-title-view="home">Back</button></div></section>
+<section class="title-view" id="title-tools" hidden>
+  <h2 tabindex="-1">Add-ons &amp; Tools</h2>
+  <div class="title-pane-scroll">
+    <a class="secondary-button art-studio-link" href="./asset-studio.html?v=mobglow1" target="_blank" rel="noopener">Asset Studio</a>
+  </div>
+  <div class="world-menu title-pane-footer"><button class="secondary-button" type="button" data-title-view="home">Back</button></div>
+</section>
 <section class="title-view" id="title-multi" hidden><h2 tabindex="-1">Multiplayer</h2><div class="title-pane-scroll">          <p id="room-exit-note" role="status" hidden>You left the online world.</p>
         <section class="model-tools" id="room-lobby">
           <h3 hidden>Multiplayer</h3>
@@ -478,6 +473,7 @@
         <p id="avatar-scope">Your personal appearance is remembered in this browser for both modes. Local CPM files stay on this device.</p>
         <p class="model-status room-avatar-hint">Web models and CPM animations are visible to the room. Sharing gives current and later room members a copy.</p>
         <section class="avatar-cpm-picker" id="avatar-cpm-panel" aria-labelledby="avatar-cpm-heading" hidden>
+        <input id="model-file" type="file" accept=".cpmproject,.cpmmodel" hidden>
         <h3 class="avatar-cpm-title" id="avatar-cpm-heading">CPM models</h3>
         <p class="model-status" id="avatar-status" role="status" data-avatar-status>Default explorer appearance is active.</p>
         <div class="library-model-picker avatar-web-picker">
@@ -827,7 +823,7 @@
     <div id="wg-build-label" aria-label="Where the Fallen build and update date"></div>
     <script src="./locales/i18n.js?v=4"></script>
     <script>
-      window.wildgridLoading.start({source:"./src/app/main.js?v=variedcaves1-voicemesh1-combinations1-roomroutes2-driver1-resident1-roomskills1-roomchest1-chestlock1-bramble1-gear1-shiftbind2-noselect1-builddrag3d1-skybase1-sunaxis1-avatarsun1-walkcam1-rideheight1-docklift2-wheelclearance1-pausemenu1-pausemenu2-hostinfo1-returnfix1-widemenu1-roomrows1-joinonly1-worldcards1-worldcarddate1-worldeditor1-holddelete1-worldimport1-blockuv1-overworld1024-flat200-mountainranges2-flightopen1-skyposes1-dockmargin1-skywhale6-mobground1-publishedart1-foley13-footsteps1-walkcam2-optionsaudit1-medieval-sites1-place1-wheel1-creaturecalls1-mute1-norepeat1-art2-mobpath2-forge3-crosspose3-arrows1-3d-straightlimb1-action1-doll1-smoothsun1-halfdays1-decorloot1-frontier1-idleorbit2-fpsneck2-actiondefault1-meleeguard2-shotguard1-orbitneck3-exportdelete1-clouddefault1-clouddepth1-cloudlod1-groundmatch1-faractors1-pixelgrid1-astra-tiles2-anomaly4-wave3-portal-items1-hook1-portalclear1-pair1-three1-warptest1-random1-studiocatalog1-mobglow1-weather2-snowhorizon1-bakesky1-windfog1-tilemip1-zone2-treefall1-blob2-crown1-lean1-resume1-drop1-merge4-orbit-recenter1-fps-body-align1-weather-mist2-station-display4-inventory-mini2-repair2-shield1-food-preview1-craft-flow2-chest-hit1-fade-range3-chest-place4-inbound5-building1-preview2-zfix3-shapeao1-connected-glass1-lock-solo2-lava-wade1-amber-corners2-wash-seam1-lava-swim-pixel1-fall-streak2-lava-gen3-edge-depth2-fall-bottom1-lava-flow-save1-contact1-idle-gen1-vista-index1-raw-submit1-physical1-gl2a-nearindex1-facecache1-solidcull1-pcf1-chunkscan1-cavelight1-localflood1-skycols1-perf1080p1-meshassembly1-spawn14ms1-nearindexunroll1-shadowreuse1-lodfast1-camlead1-workload2-meshlightcode1-vertpages1-vertpool1-waterfinish1-watercorners1-waterindex1-waterclarity1-watersheen1-waterfolds2-blueswell2-ocean3-swim2-wake1-player-npc1-companion1-npc-portal1-npc-fetch1-npc-menu1-npc-save1-npc-lamp1-npc-watch1-npc-track1-npc-go1-npc-name1-npc-formation1-npc-safety1-npc-recall1-npc-status1-npc-map-labels1-npc-map-tap1-npc-map-order1-npc-door1-npc-door-group1-npc-map-path1-npc-behavior1-npc-colony1-npc-team1-npc-resume1-npc-queue1-npc-clearstock1-npc-workstatus1-npc-repair1-npc-stock-priority1-npc-stock-manager1-npc-ground-stock1-npc-chest-only1-npc-chest-area1-npc-stock-exact1-npc-stock-list1-npc-stock-name1-npc-ore-target1-npc-wood-target1-npc-work-area1-npc-resource-grid1-npc-chest-settings-panel1-npc-craft-stations1-npc-repair-site1-npc-work-detail1-npc-repair-stock1-npc-repair-setup1-npc-chest-detour1-npc-survey-retry1-npc-basic-blocks1-npc-full-orders1-npc-menu-theme1-npc-item-review1-npc-recipe-preview1-npc-batch-order1-npc-quota-scope1-menu-basics1-java-layout1-wardrobe1-less-copy1-creative-pack1-topbar1-fullinv1-slot45-flat1-wardrobe10-profile1-grid50-spin500-ready2-discovery1-skins2-look2-icons1-hints1-hud1-npc2-flight1-survey3-supply1-near1-mergefx1-groundwork1-treeclear1-visibleflight1-settle2-workpose1-stonecraft1-npcbag2-passivedecor1-autosapling1-paceguard1-stoneboot2-chestfx2-chestdelta1-anglelock1-delta1600-growjava1-woodfaces2-stackedcounts1-worldlabels5-saplingclear1-itemicon1-workerloot1-nearscan2-haul24-flow1-woodaim1-pileprogress1-stackroute1-pileid2-seam1-areatimber1-pileboundary1",bundle:"./assets/client/wildgrid.8ee53651772c.js",updated:"2026-12-21"});
+      window.wildgridLoading.start({source:"./src/app/main.js?v=variedcaves1-voicemesh1-combinations1-roomroutes2-driver1-resident1-roomskills1-roomchest1-chestlock1-bramble1-gear1-shiftbind2-noselect1-builddrag3d1-skybase1-sunaxis1-avatarsun1-walkcam1-rideheight1-docklift2-wheelclearance1-pausemenu1-pausemenu2-hostinfo1-returnfix1-widemenu1-roomrows1-joinonly1-worldcards1-worldcarddate1-worldeditor1-holddelete1-worldimport1-blockuv1-overworld1024-flat200-mountainranges2-flightopen1-skyposes1-dockmargin1-skywhale6-mobground1-publishedart1-foley13-footsteps1-walkcam2-optionsaudit1-medieval-sites1-place1-wheel1-creaturecalls1-mute1-norepeat1-art2-mobpath2-forge3-crosspose3-arrows1-3d-straightlimb1-action1-doll1-smoothsun1-halfdays1-decorloot1-frontier1-idleorbit2-fpsneck2-actiondefault1-meleeguard2-shotguard1-orbitneck3-exportdelete1-clouddefault1-clouddepth1-cloudlod1-groundmatch1-faractors1-pixelgrid1-astra-tiles2-anomaly4-wave3-portal-items1-hook1-portalclear1-pair1-three1-warptest1-random1-studiocatalog1-mobglow1-weather2-snowhorizon1-bakesky1-windfog1-tilemip1-zone2-treefall1-blob2-crown1-lean1-resume1-drop1-merge4-orbit-recenter1-fps-body-align1-weather-mist2-station-display4-inventory-mini2-repair2-shield1-food-preview1-craft-flow2-chest-hit1-fade-range3-chest-place4-inbound5-building1-preview2-zfix3-shapeao1-connected-glass1-lock-solo2-lava-wade1-amber-corners2-wash-seam1-lava-swim-pixel1-fall-streak2-lava-gen3-edge-depth2-fall-bottom1-lava-flow-save1-contact1-idle-gen1-vista-index1-raw-submit1-physical1-gl2a-nearindex1-facecache1-solidcull1-pcf1-chunkscan1-cavelight1-localflood1-skycols1-perf1080p1-meshassembly1-spawn14ms1-nearindexunroll1-shadowreuse1-lodfast1-camlead1-workload2-meshlightcode1-vertpages1-vertpool1-waterfinish1-watercorners1-waterindex1-waterclarity1-watersheen1-waterfolds2-blueswell2-ocean3-swim2-wake1-player-npc1-companion1-npc-portal1-npc-fetch1-npc-menu1-npc-save1-npc-lamp1-npc-watch1-npc-track1-npc-go1-npc-name1-npc-formation1-npc-safety1-npc-recall1-npc-status1-npc-map-labels1-npc-map-tap1-npc-map-order1-npc-door1-npc-door-group1-npc-map-path1-npc-behavior1-npc-colony1-npc-team1-npc-resume1-npc-queue1-npc-clearstock1-npc-workstatus1-npc-repair1-npc-stock-priority1-npc-stock-manager1-npc-ground-stock1-npc-chest-only1-npc-chest-area1-npc-stock-exact1-npc-stock-list1-npc-stock-name1-npc-ore-target1-npc-wood-target1-npc-work-area1-npc-resource-grid1-npc-chest-settings-panel1-npc-craft-stations1-npc-repair-site1-npc-work-detail1-npc-repair-stock1-npc-repair-setup1-npc-chest-detour1-npc-survey-retry1-npc-basic-blocks1-npc-full-orders1-npc-menu-theme1-npc-item-review1-npc-recipe-preview1-npc-batch-order1-npc-quota-scope1-menu-basics1-java-layout1-wardrobe1-less-copy1-creative-pack1-topbar1-fullinv1-slot45-flat1-wardrobe10-profile1-grid50-spin500-ready2-discovery1-skins2-look2-icons1-hints1-hud1-npc2-flight1-survey3-supply1-near1-mergefx1-groundwork1-treeclear1-visibleflight1-settle2-workpose1-stonecraft1-npcbag2-passivedecor1-autosapling1-paceguard1-stoneboot2-chestfx2-chestdelta1-anglelock1-delta1600-growjava1-woodfaces2-stackedcounts1-worldlabels5-saplingclear1-itemicon1-workerloot1-nearscan2-haul24-flow1-woodaim1-pileprogress1-stackroute1-pileid2-seam1-areatimber1-pileboundary1-menucamera1-auto1-videogroups1-more1-tools1-daystrike1-titleworld1-lowshot1-turn1",bundle:"./assets/client/wildgrid.be7d2ca61bd4.js",updated:"2026-12-21"});
     </script>
 <div id="voice-hud" role="status" hidden></div>
     <dialog id="room-players-dialog" aria-labelledby="wg-player-title">
@@ -847,18 +843,8 @@
       <footer><button type="button" data-players-invite>Copy invite</button><output role="status"></output></footer>
     </dialog>
     <script type="module" src="./src/ui/title-menu.js?v=16"></script>
-    <script type="module" src="./src/ui/home-avatar.js?v=orbit4"></script>
+    <script type="module" src="./src/ui/menu-tone.js?v=1"></script>
+    <script type="module" src="./src/ui/home-avatar.js?v=orbit9-spin"></script>
+    <script type="module" src="./src/ui/home-patch-notes.js?v=1"></script>
   </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-

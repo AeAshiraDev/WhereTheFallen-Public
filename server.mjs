@@ -9,13 +9,14 @@ const host = '127.0.0.1', port = Number(process.env.PORT || 4173);
 const root = dirname(fileURLToPath(import.meta.url));
 const names = ['steve','stone',...Object.keys(JSON.parse(readFileSync(join(root,'assets/skin-credits.json'),'utf8')).skins).map(ref=>'explorer-'+ref)];
 const allowed = new Set([
+  "styles/home-panorama.css", "src/ui/home-patch-notes.js", "patch-notes.txt",
   "styles/field-journal.css",
   "styles/azure-expedition.css",
   "styles/world-topbar.css",
   "styles/inventory-fit.css",
   "styles/fallen-theme.css",
   "src/ui/world-topbar.js",
-  "assets/quick-menu.svg",
+  "assets/quick-menu.svg", "src/ui/menu-tone.js",
   "assets/ui-azure/panel.svg",
   "assets/ui-azure/inset.svg",
   "assets/ui-azure/bar.svg",
@@ -159,7 +160,7 @@ const allowed = new Set([
   "assets/skin-credits.json",
   ...names.map(name=>"assets/"+name+".png"),
 ]);
-const mime = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png'};
+const mime = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.txt':'text/plain; charset=utf-8'};
 
 const MAX_MODEL_BYTES=16*1024*1024;
 const modelRoot=join(root,'model');

@@ -105,3 +105,8 @@ body:has(.sv-mouse-cursor) #survival-inventory .sv-held{visibility:hidden;pointe
 #inventory-panel .inventory-window #inventory-title{color:#f5f4f0;text-shadow:none;padding-inline:.3rem}
 #inventory-panel .inventory-window :is(.sv-armor h3,.sv-craft-card h3,.sv-storage h4){color:#262626;text-shadow:none}
 @media(pointer:fine){body:not(.touch-mode) #inventory-panel [data-sv-key=split]{display:none}}
+
+#intro-panel #title-tools > .title-pane-scroll{display:grid;place-items:center}
+#intro-panel #title-tools .art-studio-link{width:min(100%,24rem);min-height:44px;box-sizing:border-box}
+#intro-panel :is(#title-tools,#title-single) .title-pane-footer > [data-title-view=home]{grid-column:1/-1;width:min(100%,18rem);justify-self:center}
+#title-single #backup-export-status:empty{display:none}

@@ -1,66 +1,66 @@
 /* Shared fantasy menu surfaces */
 body.azure-ui.field-journal{
- --fj-gold:#ffd58a;--fj-ink:#ecf6ff;--fj-line:#45617e;--fj-focus:#ffe1a0;
- --depth:inset 0 1px #9ecaff44,inset 0 -3px #050e2180,0 2px 4px #02081670;
- --frame:0 0 0 2px #091427,0 0 0 3px #7795ae88,inset 0 0 0 3px #12233a,0 16px 44px #03091699;
- --panel:radial-gradient(ellipse at 50% 0%,#25456880,transparent 75%),linear-gradient(#15283f,#0b1729);
- --bar:linear-gradient(100deg,#284c6c,#192f4b 85%);
- --well:radial-gradient(ellipse at 50% 68%,#325577,#11253d 70%,#0b1627);
- scrollbar-color:#527595 #0b192c;
+ --fj-gold:var(--fj-ffd58a,#ffd58a);--fj-ink:var(--fj-ecf6ff,#ecf6ff);--fj-line:var(--fj-45617e,#45617e);--fj-focus:var(--fj-ffe1a0,#ffe1a0);
+ --depth:inset 0 1px var(--fj-9ecaff44,#9ecaff44),inset 0 -3px var(--fj-050e2180,#050e2180),0 2px 4px var(--fj-02081670,#02081670);
+ --frame:0 0 0 2px var(--fj-091427,#091427),0 0 0 3px var(--fj-7795ae88,#7795ae88),inset 0 0 0 3px var(--fj-12233a,#12233a),0 16px 44px var(--fj-03091699,#03091699);
+ --panel:radial-gradient(ellipse at 50% 0%,var(--fj-25456880,#25456880),transparent 75%),linear-gradient(var(--fj-15283f,#15283f),var(--fj-0b1729,#0b1729));
+ --bar:linear-gradient(100deg,var(--fj-284c6c,#284c6c),var(--fj-192f4b,#192f4b) 85%);
+ --well:radial-gradient(ellipse at 50% 68%,var(--fj-325577,#325577),var(--fj-11253d,#11253d) 70%,var(--fj-0b1627,#0b1627));
+ scrollbar-color:var(--fj-527595,#527595) var(--fj-0b192c,#0b192c);
 }
 .azure-ui.field-journal :is(#pause-panel,dialog.game-options,#avatar-dialog,#world-editor,#world-import-dialog,#pause-multiplayer-dialog,#intro-panel:is(:not([data-title-page]),[data-title-page=home])){
- background:var(--panel)!important;border:1px solid #7494ae!important;border-radius:9px!important;box-shadow:var(--frame)!important;color:var(--fj-ink)
+ background:var(--panel)!important;border:1px solid var(--fj-7494ae,#7494ae)!important;border-radius:9px!important;box-shadow:var(--frame)!important;color:var(--fj-ink)
 }
 .azure-ui.field-journal #intro-panel:is(:not([data-title-page]),[data-title-page=home]){
- background:linear-gradient(90deg,#0a192dfa,#172e49fa 53%,#10243b80 66%,#10243b18 76%,#10243b18 91%,#10243b60)!important;
+ background:linear-gradient(90deg,var(--fj-0a192dfa,#0a192dfa),var(--fj-172e49fa,#172e49fa) 53%,var(--fj-10243b80,#10243b80) 66%,var(--fj-10243b18,#10243b18) 76%,var(--fj-10243b18,#10243b18) 91%,var(--fj-10243b60,#10243b60))!important;
 }
 .azure-ui.field-journal #intro-panel #intro-title,.azure-ui #pause-panel #pause-title{
  font-family:Georgia,"Leelawadee UI",serif!important;letter-spacing:.015em!important;
- color:#fff1cb!important;text-shadow:0 3px #573519,0 5px 8px #050d1c!important
+ color:var(--fj-fff1cb,#fff1cb)!important;text-shadow:0 3px var(--fj-573519,#573519),0 5px 8px var(--fj-050d1c,#050d1c)!important
 }
-.azure-ui #intro-panel #intro-title em{color:#ffc364!important;font-style:normal}
-.azure-ui #title-avatar-stage{background:radial-gradient(ellipse 46% 6% at 50% 89%,#78dfff52,#38789f30 72%,transparent 78%)}
+.azure-ui #intro-panel #intro-title em{color:var(--fj-ffc364,#ffc364)!important;font-style:normal}
+.azure-ui #title-avatar-stage{background:radial-gradient(ellipse 46% 6% at 50% 89%,var(--fj-78dfff52,#78dfff52),var(--fj-38789f30,#38789f30) 72%,transparent 78%)}
 .azure-ui #pause-panel #pause-title{margin-bottom:16px}
-.azure-ui #pause-title::before,.azure-ui #pause-title::after{content:"◆";color:#d8a758;font:14px Georgia;margin:0 16px;vertical-align:middle}
+.azure-ui #pause-title::before,.azure-ui #pause-title::after{content:"◆";color:var(--fj-d8a758,#d8a758);font:14px Georgia;margin:0 16px;vertical-align:middle}
 body.azure-ui.field-journal :is(#intro-panel,#pause-panel,#avatar-dialog,dialog.game-options,#world-editor,#world-import-dialog,#pause-multiplayer-dialog) :is(button,summary):not(.skin-card,.world-card):is(#intro-panel *,#pause-panel *,dialog *){
- background:linear-gradient(#34587c,#233f61 54%,#1d3554)!important;
- color:#edf7ff!important;border:1px solid #56799b!important;border-radius:5px!important;
- box-shadow:var(--depth)!important;text-shadow:0 2px 2px #081527!important;
+ background:linear-gradient(var(--fj-34587c,#34587c),var(--fj-233f61,#233f61) 54%,var(--fj-1d3554,#1d3554))!important;
+ color:var(--fj-edf7ff,#edf7ff)!important;border:1px solid var(--fj-56799b,#56799b)!important;border-radius:5px!important;
+ box-shadow:var(--depth)!important;text-shadow:0 2px 2px var(--fj-081527,#081527)!important;
  font-family:system-ui,"Leelawadee UI",sans-serif!important;font-weight:650;letter-spacing:.01em;
  transition:filter .13s,transform .13s
 }
 body.azure-ui.field-journal :is(#intro-panel,#pause-panel,#avatar-dialog,dialog.game-options) :is(button.primary-button,#title-navigation button:first-child,#avatar-done,footer button,button[aria-selected=true],button[aria-pressed=true]):not(.skin-card,.world-card):is(#intro-panel *,#pause-panel *,dialog *){
- background:linear-gradient(#317b99,#195379 58%,#144261)!important;
- border-color:#e2b96e!important;color:#ffedbf!important;box-shadow:var(--depth),inset 0 0 0 2px #173857!important
+ background:linear-gradient(var(--fj-317b99,#317b99),var(--fj-195379,#195379) 58%,var(--fj-144261,#144261))!important;
+ border-color:var(--fj-e2b96e,#e2b96e)!important;color:var(--fj-ffedbf,#ffedbf)!important;box-shadow:var(--depth),inset 0 0 0 2px var(--fj-173857,#173857)!important
 }
-.azure-ui :is(#intro-panel,#pause-panel,#avatar-dialog,dialog.game-options) button:enabled:is(:hover,:focus-visible){filter:brightness(1.28);outline:1px solid #ffdc92!important;outline-offset:-2px}
+.azure-ui :is(#intro-panel,#pause-panel,#avatar-dialog,dialog.game-options) button:enabled:is(:hover,:focus-visible){filter:brightness(1.28);outline:1px solid var(--fj-ffdc92,#ffdc92)!important;outline-offset:-2px}
 .azure-ui :is(#intro-panel,#pause-panel,#avatar-dialog,dialog.game-options) button:enabled:active{transform:translateY(1px)}
 .azure-ui.field-journal :is(#intro-panel .title-view>h2,#avatar-dialog>header,dialog.game-options>header,#world-topbar:not([hidden]),#inventory-panel .inventory-heading){
- background:var(--bar)!important;border:0!important;border-bottom:1px solid #bc995e!important;box-shadow:inset 0 1px #94c2eb42,0 2px 6px #0005!important;color:#ffe3a8!important
+ background:var(--bar)!important;border:0!important;border-bottom:1px solid var(--fj-bc995e,#bc995e)!important;box-shadow:inset 0 1px var(--fj-94c2eb42,#94c2eb42),0 2px 6px #0005!important;color:var(--fj-ffe3a8,#ffe3a8)!important
 }
 .azure-ui :is(#avatar-dialog>header,dialog.game-options>header){padding:9px 14px}
-.azure-ui :is(#avatar-dialog,dialog.game-options) :is(h2,legend){color:#ffe4ac!important;letter-spacing:.015em}
+.azure-ui :is(#avatar-dialog,dialog.game-options) :is(h2,legend){color:var(--fj-ffe4ac,#ffe4ac)!important;letter-spacing:.015em}
 .azure-ui :is(#intro-panel .title-pane-footer,dialog.game-options footer,#avatar-skins,dialog.game-options fieldset,dialog.game-options details){
- background:#0c192cdb!important;border:1px solid #324e69!important;border-radius:5px!important
+ background:var(--fj-0c192cdb,#0c192cdb)!important;border:1px solid var(--fj-324e69,#324e69)!important;border-radius:5px!important
 }
 .azure-ui dialog.game-options fieldset:focus{outline:none}
 .azure-ui :is(dialog.game-options,#avatar-dialog,#intro-panel) :is(select,input:not([type=range],[type=checkbox],[type=radio])){
- background:#09182a!important;color:#e1efff!important;border:1px solid #486987!important;border-radius:4px!important;box-shadow:inset 0 2px 5px #03081588
+ background:var(--fj-09182a,#09182a)!important;color:var(--fj-e1efff,#e1efff)!important;border:1px solid var(--fj-486987,#486987)!important;border-radius:4px!important;box-shadow:inset 0 2px 5px var(--fj-03081588,#03081588)
 }
-.azure-ui #intro-panel #title-world-list{background:#0a172ad9!important;border:1px solid #456482!important;border-radius:6px;padding:8px;gap:7px}
+.azure-ui #intro-panel #title-world-list{background:var(--fj-0a172ad9,#0a172ad9)!important;border:1px solid var(--fj-456482,#456482)!important;border-radius:6px;padding:8px;gap:7px}
 .azure-ui #title-world-list .world-card-row .world-card,.azure-ui #avatar-skins #skin-presets button.skin-card{
- background:var(--well)!important;border:1px solid #405f80!important;border-radius:5px!important;color:#e5f1ff!important;box-shadow:var(--depth)!important
+ background:var(--well)!important;border:1px solid var(--fj-405f80,#405f80)!important;border-radius:5px!important;color:var(--fj-e5f1ff,#e5f1ff)!important;box-shadow:var(--depth)!important
 }
 .azure-ui #intro-panel #title-world-list .world-card-row[data-selected] .world-card,.azure-ui #avatar-skins #skin-presets button.skin-card[aria-pressed=true]{
- background:linear-gradient(115deg,#305875,#1c3e61)!important;border-color:#ffd27f!important;box-shadow:inset 3px 0 #f3c16c,inset 0 0 18px #6acaff25!important;color:#ffe3a5!important;outline:none
+ background:linear-gradient(115deg,var(--fj-305875,#305875),var(--fj-1c3e61,#1c3e61))!important;border-color:var(--fj-ffd27f,#ffd27f)!important;box-shadow:inset 3px 0 var(--fj-f3c16c,#f3c16c),inset 0 0 18px var(--fj-6acaff25,#6acaff25)!important;color:var(--fj-ffe3a5,#ffe3a5)!important;outline:none
 }
 .azure-ui #title-world-list .world-card-select img{display:block!important;width:21px!important;height:21px!important;margin:auto;opacity:1}
 .azure-ui #skin-turntable{background:var(--well)!important}
 .azure-ui #inventory-panel :is(.sv-storage,#sv-recipe-book,.sv-craft-card,.sv-chest,.forge-work,#inventory-stats){
- background:var(--panel)!important;border:1px solid #476785!important;border-radius:6px!important;box-shadow:0 3px 9px #02091588!important
+ background:var(--panel)!important;border:1px solid var(--fj-476785,#476785)!important;border-radius:6px!important;box-shadow:0 3px 9px var(--fj-02091588,#02091588)!important
 }
 .azure-ui #inventory-panel :is(.sv-armor-label,.sv-craft-heading,.sv-book-heading,.sv-storage>h4,#inventory-avatar-panel h3,#inventory-stats h4){
- background:var(--bar)!important;color:#ffdf9c!important;border-bottom:1px solid #577693!important;letter-spacing:.025em
+ background:var(--bar)!important;color:var(--fj-ffdf9c,#ffdf9c)!important;border-bottom:1px solid var(--fj-577693,#577693)!important;letter-spacing:.025em
 }
 .azure-ui #inventory-panel .sv-crafting{justify-content:center;align-items:center;gap:clamp(4px,1vw,16px)}
 .azure-ui #inventory-panel .sv-slot:not(:hover,:focus-visible,[aria-pressed=true]){
@@ -270,4 +270,80 @@ body.azure-ui.field-journal :is(#intro-panel,#pause-panel,#avatar-dialog,dialog.
 #armor-hud .skill-meter-track{height:4px;border-radius:2px}
 @media(max-width:730px){
  .azure-ui #hotbar #armor-hud:not([hidden]){position:absolute;right:auto;left:0;bottom:calc(100% + 70px);width:88px}
+}
+
+@supports (color: hsl(from red h s l)) {
+  :root[data-menu-tone] {
+    --fj-ffd58a: hsl(from #ffd58a calc(h + var(--menu-accent, 0)) s l);
+    --fj-ecf6ff: hsl(from #ecf6ff calc(h + var(--menu-tone, 0)) s l);
+    --fj-45617e: hsl(from #45617e calc(h + var(--menu-tone, 0)) s l);
+    --fj-ffe1a0: hsl(from #ffe1a0 calc(h + var(--menu-accent, 0)) s l);
+    --fj-9ecaff44: hsl(from #9ecaff44 calc(h + var(--menu-tone, 0)) s l);
+    --fj-050e2180: hsl(from #050e2180 calc(h + var(--menu-tone, 0)) s l);
+    --fj-02081670: hsl(from #02081670 calc(h + var(--menu-tone, 0)) s l);
+    --fj-091427: hsl(from #091427 calc(h + var(--menu-tone, 0)) s l);
+    --fj-7795ae88: hsl(from #7795ae88 calc(h + var(--menu-tone, 0)) s l);
+    --fj-12233a: hsl(from #12233a calc(h + var(--menu-tone, 0)) s l);
+    --fj-03091699: hsl(from #03091699 calc(h + var(--menu-tone, 0)) s l);
+    --fj-25456880: hsl(from #25456880 calc(h + var(--menu-tone, 0)) s l);
+    --fj-15283f: hsl(from #15283f calc(h + var(--menu-tone, 0)) s l);
+    --fj-0b1729: hsl(from #0b1729 calc(h + var(--menu-tone, 0)) s l);
+    --fj-284c6c: hsl(from #284c6c calc(h + var(--menu-tone, 0)) s l);
+    --fj-192f4b: hsl(from #192f4b calc(h + var(--menu-tone, 0)) s l);
+    --fj-325577: hsl(from #325577 calc(h + var(--menu-tone, 0)) s l);
+    --fj-11253d: hsl(from #11253d calc(h + var(--menu-tone, 0)) s l);
+    --fj-0b1627: hsl(from #0b1627 calc(h + var(--menu-tone, 0)) s l);
+    --fj-527595: hsl(from #527595 calc(h + var(--menu-tone, 0)) s l);
+    --fj-0b192c: hsl(from #0b192c calc(h + var(--menu-tone, 0)) s l);
+    --fj-7494ae: hsl(from #7494ae calc(h + var(--menu-tone, 0)) s l);
+    --fj-0a192dfa: hsl(from #0a192dfa calc(h + var(--menu-tone, 0)) s l);
+    --fj-172e49fa: hsl(from #172e49fa calc(h + var(--menu-tone, 0)) s l);
+    --fj-10243b80: hsl(from #10243b80 calc(h + var(--menu-tone, 0)) s l);
+    --fj-10243b18: hsl(from #10243b18 calc(h + var(--menu-tone, 0)) s l);
+    --fj-10243b60: hsl(from #10243b60 calc(h + var(--menu-tone, 0)) s l);
+    --fj-fff1cb: hsl(from #fff1cb calc(h + var(--menu-accent, 0)) s l);
+    --fj-573519: hsl(from #573519 calc(h + var(--menu-accent, 0)) s l);
+    --fj-050d1c: hsl(from #050d1c calc(h + var(--menu-tone, 0)) s l);
+    --fj-ffc364: hsl(from #ffc364 calc(h + var(--menu-accent, 0)) s l);
+    --fj-78dfff52: hsl(from #78dfff52 calc(h + var(--menu-tone, 0)) s l);
+    --fj-38789f30: hsl(from #38789f30 calc(h + var(--menu-tone, 0)) s l);
+    --fj-d8a758: hsl(from #d8a758 calc(h + var(--menu-accent, 0)) s l);
+    --fj-34587c: hsl(from #34587c calc(h + var(--menu-tone, 0)) s l);
+    --fj-233f61: hsl(from #233f61 calc(h + var(--menu-tone, 0)) s l);
+    --fj-1d3554: hsl(from #1d3554 calc(h + var(--menu-tone, 0)) s l);
+    --fj-edf7ff: hsl(from #edf7ff calc(h + var(--menu-tone, 0)) s l);
+    --fj-56799b: hsl(from #56799b calc(h + var(--menu-tone, 0)) s l);
+    --fj-081527: hsl(from #081527 calc(h + var(--menu-tone, 0)) s l);
+    --fj-317b99: hsl(from #317b99 calc(h + var(--menu-tone, 0)) s l);
+    --fj-195379: hsl(from #195379 calc(h + var(--menu-tone, 0)) s l);
+    --fj-144261: hsl(from #144261 calc(h + var(--menu-tone, 0)) s l);
+    --fj-e2b96e: hsl(from #e2b96e calc(h + var(--menu-accent, 0)) s l);
+    --fj-ffedbf: hsl(from #ffedbf calc(h + var(--menu-accent, 0)) s l);
+    --fj-173857: hsl(from #173857 calc(h + var(--menu-tone, 0)) s l);
+    --fj-ffdc92: hsl(from #ffdc92 calc(h + var(--menu-accent, 0)) s l);
+    --fj-bc995e: hsl(from #bc995e calc(h + var(--menu-accent, 0)) s l);
+    --fj-94c2eb42: hsl(from #94c2eb42 calc(h + var(--menu-tone, 0)) s l);
+    --fj-ffe3a8: hsl(from #ffe3a8 calc(h + var(--menu-accent, 0)) s l);
+    --fj-ffe4ac: hsl(from #ffe4ac calc(h + var(--menu-accent, 0)) s l);
+    --fj-0c192cdb: hsl(from #0c192cdb calc(h + var(--menu-tone, 0)) s l);
+    --fj-324e69: hsl(from #324e69 calc(h + var(--menu-tone, 0)) s l);
+    --fj-09182a: hsl(from #09182a calc(h + var(--menu-tone, 0)) s l);
+    --fj-e1efff: hsl(from #e1efff calc(h + var(--menu-tone, 0)) s l);
+    --fj-486987: hsl(from #486987 calc(h + var(--menu-tone, 0)) s l);
+    --fj-03081588: hsl(from #03081588 calc(h + var(--menu-tone, 0)) s l);
+    --fj-0a172ad9: hsl(from #0a172ad9 calc(h + var(--menu-tone, 0)) s l);
+    --fj-456482: hsl(from #456482 calc(h + var(--menu-tone, 0)) s l);
+    --fj-405f80: hsl(from #405f80 calc(h + var(--menu-tone, 0)) s l);
+    --fj-e5f1ff: hsl(from #e5f1ff calc(h + var(--menu-tone, 0)) s l);
+    --fj-305875: hsl(from #305875 calc(h + var(--menu-tone, 0)) s l);
+    --fj-1c3e61: hsl(from #1c3e61 calc(h + var(--menu-tone, 0)) s l);
+    --fj-ffd27f: hsl(from #ffd27f calc(h + var(--menu-accent, 0)) s l);
+    --fj-f3c16c: hsl(from #f3c16c calc(h + var(--menu-accent, 0)) s l);
+    --fj-6acaff25: hsl(from #6acaff25 calc(h + var(--menu-tone, 0)) s l);
+    --fj-ffe3a5: hsl(from #ffe3a5 calc(h + var(--menu-accent, 0)) s l);
+    --fj-476785: hsl(from #476785 calc(h + var(--menu-tone, 0)) s l);
+    --fj-02091588: hsl(from #02091588 calc(h + var(--menu-tone, 0)) s l);
+    --fj-ffdf9c: hsl(from #ffdf9c calc(h + var(--menu-accent, 0)) s l);
+    --fj-577693: hsl(from #577693 calc(h + var(--menu-tone, 0)) s l);
+  }
 }

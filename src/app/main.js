@@ -56,7 +56,7 @@ import {isDoorItem,isWindowItem,isFullGlass,glassPlacement,doorFaceTile,doorPart
 import { drawBlockArt, drawBlockGlow, blockArtNames, blockGlowNames } from '../art/block-art.js?v=woodland1';
 import {WORLD_LIST_KEY,readSlots,newSlot,removeSlot,slotKey} from '../world/world-slots.js?v=overworld1024-flat200-mountainranges2-frontier1';
 import {worldCardKeys,saveWorldCard,makeWorldCardImage} from '../world/world-card.js?v=2';
-import { makeNightMobs, MOB_HEIGHT, NIGHT_MOB_NAME, NIGHT_MOB_HP, DAY_MOB_NAME, DAY_MOB_HP } from '../mobs/night-mobs.js?v=bramble1-gear1-skyposes1-mobground1-mobpath2';
+import { makeNightMobs, MOB_HEIGHT, NIGHT_MOB_NAME, NIGHT_MOB_HP, DAY_MOB_NAME, DAY_MOB_HP } from '../mobs/night-mobs.js?v=bramble1-gear1-skyposes1-mobground1-mobpath2-daystrike1';
 import { createMobNavigation } from '../mobs/mob-navigation.js?v=player-npc1';
 import { createPlayerNpcNavigation,NPC_NAV_SPEC } from '../mobs/npc-traversal.js?v=clearstock1-escape1-groundwork1-anglelock1-flow1-stackroute1';
 import { createNpcFetch } from '../mobs/npc-fetch.js?v=npc-fetch1';
@@ -159,7 +159,7 @@ import { toolLife, swordPower, miningRule, createMiningProgress } from '../survi
 import { MAX_HEALTH, MAX_FOOD, createVitals } from '../survival/survival-vitals.js?v=food-preview1-paceguard1';
 import {createShadeExposure} from '../survival/shade-exposure.js?v=5';
 import {createPaperDollVisibility,paperDollViewport,paperDollProjection} from '../ui/paper-doll.js?v=1';
-import { createGameOptions,effectiveDetailedChunks } from '../ui/game-options.js?v=bramble1-shiftbind3-walkcam2-pausemenu2-footsteps1-optionsaudit1-wheel1-action1-doll1-fovonly1-actiondefault1-clouddefault1-bakesky1-contact1-perf1080p1-icons1';
+import { createGameOptions,effectiveDetailedChunks } from '../ui/game-options.js?v=bramble1-shiftbind3-walkcam2-pausemenu2-footsteps1-optionsaudit1-wheel1-action1-doll1-fovonly1-actiondefault1-clouddefault1-bakesky1-contact1-perf1080p1-icons1-auto1-videogroups1-more1-tools1';
 import { createSurvivalInventory } from '../ui/survival-inventory.js?v=colony1-chestonly1-deliveryquota1-slots45-avatar1-ready2-discovery1-hints1-gear1-flight1-supply1';
 import { bindModelLibrary, fetchLibraryModel } from '../cpm/model-library.js?v=cpmpicker1';
 import { loadCpmRenderer, loadVanillaHand } from '../cpm/cpm-renderer.js?v=avatar-sun1-crosspose3-straightlimb1-physical1-gl2a-pcf1';
@@ -2643,7 +2643,7 @@ const gameOptions=createGameOptions({
     if(key==='debrisQuality'&&values.debrisQuality==='off')fragments.clear();
     if(key==='damageShake')damageCamera.clear();
     if(!roomWorld||roomWorld.isHost)if(key==='nightCreatures'&&!values.nightCreatures&&nightAt(dayClock.seconds)||key==='dayCreatures'&&!values.dayCreatures&&!nightAt(dayClock.seconds)){mobs.reset();drawGloam?.clear?.();artCorpses.length=0;currentMob=null;wardHud.hidden=true;}
-    if(key==='lighting'){lightingEnabled=values.lighting;sunShadow?.setEnabled(lightingEnabled);paintLightingButton();}
+    if(key==='lighting'){lightingEnabled=values.lighting;sunShadow?.setEnabled(lightingEnabled);}
     if(key==='renderDistance')lastChunkWindow='';
     if(key==='renderScale')dynamicResolution.reset();
   }
@@ -3166,9 +3166,7 @@ const shadowNearReuse=glParams.get('shadowNearReuse')==='1';
 const shadowChunkIds=new WeakMap();
 let nextShadowChunkId=1;
 let lightingEnabled=true;
-const lightingButton=document.querySelector('#lighting-button');
 try{lightingEnabled=localStorage.getItem('minecraft-web-lighting')!=='off';}catch{}
-function paintLightingButton(){lightingButton.textContent='Lighting: '+(sunShadow?(lightingEnabled?'On':'Off'):'Unavailable');lightingButton.disabled=!sunShadow;}
 function toggleLighting(){if(!sunShadow)return;gameOptions.set('lighting',!lightingEnabled);showToast(lightingEnabled?'Real-time shadows on':'Real-time shadows off');}
 let blobShadows,voxelProgram = null, terrainDepthProgram=null,terrainDepthLocations=null,terrainDepthMaxAttribs=0;
 let lineProgram = null,buildingPreviewProgram=null,deathLootBeam=null;
@@ -3984,11 +3982,50 @@ function generateWorld(){
   updateChunkWindow();
 }
 let titlePanorama=false,titleYaw=0;
+let titlePortrait=null,titlePortraitRetry=0;
+const titlePortraitSites=[];
+for(let z=-12;z<=12;z+=2)for(let x=-12;x<=12;x+=2)titlePortraitSites.push([x,z]);
+titlePortraitSites.sort(([x,z],[a,b])=>x*x+z*z-a*a-b*b);
+function titlePortraitEye(p,yaw){return [p.x+Math.sin(yaw)*p.distance,p.y+1.22,p.z+Math.cos(yaw)*p.distance];}
+function findTitlePortrait(){
+  // Resolve against loaded blocks, not the nominal terrain height alone:
+  // reject water, foliage, overhangs, and a blocked camera-to-feet line.
+  const blocked=(x,y,z)=>{
+    x=Math.floor(x);z=Math.floor(z);
+    if(!world.loaded(x,z))return true;
+    const b=getBlock(x,Math.floor(y),z),m=BLOCK_BY_ID.get(b?.type);
+    return !!b&&(!m?.plant||m?.fluid);
+  };
+  for(const [dx,dz] of titlePortraitSites){
+    const x=7+dx,z=dz;
+    if(!world.loaded(x,z))continue;
+    const y=groundHeight(x,z)+1;
+    const floor=getBlock(x,y-1,z),material=BLOCK_BY_ID.get(floor?.type);
+    if(!solidBlock(floor)||material?.partial||material?.cutout||material?.rock||
+      blocked(x,y,z)||blocked(x,y+1,z)||blocked(x,y+2,z))continue;
+    const point={x:x+.5,y:y+.002,z:z+.5,distance:3.45,yaw:0};
+    for(let side=0;side<12;side++){
+      point.yaw=side*Math.PI/6;
+      const clear=[-.13,0,.13].every(offset=>{
+        const [ex,ey,ez]=titlePortraitEye(point,point.yaw+offset);
+        for(let i=0;i<=16;i++){
+          const t=i/16,px=ex+(point.x-ex)*t,pz=ez+(point.z-ez)*t;
+          if(blocked(px,ey+(point.y+.12-ey)*t,pz)||blocked(px,ey+(point.y+2.25-ey)*t,pz))return false;
+        }
+        return true;
+      });
+      if(clear)return point;
+    }
+  }
+  return null;
+}
+
 const titleRotationRate=2*Math.PI/110;
 const titleReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function prepareTitlePanorama(){
   titlePanorama=true;
   titleYaw=0;
+  titlePortrait=null;titlePortraitRetry=0;
   platformDemo=null;
   clearChunks();
   world.clearEdits();
@@ -7174,7 +7211,6 @@ function initPrograms() {
   outlineBuffer = gl.createBuffer();rigSelectionHighlight=makeRigSelectionHighlight(gl,createProgram);rigIssueBuffer=gl.createBuffer();rigIssueDrawKey="";lineGuideBuffer=gl.createBuffer();lineDrawKey='';buildingGuideBuffer=buildingFillBuffer=null;buildingGuideKey='';oreSenseBuffer=gl.createBuffer();oreSenseDrawKey='';routeBuffer=gl.createBuffer();routeDrawKey="";
   waterReflection=makeWaterReflection(gl);
   try{sunShadow=makeSunShadow(gl,createProgram,lookAt,{mobile:touch?.enabled,enabled:lightingEnabled});}catch(error){console.warn('Sun shadows unavailable:',error);}
-  paintLightingButton();
   try{drawCraftLinks=makeCraftLinksDraw(gl,createProgram);}catch(error){console.warn('Crafting links unavailable:',error);}
   try{drawCavePhenomena=makeCavePhenomena(gl,createProgram);}catch(error){console.warn('Cave effects unavailable:',error);}
   try{drawFarHull=makeFarHullRenderer(gl,createProgram);}catch(error){console.warn('Distant hull renderer unavailable:',error);}
@@ -7300,7 +7336,7 @@ function* rebuildChunkMesh(chunk) {
     }
     page[k]=code;return code;
   };
-  
+
   const referenceMeshType=(x,y,z)=>{
     if(y<0||y>WORLD_CEILING)return undefined;
     const lx=x-chunk.originX+16,lz=z-chunk.originZ+16;
@@ -8621,12 +8657,23 @@ function drawScene(cameraDt = 0) {
   let bodyFirstPerson=started&&viewMode===0&&!debugFlight&&!rigPick&&!helmExternal,eyeClamped=false,orbitThrough=false;
   const portalMouth=started&&!helmExternal?nearPlayerMouth(viewMode?4.6:.72):null;
   const fpMode=bodyFirstPerson?gameOptions.values.firstPerson:'body',isolatedHands=fpMode!=='body';
-  const drawLocal=!debugFlight&&!rigPick&&(started||viewMode!==0);
-  const homeAvatar=window.wildgridHomeAvatar?.visible();
+  // A title-only actor uses the panorama depth buffer, not the gameplay player.
+  const drawLocal=started&&!debugFlight&&!rigPick;
+  const inventoryPreview=window.wildgridHomeAvatar?.visible();
   const panorama=titlePanorama&&!started&&!worldLoad;
+  const titleShowcase=panorama&&window.wildgridHomeAvatar?.worldVisible();
+  if(titleShowcase&&!titlePortrait&&previewClock>=titlePortraitRetry){
+    titlePortraitRetry=previewClock+500;
+    titlePortrait=findTitlePortrait();
+  }
+  const portrait=titleShowcase?titlePortrait:null;
+  const homeAvatar=inventoryPreview||!!portrait;
   const direction=panorama?[Math.sin(titleYaw),-.15,-Math.cos(titleYaw)]:rigPick?rigPickDirection():cameraDirection();
   let eye=[player.x,player.y+player.eyeHeight,player.z], center=eye.map((n,i)=>n+direction[i]);
-  if(rigPick&&!panorama){eye=rigPickEye();center=eye.map((n,i)=>n+direction[i]);}
+  if(portrait){
+    const yaw=portrait.yaw+(titleReducedMotion.matches?0:Math.sin(titleYaw*3)*.12);
+    eye=titlePortraitEye(portrait,yaw);center=[portrait.x,portrait.y+1.11,portrait.z];
+  }else if(rigPick&&!panorama){eye=rigPickEye();center=eye.map((n,i)=>n+direction[i]);}
   else if(helmExternal&&!panorama){
     helmCamera??={rig:activeHelm,zoom:null,distance:null,forced:false};
     const limits=helmZoomLimits(activeHelm);
@@ -8684,6 +8731,7 @@ function drawScene(cameraDt = 0) {
   // side walls disappearing for the last few centimetres of the crossing.
   const near=portalMouth?Math.max(.012,Math.min(.08,Math.abs(portalSide(portalMouth.gate,eye[0],eye[2]))*.40)):.08;
   const projection = perspective(touchVerticalFov(width/height,touch?.portrait)+walkCamera.fov, width / height, near, Math.max(WORLD_CEILING+128,vista*16+WORLD_CEILING,started?skyActorRange+192:0));
+  if(portrait){projection[8]=width/height<.8?-.39:-.59;projection[9]=width/height<.8?.025:.10;}
   const originX=chunkCoord(rigPick?.camera.x??player.x)*CHUNK_SIZE,originZ=chunkCoord(rigPick?.camera.z??player.z)*CHUNK_SIZE;
   const rebase=([x,y,z])=>[x-originX,y,z-originZ];
   const view=lookAt(rebase(eye),rebase(center),[0,1,0]);
@@ -8721,7 +8769,7 @@ function drawScene(cameraDt = 0) {
     climbProgress:climbPose?climb.t:null,
     vanillaAction:started&&handProgress<1?{side:offhandSwing?'left':'right',progress:handProgress,name:swordStroke?(combo<0?'sword_left':'sword_right'):handAction==='throw'?'throw':handAction+'_'+(offhandSwing?'left':'right')}:null,
     vanillaAttackLift:swordStroke?swordStroke.raised*1.49:vanillaHit?vanillaHit.lift*1.22:undefined,swordStroke,throwStroke,gaitWeight};
- 
+
   const worldSeconds=mode==='survival'?dayClock.seconds:creativeMinute===null?null:daySecondForMinute(creativeMinute);
   const guestSkyRoom=started&&mode==='survival'&&roomWorld&&!roomWorld.isHost?roomWorld:null;
   if(skyRoom!==guestSkyRoom){skyRoom=guestSkyRoom;roomSkySeconds=null;}
@@ -8765,7 +8813,7 @@ function drawScene(cameraDt = 0) {
   if(animationMenu.open)paintCpmLightMeter(measured);
   if(playerModel?.native&&!debugFlight) {
     const selected=CPM_POSE_MOTIONS[playerModel.animationGroups?.[modelPose>=0?modelPose:modelAnimation]?.pose?.toUpperCase()];
-    const motion=climbPose?'idle':selected??(player.grounded&&player.sneaking?(player.moving?'sneakwalk':'sneak'):player.airPose);
+    const motion=portrait||climbPose?'idle':selected??(player.grounded&&player.sneaking?(player.moving?'sneakwalk':'sneak'):player.airPose);
     if(lastTiltModel!==playerModel){cpmVisualTilt=0;lastTiltModel=playerModel;}
     const bodyPitch=climbPose?0:cpmTiltTarget(motion,localPlayer.pitch,{
       prone:!!selected||waterContact(player,waterAt).submergence>=.5,
@@ -9507,7 +9555,7 @@ function drawScene(cameraDt = 0) {
     const darkness=currentTarget?caveBlackoutAt(darkWave,currentTarget.x+.5,currentTarget.y+.5,currentTarget.z+.5):0;
     if(!currentTarget?.portal&&(!guidedBlock||!currentTarget||guidedBlock.x!==currentTarget.x||guidedBlock.y!==currentTarget.y||guidedBlock.z!==currentTarget.z))
       drawOutline(currentTarget,projection,view,originX,originZ,1-darkness,currentTarget?.cell?.locked?[1,.67,.32]:undefined);
- 
+
   }
   if(hudVisible&&mode==='survival'&&playing&&!debugFlight&&drawCraftLinks){
     const aimed=!currentMob&&!currentWild&&!currentDrop&&!currentTarget?.portal&&!currentTarget?.platform&&currentTarget;
@@ -9544,6 +9592,28 @@ function drawScene(cameraDt = 0) {
       }
     }
   }
+  if(portrait&&avatar){
+    const yaw=Math.atan2(eye[0]-portrait.x,portrait.z-eye[2])+.15+(window.wildgridHomeAvatar?.worldYaw()??0);
+    const actor={x:portrait.x-originX,y:portrait.y,z:portrait.z-originZ,yaw,facingYaw:yaw,
+      headYaw:0,headPitch:0,pitch:0,armSwing:0,leftArmSwing:0,grounded:true,airPose:'idle',moving:false};
+    if(blobShadows){
+      appendBlob(blobShadows.rows,portrait.x,portrait.y,portrait.z,.49,originX,originZ,
+        (x,y,z)=>solidBlock(getBlock(x,Math.floor(y)-1,z))&&!solidBlock(getBlock(x,Math.floor(y),z))?Math.floor(y):NaN,.73);
+      blobShadows.draw(projection,view);
+    }
+    avatar.draw(projection,view,actor,previewClock,true,false,0,lighting);
+    const feet=projectDrop(actor.x,actor.y,actor.z,view,projection,width,height,width);
+    const head=projectDrop(actor.x,actor.y+2.35,actor.z,view,projection,width,height,width);
+    if(feet&&head){
+      // The general label helper assumes a centered lens; account for the
+      // portrait's off-center projection when sizing the transparent handle.
+      const top=Math.min(feet[1],head[1])+height*projection[9]*.5;
+      const bottom=Math.max(feet[1],head[1])+height*projection[9]*.5;
+      const span=Math.max(52,bottom-top),half=Math.max(28,Math.min(width*.22,span*.35));
+      const x=feet[0]-width*projection[8]*.5;
+      window.wildgridHomeAvatar?.placeTurn([Math.max(0,x-half),Math.max(0,top-8),Math.min(width,x+half),Math.min(height,bottom+8)]);
+    }else window.wildgridHomeAvatar?.placeTurn(null);
+  }else window.wildgridHomeAvatar?.placeTurn(null);
   if(drawLocal&&!isolatedHands&&!riderVisual?.hidden){
     // A single depth-tested avatar and equipment path for both views.
     // Only its own head is omitted from FPS color; the shadow uses the full pose.
@@ -9638,7 +9708,7 @@ function drawScene(cameraDt = 0) {
   if(paperDollVisibility.visible(gameOptions.values.paperDoll,dollAllowed,dollActive,previewClock*.001))
     drawPaperDoll(avatar,localPlayer,width,height,pixelWidth,pixelHeight,rightItem,leftItem);
   if(contact){contactShadows.finish();vertexBindingsStale=true;}
-  if(homeAvatar)window.wildgridHomeAvatar.draw({gl,avatar,lookAt,projection:paperDollProjection,time:previewClock,actor:localPlayer,stats:mode==='survival'&&!ui.inventory.hidden?{health:vitals.health,maxHealth:MAX_HEALTH,food:vitals.food,maxFood:MAX_FOOD,guard:survival.guard*100/GUARD_STEPS}:null});
+  if(inventoryPreview)window.wildgridHomeAvatar.draw({gl,avatar,lookAt,projection:paperDollProjection,time:previewClock,actor:localPlayer,stats:mode==='survival'&&!ui.inventory.hidden?{health:vitals.health,maxHealth:MAX_HEALTH,food:vitals.food,maxFood:MAX_FOOD,guard:survival.guard*100/GUARD_STEPS}:null});
 }
 
 const FP_VIEW_IDENTITY=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
@@ -9699,6 +9769,7 @@ function drawPaperDoll(avatar,visual,width,height,pixelWidth,pixelHeight,rightIt
 }
 
 function cycleView() {
+  if(!started||worldLoad)return;
   const leaveForced=helmCamera?.forced&&viewMode===0;
   helmCamera=null;
   if(!leaveForced)viewMode = 1 - viewMode;
@@ -10698,7 +10769,7 @@ function drawHelmHologram(view,projection,eye,ox,oz,width,height){
 function helmModeToggle(v){
   v.helmDirect=!v.helmDirect;resetHelmTrim(v);brakeVehicle(v);
   for(const code of ['KeyW','KeyS','KeyA','KeyD','AirKeyQ','AirKeyE'])pressed.delete(code);
-  
+
   try{gameStorage.setItem(worldKey()+':helm-mode',v.helmDirect?'direct':'latched');}catch{}
   showToast(v.helmDirect?'Helm: Direct controls':'Helm: Latched controls');updateTarget();
 }
@@ -14670,6 +14741,7 @@ function handleKeyDown(event) {
   if(code==='KeyH'&&!event.repeat){toggleEmptyHand();return;}
   if(code==='KeyL'&&!event.repeat){toggleLighting();return;}
   if (code === 'F5') {
+    if(!started||worldLoad)return;
     event.preventDefault();
     if (!event.repeat) cycleView();
     return;
@@ -15138,7 +15210,6 @@ function installControls() {
   // Resume only on a user gesture; this also handles browsers that suspend a tab.
   window.addEventListener('pointerdown',()=>{if(started)foley.unlock();},{passive:true});
   handButton.addEventListener('click',toggleEmptyHand);
-  lightingButton.addEventListener('click',toggleLighting);
   paintCpmLook();
   cpmMenuWidth.onclick=()=>sizeAnimationMenu('width');cpmMenuMinimize.onclick=()=>sizeAnimationMenu('minimize');
   cpmLook.addEventListener('click',()=>{cpmWorldLight=!cpmWorldLight;paintCpmLook();

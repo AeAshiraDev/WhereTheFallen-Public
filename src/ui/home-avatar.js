@@ -147,10 +147,12 @@ function updateView(rect,now){
   tilt+=(pitch-tilt)*blend;
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function worldVisible(){
+  return !window.wildgridLoading?.isOpen&&!document.querySelector('dialog[open]')&&inv.hidden&&
+    !home.hidden&&(!home.dataset.titlePage||home.dataset.titlePage==='home');
+}
 function previewStage(){
-  if(window.wildgridLoading?.isOpen||document.querySelector('dialog[open]'))return null;
-  if(!inv.hidden)return stage;
-  return !home.hidden&&(!home.dataset.titlePage||home.dataset.titlePage==='home')?$('title-avatar-stage'):null;
+  return !inv.hidden&&!window.wildgridLoading?.isOpen&&!document.querySelector('dialog[open]')?stage:null;
 }
 function draw({gl,avatar,lookAt,projection,time,actor,stats}){
   const target=previewStage();
@@ -182,13 +184,11 @@ function draw({gl,avatar,lookAt,projection,time,actor,stats}){
   gl.enable(gl.SCISSOR_TEST);gl.scissor(left,bottom,right-left,top-bottom);
   gl.viewport(Math.round((a.left-c.left)*sx),Math.round((c.bottom-a.bottom)*sy),Math.round(a.width*sx),Math.round(a.height*sy));
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LESS);
-  if(bag){
-    const prior=gl.getParameter(gl.COLOR_CLEAR_VALUE);
-    gl.colorMask(true,true,true,true);
-    gl.clearColor(.062,.105,.162,1);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.clearColor(...prior);
-  }
+  const prior=gl.getParameter(gl.COLOR_CLEAR_VALUE);
+  gl.colorMask(true,true,true,true);
+  gl.clearColor(.062,.105,.162,1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.clearColor(...prior);
   gl.clear(gl.DEPTH_BUFFER_BIT);
   try{
     if(bag&&avatar.drawPreview)avatar.drawPreview(matrix,view,pose,time);
@@ -198,4 +198,61 @@ function draw({gl,avatar,lookAt,projection,time,actor,stats}){
     gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,w,h);
   }
 }
-window.wildgridHomeAvatar={visible:()=>Boolean(previewStage()),draw,mountGear,releaseGear};
+const homeTurn=$('title-world-spin');
+const homeTurnKey='wildgrid.title-yaw.1/'+location.pathname;
+let homeYaw=0,homeDrag=null,homeBox='';
+try{
+  const stored=Number(localStorage.getItem(homeTurnKey));
+  if(Number.isFinite(stored))homeYaw=wrap(stored);
+}catch{}
+function syncHomeYaw(){
+  const degrees=(Math.round(homeYaw*180/Math.PI)+360)%360;
+  homeTurn?.setAttribute('aria-valuenow',String(degrees));
+}
+function saveHomeYaw(){try{localStorage.setItem(homeTurnKey,String(homeYaw));}catch{}}
+function finishHomeDrag(e){
+  if(!homeDrag||e&&e.pointerId!==homeDrag.id)return;
+  const {id,initial}=homeDrag;homeDrag=null;
+  delete homeTurn.dataset.dragging;
+  if(homeTurn.hasPointerCapture(id))homeTurn.releasePointerCapture(id);
+  if(initial!==homeYaw)saveHomeYaw();
+}
+function placeTurn(rect){
+  if(!homeTurn)return;
+  if(!rect||rect[2]<=rect[0]||rect[3]<=rect[1]){
+    if(!homeTurn.hidden){finishHomeDrag();homeTurn.hidden=true;}
+    return;
+  }
+  if(homeTurn.hidden)homeTurn.hidden=false;
+  const [x,y,r,b]=rect.map(Math.round),signature=x+'/'+y+'/'+r+'/'+b;
+  if(signature===homeBox)return;
+  homeBox=signature;
+  homeTurn.style.left=x+'px';homeTurn.style.top=y+'px';
+  homeTurn.style.width=(r-x)+'px';homeTurn.style.height=(b-y)+'px';
+}
+if(homeTurn){
+  syncHomeYaw();
+  homeTurn.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.isPrimary||homeDrag||!worldVisible())return;
+    e.preventDefault();
+    homeTurn.setPointerCapture(e.pointerId);
+    homeDrag={id:e.pointerId,initial:homeYaw,x:e.clientX,turnSize:Math.max(140,homeTurn.clientWidth*1.45)};
+    homeTurn.dataset.dragging='true';
+  });
+  window.addEventListener('pointermove',e=>{
+    if(!homeDrag||e.pointerId!==homeDrag.id)return;
+    homeYaw=wrap(homeDrag.initial+(e.clientX-homeDrag.x)/homeDrag.turnSize*2*Math.PI);
+    syncHomeYaw();
+  },{capture:true,passive:true});
+  for(const kind of ['pointerup','pointercancel'])window.addEventListener(kind,finishHomeDrag,true);
+  homeTurn.addEventListener('lostpointercapture',finishHomeDrag);
+  window.addEventListener('blur',()=>finishHomeDrag());
+  window.addEventListener('pagehide',()=>finishHomeDrag());
+  homeTurn.addEventListener('keydown',e=>{
+    if(!worldVisible()||!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;
+    e.preventDefault();e.stopPropagation();
+    homeYaw=e.key==='Home'?0:wrap(homeYaw+(e.key==='ArrowLeft'?-1:1)*Math.PI/12);
+    syncHomeYaw();saveHomeYaw();
+  });
+}
+window.wildgridHomeAvatar={visible:()=>Boolean(previewStage()),worldVisible,worldYaw:()=>homeYaw,placeTurn,draw,mountGear,releaseGear};

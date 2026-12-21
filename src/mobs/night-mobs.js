@@ -184,10 +184,15 @@ export function makeNightMobs({ground,spawnGround=ground,dayGround=()=>null,clea
     if(!next){if(mobs.length||pending.length||phase)reset();protectedPlayer=false;return 0;}
     if(phase&&phase!==next)reset();
     if(!phase){phase=next;if(next==='day')untilSpawn=10;}
+    // A successful attack cools down in both encounter modes.
+    if(!Number.isFinite(dt)||dt<=0)return 0;
+    elapsed+=dt;
+    if(elapsed<.05)return 0;
+    dt=Math.min(.10,elapsed);elapsed=0;
+    untilStrike=Math.max(0,untilStrike-dt);
+    untilHit=Math.max(0,untilHit-dt);
     if(next==='day'){
-      if(!Number.isFinite(dt)||dt<=0)return 0;
-      elapsed+=dt;if(elapsed<.05)return 0;dt=Math.min(.10,elapsed);elapsed=0;
-      protectedPlayer=false;untilHit=Math.max(0,untilHit-dt);
+      protectedPlayer=false;
       for(let i=mobs.length-1;i>=0;i--)if(!players.some(({p})=>distance(mobs[i],p)<33&&Math.abs(mobs[i].y-p.y)<10))mobs.splice(i,1);
       untilSpawn-=dt;
       if(untilSpawn<=0){
@@ -205,12 +210,7 @@ export function makeNightMobs({ground,spawnGround=ground,dayGround=()=>null,clea
       }
       return injury;
     }
-    if(!Number.isFinite(dt)||dt<=0)return 0;
-    elapsed+=dt;
-    if(elapsed<.05)return 0;
-    dt=Math.min(.10,elapsed);elapsed=0;
     protectedPlayer=ward(player.x,player.y,player.z);
-    untilStrike=Math.max(0,untilStrike-dt);untilHit=Math.max(0,untilHit-dt);
     for(let i=mobs.length-1;i>=0;i--)if(!players.some(({p})=>distance(mobs[i],p)<=24&&Math.abs(mobs[i].y-p.y)<=11))mobs.splice(i,1);
     placePending(player);
     untilSpawn-=dt;

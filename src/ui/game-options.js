@@ -88,27 +88,31 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
     <header><h2 id="game-options-title">Game Options</h2></header>
     <nav class="options-shortcuts" aria-label="Options sections">
       <div class="options-basic"><a href="#options-sound">Music &amp; Sounds</a><a href="#options-video">Video Settings</a><a href="#options-keys">Controls</a><a href="#options-language">Language</a><a href="#options-user">Profile</a></div>
-      <details class="options-addons"><summary>Add-on Settings</summary><div class="options-basic"><a href="#options-model">CPM Models</a><a href="#options-camera">Camera &amp; HUD</a><a href="#options-survival">Survival</a><a href="#options-gameplay">Gameplay</a><a href="#options-advanced">Advanced Graphics</a></div></details>
+      <section class="options-more" aria-labelledby="more-settings-title"><h3 id="more-settings-title">More Settings</h3><div class="options-basic"><a href="#options-camera">Camera &amp; HUD</a><a href="#options-survival">Survival</a><a href="#options-gameplay">Gameplay</a></div></section>
     </nav>
     <div class="game-options-scroll">
       <fieldset id="options-video" tabindex="-1"><legend>Video Settings</legend>
-        <label>Detailed chunks <select data-setting="renderDistance">
+        <section class="video-option-group"><h3>Rendering</h3>
+          <label>3D render scale <select aria-describedby="video-scale-note" data-setting="renderScale"><option value="0">Auto (50-100%) (recommended)</option><option value="1080p">1080p fixed</option><option value="1080p-performance">1080p Performance (80% 3D)</option><option value="720p">720p fixed</option>${[...RENDER_SCALES].reverse().map(n=>'<option value="'+n+'">'+n+'%</option>').join('')}</select></label>
+          <small id="video-scale-note">Render scale changes the 3D world, not menus or HUD.</small>
+          <label>Detailed chunks <select data-setting="renderDistance">
           <option value="0">Auto</option><option value="2">2 chunks</option><option value="3">3 chunks</option>
           <option value="4">4 chunks</option><option value="5">5 chunks</option><option value="6">6 chunks</option>
           <option value="7">7 chunks</option><option value="8">8 chunks</option><option value="9">9 chunks</option><option value="10">10 chunks</option><option value="11">11 chunks</option><option value="12">12 chunks</option>
         </select></label>
-        <label>Smooth lighting <input type="checkbox" data-setting="smoothLighting"></label>
-        <label>Real-time sun shadows <input type="checkbox" data-setting="lighting"></label>
-        <div class="options-game-actions"><button class="secondary-button" id="lighting-button" type="button" disabled>Lighting: unavailable</button></div>
-        <label>VSync (even refresh intervals) <input type="checkbox" data-setting="vsync"></label>
-        <p>VSync can lower FPS when the cap does not divide the monitor refresh rate.</p>
-        <label>Maximum FPS <select data-setting="maxFps"><option value="0">Display refresh / uncapped</option>${FRAME_LIMITS.map(n=>'<option value="'+n+'">'+n+' FPS</option>').join('')}</select></label>
-        <label>3D render scale <select data-setting="renderScale"><option value="1080p">1080p fixed</option><option value="1080p-performance">1080p Performance (80% 3D)</option><option value="720p">720p fixed (recommended)</option><option value="0">Auto (50-100%)</option>${[...RENDER_SCALES].reverse().map(n=>'<option value="'+n+'">'+n+'%</option>').join('')}</select></label>
-        <small>Render scale changes the 3D world, not menus or HUD.</small>
-        <label>Inventory icon size <span><input type="range" min="50" max="100" data-setting="itemIconSize"><output data-value="itemIconSize"></output></span></label>
-        <label>Brightness <span><input type="range" min="60" max="150" data-setting="brightness"><output data-value="brightness"></output></span></label>
-      </fieldset>
-      <fieldset id="options-advanced" tabindex="-1"><legend>Advanced Graphics</legend>
+          <label>Maximum FPS <select data-setting="maxFps"><option value="0">Display refresh / uncapped</option>${FRAME_LIMITS.map(n=>'<option value="'+n+'">'+n+' FPS</option>').join('')}</select></label>
+          <label>VSync (even refresh intervals) <input aria-describedby="video-vsync-note" type="checkbox" data-setting="vsync"></label>
+          <small id="video-vsync-note">VSync can lower FPS when the cap does not divide the monitor refresh rate.</small>
+        </section>
+        <section class="video-option-group"><h3>Lighting</h3>
+          <label>Real-time sun shadows <input type="checkbox" data-setting="lighting"></label>
+          <label>Smooth lighting <input type="checkbox" data-setting="smoothLighting"></label>
+          <label>Brightness <span><input type="range" min="60" max="150" data-setting="brightness"><output data-value="brightness"></output></span></label>
+        </section>
+        <section class="video-option-group"><h3>Interface</h3>
+          <label>Inventory icon size <span><input type="range" min="50" max="100" data-setting="itemIconSize"><output data-value="itemIconSize"></output></span></label>
+        </section>
+        <section class="video-option-group" id="options-advanced" aria-labelledby="options-advanced-title"><h3 id="options-advanced-title">Advanced Graphics</h3>
         <label>Distant terrain (LOD) <select data-setting="vistaDistance">
           <option value="auto">Auto (16 mobile / 32 desktop)</option><option value="0">Off</option>
           <option value="16">16 chunks</option><option value="32">32 chunks</option><option value="64">64 chunks</option>
@@ -130,6 +134,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
         <label>Cloud height <span><input type="range" min="${CLOUD_HEIGHT_MIN}" max="${CLOUD_HEIGHT_MAX}" data-setting="cloudHeight"><output data-value="cloudHeight"></output></span></label>
         <label>Water reflections <select data-setting="waterReflections"><option value="soft">Soft (recommended)</option><option value="scene">Scene (higher GPU cost)</option><option value="off">Off</option></select></label>
         <label>Underwater screen waves <input type="checkbox" data-setting="underwaterWaves"></label>
+        </section>
       </fieldset>
       <fieldset id="options-survival" tabindex="-1"><legend>Survival</legend>
         <label>Death loot drops <input type="checkbox" data-setting="deathLoot"></label>
@@ -148,6 +153,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
       <fieldset id="options-language" tabindex="-1"><legend>Language</legend><label>Language <select data-language-select><option value="en">English</option><option value="th" lang="th">&#3652;&#3607;&#3618;</option></select></label></fieldset>
       <fieldset id="options-user" tabindex="-1"><legend>Profile</legend>
         <label>Player name <input type="text" maxlength="24" autocomplete="nickname" data-player-name></label>
+        <button type="button" class="secondary-button options-profile-link" data-options-model aria-controls="options-model">CPM Models</button>
       </fieldset>
       <fieldset id="options-sound" tabindex="-1"><legend>Music &amp; Sounds</legend>
         <div class="options-game-actions">
@@ -165,6 +171,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
         </div>
         <label>CPM pose rate <select data-setting="cpmPoseRate"><option value="0">Match game FPS</option>${CPM_POSE_RATES.slice(1).map(n=>'<option value="'+n+'">Up to '+n+' Hz'+(n===60?' (recommended)':n<30?' (retro)':'')+'</option>').join('')}</select></label>
         <p>Lower values give CPM animation a stepped look. The world, camera and controls keep their own rate.</p>
+        <a class="crowd-link" href="./crowd.html">CPM Crowd Lab</a>
       </fieldset>
       <fieldset id="options-camera" tabindex="-1"><legend>Camera &amp; HUD</legend>
         <label>First-person view <select data-setting="firstPerson">
@@ -211,6 +218,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
     categoryBack.hidden = !section;
     done.hidden = Boolean(section);
     for(const fieldset of sections)fieldset.hidden = fieldset !== section;
+    if(section)dialog.querySelector(".game-options-scroll").scrollTop=0;
     if(focus)(section ?? categories.querySelector('a')).focus();
   }
   categories?.addEventListener('click',event=>{
@@ -219,7 +227,14 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
     event.preventDefault();
     showCategory(dialog.querySelector(link.getAttribute('href')),true);
   });
-  categoryBack?.addEventListener('click',()=>showCategory(null,true));
+  const profilePage=dialog.querySelector('#options-user'),modelPage=dialog.querySelector('#options-model');
+  const modelLink=dialog.querySelector('[data-options-model]');
+  modelLink?.addEventListener('click',()=>showCategory(modelPage,true));
+  function goBack(){
+    if(activeCategory===modelPage){showCategory(profilePage);modelLink?.focus();}
+    else showCategory(null,true);
+  }
+  categoryBack?.addEventListener('click',goBack);
   const done = dialog.querySelector('[data-done]');
   const playerName = dialog.querySelector('[data-player-name]');
   playerName?.addEventListener('change',()=>{
@@ -343,7 +358,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
     change('bindings');
   });
   done.addEventListener('click', close);
-  function backOrClose(){if(activeCategory)showCategory(null,true);else close();}
+  function backOrClose(){if(activeCategory)goBack();else close();}
   dialog.addEventListener('cancel', event => { event.preventDefault(); backOrClose(); });
   window.addEventListener('keydown', event => {
     if (!dialog.open) return;
