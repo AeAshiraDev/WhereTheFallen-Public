@@ -1,0 +1,24 @@
+/wildgrid-private/
+/staging-smoke/
+/wildgrid-worlds-*.json
+.env
+.env.*
+*.ini
+*.key
+*.pem
+*.log
+*.lock
+node_modules/
+
+# Public model allowlist. Review model files before adding a new exception.
+/model/*
+!/model/CPM-002-Max.cpmproject
+!/model/CPM-003-Scarlet.cpmproject
+!/model/CPM-004-Dog_Of_Warmachine.cpmproject
+!/model/CPM-005-A1-Serena.cpmproject
+
+# Private development notes do not belong in the public release.
+/AGENTS.md
+/CODEX*.md
+/*-HANDOFF.md
+/verify-staging.mjs

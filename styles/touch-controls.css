@@ -1,0 +1,283 @@
+/* Mobile-only controls; the desktop input and layout stay unchanged. */
+.touch-mode .game-shell { height: 100dvh; }
+.touch-mode #game, .touch-mode .touch-controls button, .touch-mode .touch-joystick {
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.touch-controls { position: absolute; z-index: 4; inset: 0; pointer-events: none; color: #fff; }
+.touch-joystick, .touch-buttons, .touch-menu { position: absolute; }
+.touch-joystick {
+  --thumb-x: 0px; --thumb-y: 0px; width: clamp(80px, 18vmin, 112px); aspect-ratio: 1;
+  bottom: calc(17px + env(safe-area-inset-bottom)); left: calc(13px + env(safe-area-inset-left));
+  display: grid; place-items: center; pointer-events: auto; border: 2px solid #dfebd076;
+  background: #141d1b60; border-radius: 50%; box-shadow: 0 3px 12px #0004;
+}
+.touch-joystick::before { content: ''; position: absolute; inset: 17%; border: 1px solid #e5eedc3c; border-radius: 50%; }
+.touch-thumb { display: grid; place-items: center; width: 49%; aspect-ratio: 1; border: 1px solid #f0f8dd9c;
+  border-radius: 50%; background: #d8e6c75e; transform: translate(var(--thumb-x),var(--thumb-y)); }
+.touch-thumb::before { content: ''; width: 26%; aspect-ratio: 1; background: #f4fae2ae; border-radius: 50%; }
+.touch-joystick.active { background: #16221d96; border-color: #e2ffb8a0; }
+.touch-buttons { bottom: calc(16px + env(safe-area-inset-bottom)); right: calc(12px + env(safe-area-inset-right));
+  display: grid; grid-template-columns: repeat(2, 48px); gap: 5px; }
+.touch-controls button {
+  pointer-events: auto; width: 48px; height: 46px; border: 1px solid #f2f7e79c; color: #fff; background: #15211bb5;
+  border-radius: 7px; font: 700 10px system-ui, sans-serif; text-shadow: 0 1px 2px #000; padding: 0; cursor: pointer;
+}
+.touch-controls button[aria-pressed="true"],.touch-controls button:active { background: #b5d59d8a; color: #fff; }
+.touch-buttons [data-touch="jump"] { grid-row: 1 / 3; grid-column: 2; align-self: center; height: 53px; }
+.touch-buttons [data-touch="place"] { grid-column: 1; }
+.touch-menu { top: calc(9px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.touch-menu button { width: 53px; height: 40px; }
+.touch-mode .action-hint, .touch-mode .bottom-brand { display: none; }
+.touch-mode .hotbar { bottom: calc(8px + env(safe-area-inset-bottom)); }
+.touch-mode .slot { width: clamp(25px, 5vw, 38px); height: clamp(32px, 10vmin, 41px); }
+.touch-mode .slots { gap: 2px; padding: 3px; }
+.touch-mode .topline { inset: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) auto calc(14px + env(safe-area-inset-left)); }
+.touch-mode .hud { inset: calc(55px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) auto calc(14px + env(safe-area-inset-left)); }
+.touch-mode .top-right .view-button { display: none; }
+.touch-mode .source-pill { display: none; }
+.touch-mode :is(.intro-panel,.pause-panel,.help-panel) {
+  max-height: calc(100dvh - 25px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow: auto; overscroll-behavior: contain; padding: 14px 18px;
+  max-width: calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
+}
+.touch-mode :is(.intro-panel,.pause-panel) { left: calc(16px + env(safe-area-inset-left)); }
+.touch-mode .help-panel { right: calc(16px + env(safe-area-inset-right)); }
+.touch-mode .intro-panel h1 { font-size: clamp(30px, 11vmin, 46px); margin: 7px 0; }
+.touch-mode .intro-controls { display: none; }
+.touch-mode .inventory-window { max-height: calc(100dvh - 36px); overscroll-behavior: contain; }
+.touch-intro, .touch-help { display: none; }
+.touch-mode :is(.touch-intro,.touch-help) { display: block; color: #ebe1ea; font: 12px/1.45 system-ui,sans-serif; }
+.touch-mode .control-list { display: none; }
+/* Touch text must remain readable even on a 320 CSS-pixel screen. */
+.touch-mode :is(kbd,.coordinates,.world-chip,.slot-num,.inventory-item-assignment,.inventory-footer,.pause-foot,.fine-print,.brand-mark,.source-pill,.sv-armor-empty,.sv-fallback,.sv-count,.slot-count),
+.touch-mode .top-notices :is(.target-name,.toast),
+.touch-mode .offhand-hud > :is(span,small),
+.touch-mode #mini-map header span,.touch-mode #world-map .map-kicker { font-size:10px; }
+.touch-menu-primary,.touch-menu-secondary{display:contents}
+@media (orientation:portrait){
+  .touch-mode .game-shell {
+    --p-pad-l:max(9px,env(safe-area-inset-left));--p-pad-r:max(9px,env(safe-area-inset-right));
+    --p-pad-b:env(safe-area-inset-bottom,0px);--p-pad-t:env(safe-area-inset-top,0px);
+  }
+  .touch-mode .game-shell:has(#touch-controls:not([hidden])) > .topline{visibility:hidden}
+  .touch-mode .touch-menu{position:static;display:contents;transform:none}
+  .touch-mode .touch-menu-primary{position:absolute;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
+    top:calc(7px + var(--p-pad-t));left:var(--p-pad-l);right:var(--p-pad-r)}
+  .touch-mode .touch-menu-primary button{width:100%;min-width:0;height:43px;font-size:11px;padding:0 2px}
+  .touch-mode .touch-menu-secondary{position:absolute;display:flex;justify-content:flex-end;gap:4px;
+    right:var(--p-pad-r);bottom:calc(192px + var(--p-pad-b))}
+  .touch-mode .touch-menu-secondary button{width:clamp(43px,13vw,56px);height:44px;min-width:0;font-size:10px}
+  .touch-mode .touch-joystick{left:var(--p-pad-l);bottom:calc(91px + var(--p-pad-b));width:clamp(85px,26vw,112px)}
+  .touch-mode .touch-buttons{right:var(--p-pad-r);bottom:calc(91px + var(--p-pad-b));grid-template-columns:repeat(2,52px);gap:5px}
+  .touch-mode .touch-buttons button{width:52px;height:44px;font-size:11px}
+  .touch-mode .touch-buttons [data-touch="jump"]{height:58px}
+  .touch-mode .hud{inset:calc(57px + var(--p-pad-t)) var(--p-pad-r) auto var(--p-pad-l);gap:4px}
+  .touch-mode .hud .coordinates,.touch-mode .hud .world-chip{font-size:10px;padding:4px 5px;white-space:nowrap}
+  .touch-mode .hud .world-chip{overflow:hidden;max-width:61%;text-overflow:ellipsis}
+  .touch-mode .world-clock{position:absolute;inset:calc(100% + 5px) auto auto 0}
+  .touch-mode .torch-ward{top:calc(84px + var(--p-pad-t));left:auto;right:var(--p-pad-r);transform:none}
+  .touch-mode .top-notices{top:calc(106px + var(--p-pad-t));width:min(65vw,270px)}
+  .touch-mode .top-notices :is(.target-name,.toast){font-size:10px;line-height:1.3;text-align:center}
+  .touch-mode .hotbar{
+    --p-slot:clamp(23px,calc((100vw - var(--p-pad-l) - var(--p-pad-r) - 31px)/10),37px);
+    width:max-content;max-width:calc(100% - var(--p-pad-l) - var(--p-pad-r));bottom:calc(5px + var(--p-pad-b));
+    grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:2px 4px;
+  }
+  .touch-mode .hotbar:not([hidden]){display:grid}
+  .touch-mode .hotbar > :is(.hotbar-row,.selected-name,#pace-meter){grid-column:1/-1;justify-self:center}
+  .touch-mode .hotbar .life-hud{width:100%;font-size:10px;min-height:14px;padding:2px 4px;margin:0;gap:3px}
+  .touch-mode .hotbar .life-hud > span{min-width:0}
+  .touch-mode .hotbar .life-hud strong{min-width:35px}
+  .touch-mode .hotbar .life-hud b{min-width:12px;height:5px}
+  .touch-mode .hotbar .selected-name{margin:0;font-size:11px;line-height:14px}
+  .touch-mode .hotbar :is(.slots,.hotbar-row){gap:2px}
+  .touch-mode .hotbar .slots{padding:2px}
+  .touch-mode .hotbar .slot{width:var(--p-slot);height:clamp(36px,10vw,43px)}
+  .touch-mode .hotbar .offhand-hud{margin-right:1px}
+  .touch-mode .hotbar .slot-num{font-size:10px;left:2px;top:1px}
+  .touch-mode .inventory-overlay{padding:calc(7px + var(--p-pad-t)) var(--p-pad-r) calc(7px + var(--p-pad-b)) var(--p-pad-l)}
+  .touch-mode .inventory-window{max-width:100%;max-height:calc(100dvh - 14px - var(--p-pad-t) - var(--p-pad-b));padding:10px}
+  .touch-mode .inventory-window:has(#survival-inventory:not([hidden])){max-width:100%;padding:8px}
+  .touch-mode .inventory-window .sv-inventory{--sv-cell:clamp(22px,calc((100vw - 72px)/9),35px);gap:6px}
+  .touch-mode .inventory-window .sv-work{width:100%}
+  .touch-mode .inventory-window .sv-worktop{gap:4px;min-width:0}
+  .touch-mode .inventory-window .sv-search,.touch-mode #creative-search{font-size:16px}
+  .touch-mode :is(.intro-panel,.pause-panel,.help-panel){left:50%;right:auto;transform:translate(-50%,-50%);
+    max-width:calc(100% - var(--p-pad-l) - var(--p-pad-r));width:min(400px,100%);padding:13px;
+    max-height:calc(100dvh - var(--p-pad-t) - var(--p-pad-b) - 24px)}
+  .touch-mode #world-map{inset:calc(7px + var(--p-pad-t)) var(--p-pad-r) calc(7px + var(--p-pad-b)) var(--p-pad-l)}
+  .touch-mode #world-map :is(header,footer){padding:5px 7px;gap:4px}
+  .touch-mode #world-map header > div:first-child{flex-basis:calc(100% - 48px);margin:0;order:-2}
+  .touch-mode #world-map [data-close]{order:-1;margin-left:auto}
+  .touch-mode #world-map header :is(button,select){min-height:37px;font-size:11px;padding:3px 5px}
+  .touch-mode #world-map header :is([data-plus],[data-minus],[data-close]){font-size:16px;min-width:31px}
+  .touch-mode #world-map footer{font-size:10px}
+  .touch-mode #world-map footer span:nth-child(2){order:3;flex-basis:100%}
+  .touch-mode #mini-map{--p-mini-limit:clamp(115px,36vw,166px);max-width:var(--p-mini-limit)}
+  .touch-mode #mini-map[data-corner^="b"]{bottom:calc(246px + var(--p-pad-b))}
+  .touch-mode #mini-map[data-corner^="t"]{top:calc(132px + var(--p-pad-t))}
+  .touch-mode #mini-map.map-arranging{z-index:32}
+  .touch-mode #map-layout{top:calc(11px + var(--p-pad-t))}
+}
+.touch-mode .sv-inventory .sv-slot .sv-count{font-size:10px}
+
+
+/* Compact touch HUD in both orientations. Keep the thumb controls clear of the hotbar. */
+.touch-mode .game-shell {
+  --touch-left:max(5px,env(safe-area-inset-left));--touch-right:max(5px,env(safe-area-inset-right));
+  --touch-top:env(safe-area-inset-top,0px);--touch-bottom:env(safe-area-inset-bottom,0px);
+  --touch-deck:calc(60px + var(--touch-bottom));
+  --touch-bag:calc(var(--touch-deck) + 91px);
+}
+.touch-mode .game-shell:has(#touch-controls:not([hidden])) > .topline {visibility:hidden}
+.touch-mode .touch-menu,.touch-mode .touch-menu-primary {position:static;display:contents;transform:none}
+.touch-mode .touch-menu-primary {display:flex;position:absolute;inset:calc(var(--touch-top) + 3px) auto auto 50%;transform:translateX(-50%);gap:3px}
+.touch-mode .touch-controls button {
+  width:42px;height:41px;min-width:0;border-radius:4px;padding:0;
+  border-color:#ecf6eb60;background:#17231d80;font:700 11px/1 system-ui,sans-serif
+}
+.touch-mode .touch-controls button[hidden] {display:none!important}
+.touch-mode .touch-controls button:is(:active,[aria-pressed=true],[aria-expanded=true]) {background:#497757df;border-color:#e1f6dfbd}
+.touch-mode .touch-menu-primary button {width:42px;height:34px}
+.touch-mode .touch-menu-primary button:is([data-touch-more],[data-touch=pause]) {font-size:16px}
+.touch-mode #touch-extras:not([hidden]) {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;pointer-events:auto;position:absolute;z-index:4;
+  top:calc(var(--touch-top) + 40px);left:50%;transform:translateX(-50%);padding:3px;width:min(calc(100% - 14px),230px);
+  box-sizing:border-box;background:#241d23f5;border:1px solid #beb1bc8c;border-radius:4px
+}
+.touch-mode #touch-extras button {width:100%;height:37px}
+.touch-mode .touch-joystick {bottom:var(--touch-deck);left:var(--touch-left);width:clamp(72px,21vmin,91px);border-color:#ecf6eb55;background:#18231b42}
+.touch-mode .touch-buttons {bottom:var(--touch-deck);right:var(--touch-right);grid-template-columns:repeat(2,42px);gap:3px}
+.touch-mode .touch-buttons [data-touch=jump] {height:51px;font-size:15px}
+.touch-mode .touch-controls [data-touch=sneak] {position:absolute;left:var(--touch-left);bottom:var(--touch-bag);font-size:15px}
+.touch-mode .touch-controls [data-touch=inventory] {position:absolute;right:var(--touch-right);bottom:var(--touch-bag)}
+.touch-mode .hud {inset:calc(var(--touch-top) + 4px) var(--touch-right) auto var(--touch-left);pointer-events:none}
+.touch-mode .hud .coordinates,.touch-mode .hud .world-clock {display:none}
+.touch-mode .hud .world-chip {max-width:calc((100vw - 150px)/2);margin:0;padding:2px 3px;font-size:10px;line-height:1.2;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;background:#101a168c;border-radius:2px}
+.touch-mode .hud .sun-icon {display:none}
+.touch-mode .top-notices {top:calc(var(--touch-top) + 43px)}
+.touch-mode .torch-ward {top:calc(var(--touch-top) + 44px);left:auto;right:var(--touch-right);transform:none;padding:2px}
+.touch-mode #mini-map:not(.map-arranging) {width:min(var(--mini-size,120px),112px,29vmin);max-width:112px}
+.touch-mode #mini-map:not(.map-arranging)[data-corner^=b] {bottom:calc(var(--touch-bag) + 45px)}
+.touch-mode #mini-map:not(.map-arranging)[data-corner^=t] {top:calc(var(--touch-top) + 42px)}
+.touch-mode #mini-map:not(.map-arranging) :is([data-size],[data-cycle]) {display:none}
+
+.touch-mode #hotbar {
+  --p-slot:clamp(21px,calc((100vw - var(--touch-left) - var(--touch-right) - 15px)/10),35px);
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 4px;
+  width:max-content;max-width:calc(100% - var(--touch-left) - var(--touch-right));bottom:calc(var(--touch-bottom) + 3px)
+}
+.touch-mode #hotbar[hidden] {display:none!important}
+.touch-mode #hotbar > :is(.hotbar-row,.selected-name,#pace-meter) {grid-column:1/-1;justify-self:center}
+.touch-mode #hotbar .hotbar-row {display:flex;flex-wrap:nowrap;gap:1px}
+.touch-mode #hotbar :is(#skill-meters,#armor-hud,.slot-num) {display:none!important}
+.touch-mode #hotbar .slot {width:var(--p-slot);height:clamp(29px,9vmin,36px)}
+.touch-mode #hotbar .slots {gap:1px;padding:0}
+.touch-mode #hotbar .selected-name {font:600 10px/11px system-ui;margin:0;padding:0}
+.touch-mode #hotbar .life-hud {display:flex;gap:3px;width:100%;min-height:0;font:700 10px/10px system-ui;margin:0;padding:0 2px;background:#11201bb8;border-radius:2px}
+.touch-mode #hotbar .life-hud[hidden] {display:none}
+.touch-mode #hotbar .life-hud b {height:4px;min-width:0}
+.touch-mode #hotbar .life-hud strong {min-width:0;white-space:nowrap}
+.touch-mode #hotbar .life-hud > span {min-width:0}
+.touch-mode #hotbar #pace-meter {margin:0;line-height:1;font-size:10px}
+
+/* Single pocket view; only catalog and recipe lists scroll, not the inventory window. */
+#inventory-panel .sv-storage {display:grid;gap:6px}
+#pocket-tabs[hidden] {display:none!important}
+.touch-mode #inventory-panel {padding:calc(var(--touch-top) + 3px) var(--touch-right) calc(var(--touch-bottom) + 3px) var(--touch-left);background:#171316a8}
+.touch-mode #inventory-panel > .inventory-window {
+  box-sizing:border-box;width:min(720px,100%);max-width:100%;min-width:0;
+  max-height:calc(100dvh - var(--touch-top) - var(--touch-bottom) - 6px);
+  padding:4px;border-radius:2px;overflow:hidden;box-shadow:0 3px 0 #2a272aa6;
+  display:flex;flex-direction:column;gap:3px;text-align:left;
+  --pocket-cell:clamp(21px,calc((100vw - var(--touch-left) - var(--touch-right) - 13px)/9),36px)
+}
+.touch-mode #inventory-panel > .inventory-window > * {min-height:0}
+.touch-mode #inventory-panel .inventory-heading {margin:0;flex:none;gap:2px}
+.touch-mode #inventory-panel .inventory-heading .panel-eyebrow {display:none}
+.touch-mode #inventory-panel .inventory-heading h2 {margin:0 0 0 3px;font:800 17px/1.1 system-ui}
+.touch-mode #inventory-panel #close-inventory {padding:0;width:39px;height:34px;min-height:0;font:700 22px/1 system-ui}
+.touch-mode #pocket-tabs:not([hidden]) {display:flex;gap:2px;flex:none}
+.touch-mode #pocket-tabs button {flex:1;height:34px;padding:0;border:1px solid #797979;background:#eaeaea;color:#242424;font:700 12px system-ui;touch-action:manipulation}
+.touch-mode #pocket-tabs button[aria-pressed=true] {color:#3b2b39;background:#e5d5e3;border-color:#806c7d;box-shadow:inset 0 -2px #876f83}
+.touch-mode #inventory-panel :is(.inventory-summary,.sv-tips,.sv-touch-tips,.sv-book-tip,#field-controls small,.forge-hint) {display:none}
+.touch-mode #inventory-panel:not([data-pocket=tools]) :is(#field-controls,#storage-search) {display:none}
+.touch-mode #inventory-panel #field-controls:not([hidden]) {margin:0;padding:1px;gap:3px}
+.touch-mode #inventory-panel #storage-search:not([hidden]) {overflow-y:auto;margin:0}
+.touch-mode #inventory-panel .sv-control {min-height:28px;padding:2px 5px;font-size:11px}
+.touch-mode #inventory-panel .sv-inventory {--sv-cell:var(--pocket-cell);--sv-gap:0;gap:3px}
+.touch-mode #inventory-panel :is(.sv-work,.sv-storage,.sv-worktop) {width:auto;min-width:0;gap:2px}
+.touch-mode #inventory-panel .sv-inventory h4 {font-size:11px;line-height:1.1}
+.touch-mode #inventory-panel .sv-armor {display:flex;gap:2px;align-items:center;padding:2px;justify-content:center;width:100%;min-width:0}
+.touch-mode #inventory-panel .sv-armor-label {display:none}
+.touch-mode #inventory-panel .sv-gear {display:flex;gap:0}
+.touch-mode #inventory-panel .sv-armor-piece {display:block}
+.touch-mode #inventory-panel .sv-armor-empty {font-size:10px}
+.touch-mode #inventory-panel .sv-held {gap:2px}
+.touch-mode #inventory-panel .sv-inventory:not(.sv-chest) {display:flex;flex-direction:column;align-items:center}
+.touch-mode #inventory-panel[data-pocket=craft] .sv-armor:not(:has(.sv-held)),
+.touch-mode #inventory-panel:not([data-pocket=craft]) .sv-craft-card,
+.touch-mode #inventory-panel[data-pocket=craft] .sv-inventory[data-recipes=true] .sv-storage,
+.touch-mode #inventory-panel:not([data-pocket=craft]) #sv-recipe-book {display:none}
+.touch-mode #inventory-panel[data-pocket=craft] .sv-armor:has(.sv-held) :is(.sv-gear,.sv-offhand) {display:none}
+.touch-mode #inventory-panel:not([data-pocket=tools]) .sv-header [data-sv-key=sort-pack],
+.touch-mode #inventory-panel:not([data-pocket=craft]) .sv-header [data-sv-key=recipes],
+.touch-mode #inventory-panel[data-pocket=pack] .sv-header {display:none}
+.touch-mode #inventory-panel[data-pocket=craft] .sv-header {justify-content:flex-start;gap:2px}
+.touch-mode #inventory-panel .sv-craft-card {padding:3px;gap:2px}
+.touch-mode #inventory-panel .sv-crafting {gap:4px}
+.touch-mode #inventory-panel :is(.sv-result,.sv-quantity) {gap:2px;margin:0}
+.touch-mode #inventory-panel .sv-quantity:has(button:disabled):not(:has(button:enabled)),
+.touch-mode #inventory-panel .sv-craft-card [data-sv-key=return-inputs]:disabled {display:none}
+.touch-mode #inventory-panel .sv-craft-card p {margin:0}
+.touch-mode #inventory-panel .sv-status:not(:empty) {padding:1px;font-size:10px;line-height:1.15}
+.touch-mode #inventory-panel[data-pocket=craft]:has(.sv-inventory[data-recipes=true]) > .inventory-window {height:min(100dvh - var(--touch-top) - var(--touch-bottom) - 6px,530px)}
+.touch-mode #inventory-panel[data-pocket=craft] .sv-inventory[data-recipes=true] {height:100%;min-height:0;gap:3px}
+.touch-mode #inventory-panel .sv-recipe-card:not([hidden]) {
+  width:100%;max-width:none;min-height:0;flex:1 1 auto;
+  display:flex;flex-direction:column;order:1;box-sizing:border-box;padding:3px;gap:2px;overflow:hidden
+}
+.touch-mode #inventory-panel .sv-book-heading {gap:3px;flex-wrap:nowrap}
+.touch-mode #inventory-panel .sv-recipe-card .sv-book {flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;align-content:start}
+.touch-mode #inventory-panel .sv-recipe-inspector {padding:2px;max-height:78px;overflow:auto}
+.touch-mode #inventory-panel #creative-catalog:not([hidden]) {display:flex;flex-direction:column;gap:3px;align-self:center;min-height:0;overflow:hidden}
+.touch-mode #inventory-panel #creative-search,.touch-mode #inventory-panel .sv-search {height:30px;min-height:30px;padding:1px 4px;font-size:16px}
+.touch-mode #inventory-panel #creative-catalog #inventory-items {max-height: min(47dvh,320px);min-height:0}
+.touch-mode #inventory-panel #creative-hotbar {flex:none}
+.touch-mode #inventory-panel :is(.sv-chest,.forge-panel) {align-self:center;min-height:0}
+.touch-mode #inventory-panel #chest-storage.cabinet-scroll {grid-template-columns:repeat(9,var(--pocket-cell));max-height:calc(var(--cabinet-rows)*var(--pocket-cell) + (var(--cabinet-rows) - 1)*var(--sv-gap) + 1px)}
+.touch-mode #inventory-panel .sv-chest h3,.touch-mode #inventory-panel .forge-panel h3 {margin:0;font-size:11px}
+.touch-mode #inventory-panel .forge-panel {--forge-cell:var(--pocket-cell);gap:3px}
+@media (orientation:landscape) and (max-height:520px) {
+  .touch-mode .game-shell {--touch-deck:calc(var(--touch-bottom) + 11px)}
+  .touch-mode #hotbar {--p-slot:clamp(21px,calc((100vw - 230px - var(--touch-left) - var(--touch-right))/10),35px)}
+  .touch-mode #inventory-panel > .inventory-window {--pocket-cell:clamp(20px,calc((100dvh - 115px - var(--touch-top) - var(--touch-bottom))/6),34px)}
+  .touch-mode #inventory-panel[data-pocket=craft] .sv-inventory:not(.sv-chest) {display:flex;flex-direction:row;align-items:stretch}
+  .touch-mode #inventory-panel[data-pocket=craft] .sv-inventory[data-recipes=false] .sv-work {
+    grid-template-columns:max-content max-content;align-items:start;gap:2px 5px
+  }
+  .touch-mode #inventory-panel[data-pocket=craft] .sv-inventory[data-recipes=false] .sv-header,
+  .touch-mode #inventory-panel[data-pocket=craft] .sv-status {grid-column:1/-1}
+  .touch-mode #inventory-panel[data-pocket=craft] .sv-inventory[data-recipes=true] .sv-work {width:min(43%,260px);flex:none;align-content:start}
+  .touch-mode #inventory-panel .sv-chest .sv-work {
+    grid-template-columns:repeat(2,max-content);gap:2px 5px;align-content:start
+  }
+  .touch-mode #inventory-panel .sv-chest :is(.cabinet-heading,#chest-storage,.chest-actions) {grid-column:1}
+  .touch-mode #inventory-panel .sv-chest .cabinet-heading {grid-row:1}
+  .touch-mode #inventory-panel .sv-chest #chest-storage {grid-row:2}
+  .touch-mode #inventory-panel .sv-chest .chest-actions {grid-row:3/5;align-self:start}
+  .touch-mode #inventory-panel .sv-chest .sv-work > :is(h3,#chest-pack,#chest-hotbar,#chest-status) {grid-column:2}
+  .touch-mode #inventory-panel .sv-chest .sv-work > h3 {grid-row:1}
+  .touch-mode #inventory-panel .sv-chest #chest-pack {grid-row:2}
+  .touch-mode #inventory-panel .sv-chest #chest-hotbar {grid-row:3}
+  .touch-mode #inventory-panel .sv-chest #chest-status {grid-row:4}
+  .touch-mode #inventory-panel #creative-catalog #inventory-items {max-height:35dvh}
+}
+@media (orientation:landscape) and (max-width:560px) {
+  .touch-mode #inventory-panel > .inventory-window {--pocket-cell:clamp(18px,calc((100vw - 31px)/18),26px)}
+}
+
+.touch-mode #inventory-panel[data-pocket=craft]:has(.sv-inventory[data-recipes=true]) #survival-inventory {flex:1 1 0;min-height:0}
+
+.touch-mode .hud .world-chip {position:absolute;max-width:min(200px,44vw);top:35px;left:0}
+.touch-mode .game-shell:has(#inventory-panel:not([hidden])) > :is(.topline,.hud,#hotbar,.top-notices,#mini-map,#pinned-recipe,#torch-ward) {visibility:hidden}

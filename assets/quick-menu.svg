@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="inventory" viewBox="0 0 24 24"><path d="M5 8h14v13H5zM9 8V4h6v4M8 13h8v5H8z"/></symbol>
+  <symbol id="map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></symbol>
+  <symbol id="skills" viewBox="0 0 24 24"><path d="m12 2 2.6 6.6L22 12l-7.4 3.4L12 22l-2.6-6.6L2 12l7.4-3.4z"/></symbol>
+  <symbol id="vehicles" viewBox="0 0 24 24"><path d="M4 16h16v-5l-3-5H7l-3 5zM4 11h16M6 16v4m12-4v4M7 13h2m6 0h2"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4zM7 8h10m-10 4h7"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="players" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-15a3 3 0 0 1 0 6m0 3a5 5 0 0 1 4 5v1"/></symbol>
+  <symbol id="waypoints" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
+  <symbol id="guide" viewBox="0 0 24 24"><path d="M12 6C9 3 5 4 3 4v14c3 0 6 0 9 3 3-3 6-3 9-3V4c-3 0-6-1-9 2zm0 0v15"/></symbol>
+  <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+  <symbol id="drop" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 20h16"/></symbol>
+  <symbol id="options" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4"/></symbol>
+  <symbol id="appearance" viewBox="0 0 24 24"><path d="m3 7 5-4 4 3 4-3 5 4-3 5-3-2v11H9V10l-3 2z"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7m-7-7h18"/></symbol>
+</svg>

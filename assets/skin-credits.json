@@ -1,0 +1,4005 @@
+{
+  "changes": "SkinsDB skins converted to RGBA PNG. Legacy limbs mirrored to 64x64. Front views composed for preview. Each adaptation retains the indicated license.",
+  "skins": {
+    "wg1209": {
+      "id": 1209,
+      "title": "Lobo uniformao",
+      "author": "Lobx123",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=21"
+    },
+    "wg2233": {
+      "id": 2233,
+      "title": "skin girl",
+      "author": "daki",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=131"
+    },
+    "wg308": {
+      "id": 308,
+      "title": "erick",
+      "author": "tor",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=149"
+    },
+    "wg831": {
+      "id": 831,
+      "title": "so meu gamer vlog",
+      "author": "so meu gamer vlog",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=199"
+    },
+    "wg1082": {
+      "id": 1082,
+      "title": "Cool Green Boy",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=9"
+    },
+    "wg2175": {
+      "id": 2175,
+      "title": "Neon Cute Girl 2",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=124"
+    },
+    "wg790": {
+      "id": 790,
+      "title": "RedBeardMiddel",
+      "author": "Gerald",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=194"
+    },
+    "wg882": {
+      "id": 882,
+      "title": "Ashley",
+      "author": "loupicate",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=203"
+    },
+    "wg82": {
+      "id": 82,
+      "title": "Infantry man",
+      "author": "philipbenr",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=198"
+    },
+    "wg912": {
+      "id": 912,
+      "title": "Slime girl",
+      "author": "Anonymous",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=206"
+    },
+    "wg587": {
+      "id": 587,
+      "title": "xXTRANSFANXx",
+      "author": "TRANSFAN",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=174"
+    },
+    "wg1327": {
+      "id": 1327,
+      "title": "Keep",
+      "author": "Idk",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=33"
+    },
+    "wg871": {
+      "id": 871,
+      "title": "f&eacute;e",
+      "author": "nelly",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=202"
+    },
+    "wg1511": {
+      "id": 1511,
+      "title": "Elf",
+      "author": "Loupica",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=52"
+    },
+    "wg200": {
+      "id": 200,
+      "title": "santa",
+      "author": "jordan4ibanez",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=105"
+    },
+    "wg1406": {
+      "id": 1406,
+      "title": "Moritz",
+      "author": "htt",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=41"
+    },
+    "wg1975": {
+      "id": 1975,
+      "title": "tomat_farmer",
+      "author": "Addi",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=102"
+    },
+    "wg2127": {
+      "id": 2127,
+      "title": "Sword boy",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=119"
+    },
+    "wg1290": {
+      "id": 1290,
+      "title": "Candy Girl",
+      "author": "Belen1",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=29"
+    },
+    "wg2230": {
+      "id": 2230,
+      "title": "Haimatsu Power Suit",
+      "author": "catlily",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=131"
+    },
+    "wg1973": {
+      "id": 1973,
+      "title": "dwarf",
+      "author": "fishyWET",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=102"
+    },
+    "wg573": {
+      "id": 573,
+      "title": "Azou",
+      "author": "Azeddine",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=173"
+    },
+    "wg1588": {
+      "id": 1588,
+      "title": "Tomato Man",
+      "author": "sofiane20",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=60"
+    },
+    "wg218": {
+      "id": 218,
+      "title": "killer man",
+      "author": "hansuke123",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=125"
+    },
+    "wg864": {
+      "id": 864,
+      "title": "Morgane",
+      "author": "loupicate",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=202"
+    },
+    "wg272": {
+      "id": 272,
+      "title": "Fre (Brasil)",
+      "author": "Fre",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=146"
+    },
+    "wg2221": {
+      "id": 2221,
+      "title": "Sir Black Cat IV",
+      "author": "chatburgir",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=130"
+    },
+    "wg362": {
+      "id": 362,
+      "title": "niaon cat 1",
+      "author": "lovehart",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=154"
+    },
+    "wg1071": {
+      "id": 1071,
+      "title": "omgchad",
+      "author": "oscar",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=8"
+    },
+    "wg2208": {
+      "id": 2208,
+      "title": "Pirata",
+      "author": "MaxDestructor",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=128"
+    },
+    "wg1396": {
+      "id": 1396,
+      "title": "KittyKat",
+      "author": "skindex",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=40"
+    },
+    "wg1435": {
+      "id": 1435,
+      "title": "The Green Wizard",
+      "author": "Extex",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=44"
+    },
+    "wg2027": {
+      "id": 2027,
+      "title": "Survivour",
+      "author": "SomebodyIUsedToKnow",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=108"
+    },
+    "wg1407": {
+      "id": 1407,
+      "title": "Black_MagicGirlX(1.2)",
+      "author": "IFRFSX",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=41"
+    },
+    "wg1794": {
+      "id": 1794,
+      "title": "Lyza",
+      "author": "Lyza",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=83"
+    },
+    "wg1984": {
+      "id": 1984,
+      "title": "refi_player",
+      "author": "kheftel",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=103"
+    },
+    "wg390": {
+      "id": 390,
+      "title": "Builder",
+      "author": "Jyrgenf",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=156"
+    },
+    "wg1585": {
+      "id": 1585,
+      "title": "aokc",
+      "author": "jdcnsi",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=60"
+    },
+    "wg121": {
+      "id": 121,
+      "title": "Molten Elemental",
+      "author": "Dunedubby",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=21"
+    },
+    "wg592": {
+      "id": 592,
+      "title": "The Cool",
+      "author": "Kirby_Retro",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=175"
+    },
+    "wg1843": {
+      "id": 1843,
+      "title": "Inga",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=88"
+    },
+    "wg2210": {
+      "id": 2210,
+      "title": "Badi 4",
+      "author": "L-A Azeddin",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=128"
+    },
+    "wg2206": {
+      "id": 2206,
+      "title": "Jill",
+      "author": "Guardian02",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=128"
+    },
+    "wg2013": {
+      "id": 2013,
+      "title": "Bartender",
+      "author": "sdzen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=107"
+    },
+    "wg1084": {
+      "id": 1084,
+      "title": "Boy Blue Adidas",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=9"
+    },
+    "wg1489": {
+      "id": 1489,
+      "title": "blue_cute_girl",
+      "author": "IFRFSX",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=49"
+    },
+    "wg1472": {
+      "id": 1472,
+      "title": "Ayotte",
+      "author": "Kosanaya",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=48"
+    },
+    "wg98": {
+      "id": 98,
+      "title": "God",
+      "author": "viv100",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=213"
+    },
+    "wg2035": {
+      "id": 2035,
+      "title": "character_CTF_blue_knight",
+      "author": "Sam_0",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=109"
+    },
+    "wg610": {
+      "id": 610,
+      "title": "Ronny",
+      "author": "neter acca",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=177"
+    },
+    "wg231": {
+      "id": 231,
+      "title": "Mammu",
+      "author": "hansuke123",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=138"
+    },
+    "wg70": {
+      "id": 70,
+      "title": "NERD",
+      "author": "DJOZZY",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=185"
+    },
+    "wg1433": {
+      "id": 1433,
+      "title": "Queen Vibe",
+      "author": "Extex",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=44"
+    },
+    "wg2066": {
+      "id": 2066,
+      "title": "Flaming",
+      "author": "Flaming Strike",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=112"
+    },
+    "wg2348": {
+      "id": 2348,
+      "title": "Bunny",
+      "author": "Miche",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=142"
+    },
+    "wg993": {
+      "id": 993,
+      "title": "chico rojo",
+      "author": "daniel pereira",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=215"
+    },
+    "wg1488": {
+      "id": 1488,
+      "title": "FerRafaelMC",
+      "author": "FerRafaelMC",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=49"
+    },
+    "wg344": {
+      "id": 344,
+      "title": "cheapie",
+      "author": "lovehart",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=153"
+    },
+    "wg1173": {
+      "id": 1173,
+      "title": "edirt",
+      "author": "SAM7777",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=17"
+    },
+    "wg526": {
+      "id": 526,
+      "title": "Jaded Bow",
+      "author": "jadedtest",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=169"
+    },
+    "wg1326": {
+      "id": 1326,
+      "title": "Ninjatomcat",
+      "author": "Karelys26",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=33"
+    },
+    "wg2293": {
+      "id": 2293,
+      "title": "Robot",
+      "author": "Noah",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=136"
+    },
+    "wg1874": {
+      "id": 1874,
+      "title": "JDGrenier",
+      "author": "JoueurduGrenier",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=91"
+    },
+    "wg214": {
+      "id": 214,
+      "title": "ranta mk 2",
+      "author": "ranta",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=120"
+    },
+    "wg304": {
+      "id": 304,
+      "title": "Electroid II",
+      "author": "robotest",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=149"
+    },
+    "wg1244": {
+      "id": 1244,
+      "title": "Julito_Terror",
+      "author": "julito",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=25"
+    },
+    "wg1457": {
+      "id": 1457,
+      "title": "Soneko",
+      "author": "SONICXGATO",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=46"
+    },
+    "wg2294": {
+      "id": 2294,
+      "title": "Vampire",
+      "author": "Noah",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=136"
+    },
+    "wg833": {
+      "id": 833,
+      "title": "Two Faced Larry",
+      "author": "Shadow_The_Hedgehog",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=199"
+    },
+    "wg905": {
+      "id": 905,
+      "title": "Police Officer",
+      "author": "maruyuki",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=205"
+    },
+    "wg923": {
+      "id": 923,
+      "title": "anonyme",
+      "author": "moi",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=207"
+    },
+    "wg1392": {
+      "id": 1392,
+      "title": "Queen",
+      "author": "XrystalFox",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=40"
+    },
+    "wg2093": {
+      "id": 2093,
+      "title": "Farmer Survivor",
+      "author": "yotuderconnect",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=115"
+    },
+    "wg1918": {
+      "id": 1918,
+      "title": "Fire and Ice girl",
+      "author": "pseudonyme",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=96"
+    },
+    "wg1607": {
+      "id": 1607,
+      "title": "Brynn",
+      "author": "Myordas",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=62"
+    },
+    "wg93": {
+      "id": 93,
+      "title": "Devil",
+      "author": "viv100",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=208"
+    },
+    "wg1688": {
+      "id": 1688,
+      "title": "Unidentified Male FBE Reactor",
+      "author": "Myordas",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=71"
+    },
+    "wg1029": {
+      "id": 1029,
+      "title": "Super Nerd",
+      "author": "julito",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=4"
+    },
+    "wg850": {
+      "id": 850,
+      "title": "Gr&eacute;goire*",
+      "author": "Sporax",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=201"
+    },
+    "wg381": {
+      "id": 381,
+      "title": "Worker",
+      "author": "Krock",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=156"
+    },
+    "wg2188": {
+      "id": 2188,
+      "title": "Esmeralda :3",
+      "author": "MariKero",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=126"
+    },
+    "wg2190": {
+      "id": 2190,
+      "title": "Blaze",
+      "author": "tata9713",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=126"
+    },
+    "wg1434": {
+      "id": 1434,
+      "title": "King Gerold",
+      "author": "Extex",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=44"
+    },
+    "wg818": {
+      "id": 818,
+      "title": "Ye Old Infinatum",
+      "author": "Semmett9",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=198"
+    },
+    "wg201": {
+      "id": 201,
+      "title": "PenguinDad",
+      "author": "PenguinDad",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=106"
+    },
+    "wg1222": {
+      "id": 1222,
+      "title": "KasBrick",
+      "author": "KasBrick",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=22"
+    },
+    "wg542": {
+      "id": 542,
+      "title": "Zeke",
+      "author": "Jaden",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=170"
+    },
+    "wg145": {
+      "id": 145,
+      "title": "AMMOnym",
+      "author": "AMMOnym",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=46"
+    },
+    "wg1612": {
+      "id": 1612,
+      "title": "Alicia",
+      "author": "Myordas",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=63"
+    },
+    "wg1350": {
+      "id": 1350,
+      "title": "gregory",
+      "author": "gregoryherrera",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=36"
+    },
+    "wg1509": {
+      "id": 1509,
+      "title": "RPG Kid",
+      "author": "Hugues Ross",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=51"
+    },
+    "wg1305": {
+      "id": 1305,
+      "title": "IceFlameGIrl_3X",
+      "author": "IFRFSX",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=31"
+    },
+    "wg2135": {
+      "id": 2135,
+      "title": "Sire",
+      "author": "SireTeddyroco",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=120"
+    },
+    "wg2195": {
+      "id": 2195,
+      "title": "Kollins Blue",
+      "author": "Kollins",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=127"
+    },
+    "wg1126": {
+      "id": 1126,
+      "title": "sniper",
+      "author": "ESPTeam",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=14"
+    },
+    "wg2194": {
+      "id": 2194,
+      "title": "bab-cora-remastered",
+      "author": "nerocultist",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=126"
+    },
+    "wg463": {
+      "id": 463,
+      "title": "Ninja",
+      "author": "Ginsu23",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=162"
+    },
+    "wg483": {
+      "id": 483,
+      "title": "GabrielGG",
+      "author": "GabrielGG",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=164"
+    },
+    "wg1894": {
+      "id": 1894,
+      "title": "CostumeWalzy",
+      "author": "Walzy",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=93"
+    },
+    "wg847": {
+      "id": 847,
+      "title": "Chlo&eacute;",
+      "author": "nelly",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=200"
+    },
+    "wg414": {
+      "id": 414,
+      "title": "panda",
+      "author": "edwar masterchieft",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=158"
+    },
+    "wg36": {
+      "id": 36,
+      "title": "Samantha I",
+      "author": "philipbenr",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=154"
+    },
+    "wg2022": {
+      "id": 2022,
+      "title": "Aurora Mozilla",
+      "author": "MT Aurora",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=108"
+    },
+    "wg1419": {
+      "id": 1419,
+      "title": "Frank Flibbertygibbit",
+      "author": "CBugDCoder",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=43"
+    },
+    "wg1340": {
+      "id": 1340,
+      "title": "RainCat_1",
+      "author": "IFRFSX",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=34"
+    },
+    "wg1935": {
+      "id": 1935,
+      "title": "annotatemyfaith",
+      "author": "annotatemyfaith",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=98"
+    },
+    "wg2226": {
+      "id": 2226,
+      "title": "Ghost Bride",
+      "author": "LiTiger2568",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=130"
+    },
+    "wg1905": {
+      "id": 1905,
+      "title": "Survivor",
+      "author": "yotuderconnect",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=95"
+    },
+    "wg634": {
+      "id": 634,
+      "title": "boby",
+      "author": "cj7777",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=179"
+    },
+    "wg520": {
+      "id": 520,
+      "title": "Checker masta",
+      "author": "shadowzone",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=168"
+    },
+    "wg1493": {
+      "id": 1493,
+      "title": "noobevil",
+      "author": "luiskenny360",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=50"
+    },
+    "wg2346": {
+      "id": 2346,
+      "title": "Warmeth girl Winter",
+      "author": "Celtina",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=142"
+    },
+    "wg2252": {
+      "id": 2252,
+      "title": "samil",
+      "author": "fries",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=133"
+    },
+    "wg270": {
+      "id": 270,
+      "title": "In the Navy",
+      "author": "Bob Hovercraft",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=146"
+    },
+    "wg1054": {
+      "id": 1054,
+      "title": "good bot",
+      "author": "julito",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=6"
+    },
+    "wg2019": {
+      "id": 2019,
+      "title": "Crowned3",
+      "author": "sdzen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=107"
+    },
+    "wg883": {
+      "id": 883,
+      "title": "F&eacute;e rose",
+      "author": "loupicate",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=203"
+    },
+    "wg952": {
+      "id": 952,
+      "title": "Pithy",
+      "author": "pithy",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=210"
+    },
+    "wg468": {
+      "id": 468,
+      "title": "MadMC",
+      "author": "MadMC",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=163"
+    },
+    "wg239": {
+      "id": 239,
+      "title": "Bajancanadian",
+      "author": "bajanhgk",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=142"
+    },
+    "wg410": {
+      "id": 410,
+      "title": "thewillyrex",
+      "author": "edwar masterchieft",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=158"
+    },
+    "wg2182": {
+      "id": 2182,
+      "title": "May",
+      "author": "FunnyInternetMan",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=125"
+    },
+    "wg1185": {
+      "id": 1185,
+      "title": "wolfgamer",
+      "author": "SAM7777",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=19"
+    },
+    "wg2215": {
+      "id": 2215,
+      "title": "PbIzhyJI9I",
+      "author": "Bingu",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=129"
+    },
+    "wg951": {
+      "id": 951,
+      "title": "MR Jumpy update",
+      "author": "pithy",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=210"
+    },
+    "wg322": {
+      "id": 322,
+      "title": "XxXplusultrasXxX",
+      "author": "Ferdi Diavoloblu",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=151"
+    },
+    "wg2154": {
+      "id": 2154,
+      "title": "ICE angle",
+      "author": "Junetta",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=122"
+    },
+    "wg274": {
+      "id": 274,
+      "title": "TheEpicJames",
+      "author": "Block_Guy",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=146"
+    },
+    "wg421": {
+      "id": 421,
+      "title": "payaso malo",
+      "author": "edwar masterchieft",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=159"
+    },
+    "wg1422": {
+      "id": 1422,
+      "title": "SparkofPhoenix v2",
+      "author": "Enrico",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=43"
+    },
+    "wg964": {
+      "id": 964,
+      "title": "Pink hair girl",
+      "author": "Rin",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=211"
+    },
+    "wg1595": {
+      "id": 1595,
+      "title": "Tom",
+      "author": "Myordas",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=61"
+    },
+    "wg1990": {
+      "id": 1990,
+      "title": "green_monster",
+      "author": "TenPlus1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=104"
+    },
+    "wg317": {
+      "id": 317,
+      "title": "oldman",
+      "author": "sazonov.pavlik73-nickli",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=150"
+    },
+    "wg1994": {
+      "id": 1994,
+      "title": "Ankou",
+      "author": "TenPlus1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=104"
+    },
+    "wg2336": {
+      "id": 2336,
+      "title": "Knighted Celtina",
+      "author": "Celtina",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=141"
+    },
+    "wg1868": {
+      "id": 1868,
+      "title": "Kel0hap with clothes",
+      "author": "Kel0hap",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=91"
+    },
+    "wg301": {
+      "id": 301,
+      "title": "Nero",
+      "author": "Nero3605",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=149"
+    },
+    "wg50": {
+      "id": 50,
+      "title": "Tree",
+      "author": "Evergreen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=166"
+    },
+    "wg2003": {
+      "id": 2003,
+      "title": "Farmer5",
+      "author": "sdzen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=106"
+    },
+    "wg458": {
+      "id": 458,
+      "title": "Badass",
+      "author": "Ginsu23",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=162"
+    },
+    "wg290": {
+      "id": 290,
+      "title": "Bangarng Kid",
+      "author": "hansuke123",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=148"
+    },
+    "wg1270": {
+      "id": 1270,
+      "title": "Magic_Tomcat(F-14)",
+      "author": "IFRFSX",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=27"
+    },
+    "wg1096": {
+      "id": 1096,
+      "title": "Tahlia",
+      "author": "loupicate",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=11"
+    },
+    "wg1204": {
+      "id": 1204,
+      "title": "cat girl 7u7",
+      "author": "julito",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=20"
+    },
+    "wg1955": {
+      "id": 1955,
+      "title": "vanessa",
+      "author": "nose",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=100"
+    },
+    "wg1486": {
+      "id": 1486,
+      "title": "Plaid Cat",
+      "author": "0ssd",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=49"
+    },
+    "wg418": {
+      "id": 418,
+      "title": "Halo the FBI agent",
+      "author": "Halo",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=159"
+    },
+    "wg1957": {
+      "id": 1957,
+      "title": "banshee1",
+      "author": "nelly",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=100"
+    },
+    "wg1586": {
+      "id": 1586,
+      "title": "Malcom v1",
+      "author": "Rael BlackRabbit",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=60"
+    },
+    "wg1442": {
+      "id": 1442,
+      "title": "IFRFSX",
+      "author": "SeaBlue_Boy",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=45"
+    },
+    "wg54": {
+      "id": 54,
+      "title": "philipbenr",
+      "author": "philipbenr",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=170"
+    },
+    "wg1462": {
+      "id": 1462,
+      "title": "wolfshippie",
+      "author": "EnRiCoGamingHD",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=46"
+    },
+    "wg78": {
+      "id": 78,
+      "title": "DJSTEREO",
+      "author": "DJOZZY",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=193"
+    },
+    "wg490": {
+      "id": 490,
+      "title": "tima_gt",
+      "author": "tima_gt [monuasha@gmail.com]",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=165"
+    },
+    "wg1468": {
+      "id": 1468,
+      "title": "Bikutoria",
+      "author": "Kosanaya",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=47"
+    },
+    "wg163": {
+      "id": 163,
+      "title": "4\u00b0district",
+      "author": "Ferdi Napoli",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=65"
+    },
+    "wg720": {
+      "id": 720,
+      "title": "Slipgate",
+      "author": "Naj",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=187"
+    },
+    "wg1421": {
+      "id": 1421,
+      "title": "PrestonGaming",
+      "author": "Enrico",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=43"
+    },
+    "wg848": {
+      "id": 848,
+      "title": "jackpot",
+      "author": "jackpot",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=200"
+    },
+    "wg1939": {
+      "id": 1939,
+      "title": "MUD",
+      "author": "Mihin Dissanayake",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=98"
+    },
+    "wg1856": {
+      "id": 1856,
+      "title": "Chocolate",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=89"
+    },
+    "wg1800": {
+      "id": 1800,
+      "title": "FuzeIII",
+      "author": "Starman",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=83"
+    },
+    "wg1596": {
+      "id": 1596,
+      "title": "Haley, the Vegan Reactor",
+      "author": "Myordas",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=61"
+    },
+    "wg718": {
+      "id": 718,
+      "title": "CIA angent fix",
+      "author": "stormchaser3000",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=187"
+    },
+    "wg1632": {
+      "id": 1632,
+      "title": "Rna, the Arab Female Reactor",
+      "author": "Myordas",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=65"
+    },
+    "wg781": {
+      "id": 781,
+      "title": "Wither Rogue",
+      "author": "GipNovo",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=194"
+    },
+    "wg275": {
+      "id": 275,
+      "title": "nickli",
+      "author": "sazonov.pavlik73-nickli",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=146"
+    },
+    "wg615": {
+      "id": 615,
+      "title": "crepperbot",
+      "author": "rexyGYM",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=177"
+    },
+    "wg723": {
+      "id": 723,
+      "title": "blue_and_purple_emo_girl",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=187"
+    },
+    "wg1610": {
+      "id": 1610,
+      "title": "Adam",
+      "author": "Myordas",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=63"
+    },
+    "wg968": {
+      "id": 968,
+      "title": "Number 1 for Fedora P!",
+      "author": "Fedora P",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=212"
+    },
+    "wg2149": {
+      "id": 2149,
+      "title": "harmlessgryphon",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=121"
+    },
+    "wg975": {
+      "id": 975,
+      "title": "Fisher Bot",
+      "author": "Apollos",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=213"
+    },
+    "wg2158": {
+      "id": 2158,
+      "title": "Juliana",
+      "author": "lili_dead_ghost",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=122"
+    },
+    "wg2153": {
+      "id": 2153,
+      "title": "bab-cora",
+      "author": "cora",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=122"
+    },
+    "wg1055": {
+      "id": 1055,
+      "title": "bad bot2",
+      "author": "julito",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=6"
+    },
+    "wg1440": {
+      "id": 1440,
+      "title": "RedHair_Kitty",
+      "author": "IFRFSX",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=45"
+    },
+    "wg2347": {
+      "id": 2347,
+      "title": "Fighter (no fight clothes*",
+      "author": "Celtina",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=142"
+    },
+    "wg1028": {
+      "id": 1028,
+      "title": "Flower Girl",
+      "author": "julito",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=4"
+    },
+    "wg1409": {
+      "id": 1409,
+      "title": "longerwolf",
+      "author": "skindex",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=42"
+    },
+    "wg2312": {
+      "id": 2312,
+      "title": "Mizu",
+      "author": "other",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=138"
+    },
+    "wg1992": {
+      "id": 1992,
+      "title": "green_guy",
+      "author": "TenPlus1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=104"
+    },
+    "wg2315": {
+      "id": 2315,
+      "title": "demon goat",
+      "author": "Grruelty",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=138"
+    },
+    "wg992": {
+      "id": 992,
+      "title": "cool",
+      "author": "andres",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=214"
+    },
+    "wg473": {
+      "id": 473,
+      "title": "oOChainLynxOo 2.0",
+      "author": "oOChainLynxOo",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=163"
+    },
+    "wg976": {
+      "id": 976,
+      "title": "chico aluz",
+      "author": "daniel pereira",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=213"
+    },
+    "wg1267": {
+      "id": 1267,
+      "title": "dcbl_male",
+      "author": "jas",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=27"
+    },
+    "wg306": {
+      "id": 306,
+      "title": "Fireworks-toid",
+      "author": "robotest",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=149"
+    },
+    "wg798": {
+      "id": 798,
+      "title": "mostruo de piedra gamer",
+      "author": "daniel pereira",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=195"
+    },
+    "wg1998": {
+      "id": 1998,
+      "title": "priest?",
+      "author": "sdzen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=105"
+    },
+    "wg533": {
+      "id": 533,
+      "title": "Lukester",
+      "author": "lukester",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=169"
+    },
+    "wg990": {
+      "id": 990,
+      "title": "chico",
+      "author": "daniel pereira",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=214"
+    },
+    "wg939": {
+      "id": 939,
+      "title": "Halloween Girl",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=209"
+    },
+    "wg2186": {
+      "id": 2186,
+      "title": "MariKero",
+      "author": "MariKero",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=126"
+    },
+    "wg1626": {
+      "id": 1626,
+      "title": "Alli",
+      "author": "Myordas",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=64"
+    },
+    "wg1432": {
+      "id": 1432,
+      "title": "Angelo",
+      "author": "Extex",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=44"
+    },
+    "wg884": {
+      "id": 884,
+      "title": "Witch",
+      "author": "loupicate",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=203"
+    },
+    "wg470": {
+      "id": 470,
+      "title": "iBallisticSquid",
+      "author": "Rhys",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=163"
+    },
+    "wg528": {
+      "id": 528,
+      "title": "TX3 (Evil)",
+      "author": "fjlv9000",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=169"
+    },
+    "wg1903": {
+      "id": 1903,
+      "title": "Jason",
+      "author": "Mad Man",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=95"
+    },
+    "wg1845": {
+      "id": 1845,
+      "title": "PrettyGirl",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=88"
+    },
+    "wg1177": {
+      "id": 1177,
+      "title": "koko",
+      "author": "SAM7777",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=18"
+    },
+    "wg2351": {
+      "id": 2351,
+      "title": "MeekJR",
+      "author": "MeekJR",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=142"
+    },
+    "wg349": {
+      "id": 349,
+      "title": "playzooki",
+      "author": "lovehart",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=153"
+    },
+    "wg209": {
+      "id": 209,
+      "title": "Adarqet",
+      "author": "Adarqet",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=115"
+    },
+    "wg189": {
+      "id": 189,
+      "title": "Aguia Explorer",
+      "author": "Davizinho",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=93"
+    },
+    "wg1889": {
+      "id": 1889,
+      "title": "Male",
+      "author": "yotuderconnect",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=93"
+    },
+    "wg2223": {
+      "id": 2223,
+      "title": "signora",
+      "author": "dew",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=130"
+    },
+    "wg1983": {
+      "id": 1983,
+      "title": "player_pixelperfection",
+      "author": "XSSheep",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=103"
+    },
+    "wg2192": {
+      "id": 2192,
+      "title": "WowneroCultist-1.0",
+      "author": "NeroCultist",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=126"
+    },
+    "wg841": {
+      "id": 841,
+      "title": "Ambre",
+      "author": "loupicate",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=200"
+    },
+    "wg271": {
+      "id": 271,
+      "title": "Downs",
+      "author": "Downs",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=146"
+    },
+    "wg2339": {
+      "id": 2339,
+      "title": "Heartbeat",
+      "author": "Celtina",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=141"
+    },
+    "wg1291": {
+      "id": 1291,
+      "title": "Girl",
+      "author": "laiatest",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=30"
+    },
+    "wg1043": {
+      "id": 1043,
+      "title": "ni\u00f1o cool",
+      "author": "daniel pereira",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=5"
+    },
+    "wg570": {
+      "id": 570,
+      "title": "tnt",
+      "author": "jordach",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=173"
+    },
+    "wg958": {
+      "id": 958,
+      "title": "Scurvy Dog",
+      "author": "pithy",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=211"
+    },
+    "wg1260": {
+      "id": 1260,
+      "title": "Trader 3",
+      "author": "TenPlus1",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=26"
+    },
+    "wg1805": {
+      "id": 1805,
+      "title": "Little_Snow",
+      "author": "IFRFSX",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=84"
+    },
+    "wg373": {
+      "id": 373,
+      "title": "Michal VonFlynee",
+      "author": "Michal VonFlynee",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=155"
+    },
+    "wg908": {
+      "id": 908,
+      "title": "Mondrian",
+      "author": "maruyuki",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=206"
+    },
+    "wg1379": {
+      "id": 1379,
+      "title": "jhum_1",
+      "author": "skindex",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=39"
+    },
+    "wg776": {
+      "id": 776,
+      "title": "Magna Skeleton",
+      "author": "GipNovo",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=193"
+    },
+    "wg894": {
+      "id": 894,
+      "title": "Coralie",
+      "author": "loupicate",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=204"
+    },
+    "wg971": {
+      "id": 971,
+      "title": "Brady",
+      "author": "Christopher Tamulevich",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=212"
+    },
+    "wg728": {
+      "id": 728,
+      "title": "fire cool",
+      "author": "Dark-legion",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=188"
+    },
+    "wg2288": {
+      "id": 2288,
+      "title": "Eve",
+      "author": "CSirolli",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=135"
+    },
+    "wg383": {
+      "id": 383,
+      "title": "Nerd_TrollBr",
+      "author": "Nerd_TrollBr",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=156"
+    },
+    "wg702": {
+      "id": 702,
+      "title": "LukeOnEnergy",
+      "author": "Lukester",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=185"
+    },
+    "wg416": {
+      "id": 416,
+      "title": "lobo",
+      "author": "edwar masterchieft",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=158"
+    },
+    "wg1830": {
+      "id": 1830,
+      "title": "Techno_furry v1",
+      "author": "Susideur",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=86"
+    },
+    "wg69": {
+      "id": 69,
+      "title": "warrior",
+      "author": "DJOZZY",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=184"
+    },
+    "wg906": {
+      "id": 906,
+      "title": "Shopkeeper",
+      "author": "maruyuki",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=205"
+    },
+    "wg1427": {
+      "id": 1427,
+      "title": "Piezo_",
+      "author": "Piezo_",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=43"
+    },
+    "wg1847": {
+      "id": 1847,
+      "title": "Darkman",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=88"
+    },
+    "wg1614": {
+      "id": 1614,
+      "title": "Chelsea",
+      "author": "Myordas",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=63"
+    },
+    "wg1184": {
+      "id": 1184,
+      "title": "sohpina",
+      "author": "SAM7777",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=19"
+    },
+    "wg1376": {
+      "id": 1376,
+      "title": "ASW Penguin v. 1.1",
+      "author": "Hume2",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=38"
+    },
+    "wg1530": {
+      "id": 1530,
+      "title": "rdococ",
+      "author": "rdococ",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=54"
+    },
+    "wg896": {
+      "id": 896,
+      "title": "Castaway",
+      "author": "Gold",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=204"
+    },
+    "wg2056": {
+      "id": 2056,
+      "title": "killer woman",
+      "author": "Phill",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=111"
+    },
+    "wg845": {
+      "id": 845,
+      "title": "Marcel2",
+      "author": "jackpot",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=200"
+    },
+    "wg417": {
+      "id": 417,
+      "title": "celopan",
+      "author": "edwar masterchieft",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=159"
+    },
+    "wg27": {
+      "id": 27,
+      "title": "horrible spring sdzen",
+      "author": "sdzen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=145"
+    },
+    "wg621": {
+      "id": 621,
+      "title": "alejandra",
+      "author": "rexyGYM",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=178"
+    },
+    "wg225": {
+      "id": 225,
+      "title": "Golden Knight",
+      "author": "Nero3605",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=133"
+    },
+    "wg1164": {
+      "id": 1164,
+      "title": "Chest",
+      "author": "Oscar",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=16"
+    },
+    "wg1247": {
+      "id": 1247,
+      "title": "IronBear",
+      "author": "julito",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=25"
+    },
+    "wg2301": {
+      "id": 2301,
+      "title": "Jack Zazi A",
+      "author": "JackNiko",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=137"
+    },
+    "wg2202": {
+      "id": 2202,
+      "title": "fireman",
+      "author": "bitstrap",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=127"
+    },
+    "wg415": {
+      "id": 415,
+      "title": "gato rojo",
+      "author": "edwar masterchieft",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=158"
+    },
+    "wg638": {
+      "id": 638,
+      "title": "Ashrobey",
+      "author": "Ashrobey",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=180"
+    },
+    "wg1790": {
+      "id": 1790,
+      "title": "LazyCat",
+      "author": "Mikadago",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=82"
+    },
+    "wg1255": {
+      "id": 1255,
+      "title": "DaRealEmazCam",
+      "author": "Emaz",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=26"
+    },
+    "wg772": {
+      "id": 772,
+      "title": "cimbakahn",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=193"
+    },
+    "wg466": {
+      "id": 466,
+      "title": "farmer girl pink and green",
+      "author": "Misty",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=163"
+    },
+    "wg827": {
+      "id": 827,
+      "title": "Mr Business",
+      "author": "Gold",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=198"
+    },
+    "wg2257": {
+      "id": 2257,
+      "title": "spifftastic",
+      "author": "spifftastic",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=133"
+    },
+    "wg84": {
+      "id": 84,
+      "title": "My younger Brother",
+      "author": "philipbenr",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=200"
+    },
+    "wg1904": {
+      "id": 1904,
+      "title": "Manolo",
+      "author": "Bataille_Games",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=95"
+    },
+    "wg650": {
+      "id": 650,
+      "title": "NejWolf",
+      "author": "NejWolf",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=181"
+    },
+    "wg461": {
+      "id": 461,
+      "title": "hitman",
+      "author": "Ginsu23",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=162"
+    },
+    "wg1901": {
+      "id": 1901,
+      "title": "Big Dady",
+      "author": "Starkol2033",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=94"
+    },
+    "wg2126": {
+      "id": 2126,
+      "title": "Astro",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=119"
+    },
+    "wg1510": {
+      "id": 1510,
+      "title": "Mermaid 2",
+      "author": "Loupica",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=52"
+    },
+    "wg2237": {
+      "id": 2237,
+      "title": "Lute",
+      "author": "Mefjus",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=131"
+    },
+    "wg757": {
+      "id": 757,
+      "title": "Pink",
+      "author": "Kawaii",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=191"
+    },
+    "wg1370": {
+      "id": 1370,
+      "title": "Kiyomi_Aira",
+      "author": "skindex",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=38"
+    },
+    "wg1463": {
+      "id": 1463,
+      "title": "Thief",
+      "author": "EnRiCoGamingHD",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=47"
+    },
+    "wg1906": {
+      "id": 1906,
+      "title": "Riot Police",
+      "author": "yotuderconnect",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=95"
+    },
+    "wg1590": {
+      "id": 1590,
+      "title": "Tori",
+      "author": "Myordas",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=60"
+    },
+    "wg2091": {
+      "id": 2091,
+      "title": "Sikera Junior",
+      "author": "Ezequiel Gustavo Martinez",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=115"
+    },
+    "wg1154": {
+      "id": 1154,
+      "title": "rainbow noob",
+      "author": "Oscar",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=16"
+    },
+    "wg2313": {
+      "id": 2313,
+      "title": "King of war",
+      "author": "Miche",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=138"
+    },
+    "wg1219": {
+      "id": 1219,
+      "title": "gugu",
+      "author": "gugu",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=22"
+    },
+    "wg1850": {
+      "id": 1850,
+      "title": "Arab",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=89"
+    },
+    "wg1118": {
+      "id": 1118,
+      "title": "Blue Wolf-Girl",
+      "author": "AuroreTheWolf",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=13"
+    },
+    "wg1023": {
+      "id": 1023,
+      "title": "Chiantos",
+      "author": "Chiantos",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=3"
+    },
+    "wg863": {
+      "id": 863,
+      "title": "June",
+      "author": "loupicate",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=202"
+    },
+    "wg2216": {
+      "id": 2216,
+      "title": "Bretelles",
+      "author": "Samtarot",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=129"
+    },
+    "wg1857": {
+      "id": 1857,
+      "title": "Bahr",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=89"
+    },
+    "wg1083": {
+      "id": 1083,
+      "title": "Cool Yellow Boy",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=9"
+    },
+    "wg713": {
+      "id": 713,
+      "title": "Zombie",
+      "author": "Fedora P",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=186"
+    },
+    "wg901": {
+      "id": 901,
+      "title": "Diceman",
+      "author": "maruyuki",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=205"
+    },
+    "wg1887": {
+      "id": 1887,
+      "title": "Ramen",
+      "author": "Ramen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=93"
+    },
+    "wg770": {
+      "id": 770,
+      "title": "The Killer Blue Bird",
+      "author": "Rin",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=192"
+    },
+    "wg101": {
+      "id": 101,
+      "title": "Emma",
+      "author": "Cidney7760",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=2"
+    },
+    "wg1902": {
+      "id": 1902,
+      "title": "Medic",
+      "author": "Mad Man",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=94"
+    },
+    "wg957": {
+      "id": 957,
+      "title": "jbbs_tree",
+      "author": "----",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=211"
+    },
+    "wg2024": {
+      "id": 2024,
+      "title": "The Gabinours",
+      "author": "Gab888",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=108"
+    },
+    "wg1368": {
+      "id": 1368,
+      "title": "yDegPr0_",
+      "author": "yDegPr0_",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=37"
+    },
+    "wg742": {
+      "id": 742,
+      "title": "Fiascinho",
+      "author": "Fiascinho",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=189"
+    },
+    "wg522": {
+      "id": 522,
+      "title": "Night Guard",
+      "author": "Lukester",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=168"
+    },
+    "wg1933": {
+      "id": 1933,
+      "title": "ElCeejus, Father of Dragons",
+      "author": "ElCeejo",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=98"
+    },
+    "wg1420": {
+      "id": 1420,
+      "title": "Blue TNT Mouse",
+      "author": "Enrico",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=43"
+    },
+    "wg1928": {
+      "id": 1928,
+      "title": "Christmas Dude",
+      "author": "player1234",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=97"
+    },
+    "wg1833": {
+      "id": 1833,
+      "title": "Ment97",
+      "author": "From Minecraft Ment97",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=87"
+    },
+    "wg1569": {
+      "id": 1569,
+      "title": "Robo",
+      "author": "wiseace",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=58"
+    },
+    "wg541": {
+      "id": 541,
+      "title": "aNdWsMCZ",
+      "author": "aNdWsMCZ",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=170"
+    },
+    "wg152": {
+      "id": 152,
+      "title": "Samerkki",
+      "author": "AMMOnym",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=53"
+    },
+    "wg224": {
+      "id": 224,
+      "title": "Finnzzin",
+      "author": "Jo\u00e3o Neto",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=132"
+    },
+    "wg598": {
+      "id": 598,
+      "title": "momic",
+      "author": "rexyGYM",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=175"
+    },
+    "wg1127": {
+      "id": 1127,
+      "title": "Dargod",
+      "author": "ESPTeam",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=14"
+    },
+    "wg487": {
+      "id": 487,
+      "title": "Someguy",
+      "author": "someguy",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=165"
+    },
+    "wg1075": {
+      "id": 1075,
+      "title": "Zonard",
+      "author": "ektor",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=8"
+    },
+    "wg1273": {
+      "id": 1273,
+      "title": "Elf Princess",
+      "author": "Rin0002",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=28"
+    },
+    "wg1207": {
+      "id": 1207,
+      "title": "kemono",
+      "author": "anonymous",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=21"
+    },
+    "wg162": {
+      "id": 162,
+      "title": "Ladyvioletkitty",
+      "author": "lordphoenixmh",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=64"
+    },
+    "wg2212": {
+      "id": 2212,
+      "title": "Capybara",
+      "author": "Tim7",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=129"
+    },
+    "wg782": {
+      "id": 782,
+      "title": "TROLL Hunter",
+      "author": "GipNovo",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=194"
+    },
+    "wg1369": {
+      "id": 1369,
+      "title": "Yuzuki_Airi",
+      "author": "planetmc",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=38"
+    },
+    "wg1048": {
+      "id": 1048,
+      "title": "Rin-chan 2",
+      "author": "Rin",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=6"
+    },
+    "wg1896": {
+      "id": 1896,
+      "title": "AirSThib",
+      "author": "Walzy",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=94"
+    },
+    "wg732": {
+      "id": 732,
+      "title": "Woodcutter",
+      "author": "Watola",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=188"
+    },
+    "wg1835": {
+      "id": 1835,
+      "title": "Akita",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=87"
+    },
+    "wg1283": {
+      "id": 1283,
+      "title": "Black Flower Crown",
+      "author": "Rin0002",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=29"
+    },
+    "wg671": {
+      "id": 671,
+      "title": "LyoliGamer",
+      "author": "LyoliGamer",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=182"
+    },
+    "wg1088": {
+      "id": 1088,
+      "title": "pacheco cara floja",
+      "author": "julito",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=10"
+    },
+    "wg1834": {
+      "id": 1834,
+      "title": "Gejmrovec",
+      "author": "From Minecraft Gejmrovec",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=87"
+    },
+    "wg213": {
+      "id": 213,
+      "title": "rantathe",
+      "author": "ranta",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=119"
+    },
+    "wg1175": {
+      "id": 1175,
+      "title": "FluffyGirl",
+      "author": "SAM7777",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=18"
+    },
+    "wg1356": {
+      "id": 1356,
+      "title": "IceGirl(2)",
+      "author": "IFRFSX",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=36"
+    },
+    "wg1976": {
+      "id": 1976,
+      "title": "cow-boy?",
+      "author": "Jordach",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=102"
+    },
+    "wg768": {
+      "id": 768,
+      "title": "hombre de piedra",
+      "author": "daniel pereira",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=192"
+    },
+    "wg2143": {
+      "id": 2143,
+      "title": "Pia",
+      "author": "Juna",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=121"
+    },
+    "wg1218": {
+      "id": 1218,
+      "title": "caig",
+      "author": "caig",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=22"
+    },
+    "wg439": {
+      "id": 439,
+      "title": "ComputerizedCraft",
+      "author": "NoczuPL",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=160"
+    },
+    "wg2152": {
+      "id": 2152,
+      "title": "olli",
+      "author": "olli",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=122"
+    },
+    "wg1798": {
+      "id": 1798,
+      "title": "Scientist 1",
+      "author": "duckduck",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=83"
+    },
+    "wg385": {
+      "id": 385,
+      "title": "Bag dude",
+      "author": "Krock",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=156"
+    },
+    "wg1272": {
+      "id": 1272,
+      "title": "Cat ears",
+      "author": "Rin0002",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=27"
+    },
+    "wg1269": {
+      "id": 1269,
+      "title": "Dark Girl",
+      "author": "Kosha",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=27"
+    },
+    "wg1032": {
+      "id": 1032,
+      "title": "Carolina",
+      "author": "julito",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=4"
+    },
+    "wg1562": {
+      "id": 1562,
+      "title": "Yeti",
+      "author": "halucid",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=57"
+    },
+    "wg1455": {
+      "id": 1455,
+      "title": "Zero",
+      "author": "anonymous",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=46"
+    },
+    "wg135": {
+      "id": 135,
+      "title": "Bob",
+      "author": "LuxAtheris",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=35"
+    },
+    "wg938": {
+      "id": 938,
+      "title": "Galaxy Girl",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=209"
+    },
+    "wg585": {
+      "id": 585,
+      "title": "dave",
+      "author": "fhatking",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=174"
+    },
+    "wg1895": {
+      "id": 1895,
+      "title": "CostumeAirSThib",
+      "author": "Walzy",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=94"
+    },
+    "wg300": {
+      "id": 300,
+      "title": "Th Blue Sorcerer",
+      "author": "Nero3605",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=149"
+    },
+    "wg1882": {
+      "id": 1882,
+      "title": "Raymond",
+      "author": "HelloBlueShell",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=92"
+    },
+    "wg1587": {
+      "id": 1587,
+      "title": "Duke v1",
+      "author": "Rael BlackRabbit",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=60"
+    },
+    "wg72": {
+      "id": 72,
+      "title": "adventure",
+      "author": "DJOZZY",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=187"
+    },
+    "wg1864": {
+      "id": 1864,
+      "title": "Gogomantv",
+      "author": "Gogomantv",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=90"
+    },
+    "wg2263": {
+      "id": 2263,
+      "title": "Best samantha",
+      "author": "say fnf really fast",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=134"
+    },
+    "wg1170": {
+      "id": 1170,
+      "title": "AkaiChan",
+      "author": "SAM7777",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=17"
+    },
+    "wg1914": {
+      "id": 1914,
+      "title": "Voxel Man",
+      "author": "Onyx",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=96"
+    },
+    "wg1937": {
+      "id": 1937,
+      "title": "Thinky",
+      "author": "Thinky",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=98"
+    },
+    "wg808": {
+      "id": 808,
+      "title": "jack",
+      "author": "jack",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=196"
+    },
+    "wg2179": {
+      "id": 2179,
+      "title": "Therottenshadow",
+      "author": "Sasha313",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=125"
+    },
+    "wg2345": {
+      "id": 2345,
+      "title": "Celtina Warrior",
+      "author": "Celtina",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=142"
+    },
+    "wg1458": {
+      "id": 1458,
+      "title": "Moldador",
+      "author": "Moldador",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=46"
+    },
+    "wg780": {
+      "id": 780,
+      "title": "Wither Necromancer",
+      "author": "GipNovo",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=193"
+    },
+    "wg2350": {
+      "id": 2350,
+      "title": "Ani",
+      "author": "WoShiAnima",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=142"
+    },
+    "wg1858": {
+      "id": 1858,
+      "title": "SirYakari with clothes",
+      "author": "SirYakari",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=89"
+    },
+    "wg2250": {
+      "id": 2250,
+      "title": "GironUwU",
+      "author": "zgIrOnX",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=133"
+    },
+    "wg936": {
+      "id": 936,
+      "title": "Cool Girl",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=208"
+    },
+    "wg2159": {
+      "id": 2159,
+      "title": "Ella",
+      "author": "lili_dead_ghost",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=123"
+    },
+    "wg2130": {
+      "id": 2130,
+      "title": "THE TRUE AESTHER",
+      "author": "THE TRUE AESTHER gaming",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=119"
+    },
+    "wg228": {
+      "id": 228,
+      "title": "wheat farmer",
+      "author": "addi",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=135"
+    },
+    "wg1492": {
+      "id": 1492,
+      "title": "Siamese Cat(?)",
+      "author": "Midi-Foil",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=50"
+    },
+    "wg1989": {
+      "id": 1989,
+      "title": "ogre",
+      "author": "TenPlus1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=104"
+    },
+    "wg2309": {
+      "id": 2309,
+      "title": "Computerhead",
+      "author": "ComputerHead",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=138"
+    },
+    "wg2134": {
+      "id": 2134,
+      "title": "ZOM-2",
+      "author": "yotuderconnect",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=120"
+    },
+    "wg313": {
+      "id": 313,
+      "title": "Tuts",
+      "author": "M\u00e3edaFoca",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=150"
+    },
+    "wg696": {
+      "id": 696,
+      "title": "Camouflaged wizard",
+      "author": "nm0i",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=185"
+    },
+    "wg1214": {
+      "id": 1214,
+      "title": "zm78(old skully)",
+      "author": "zm78(experiminer)",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=21"
+    },
+    "wg2338": {
+      "id": 2338,
+      "title": "Sunset",
+      "author": "Celtina",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=141"
+    },
+    "wg743": {
+      "id": 743,
+      "title": "D00Med",
+      "author": "D00Med",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=189"
+    },
+    "wg71": {
+      "id": 71,
+      "title": "pj time",
+      "author": "DJOZZY",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=186"
+    },
+    "wg1362": {
+      "id": 1362,
+      "title": "QuickAim",
+      "author": "skindex",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=37"
+    },
+    "wg134": {
+      "id": 134,
+      "title": "Froggy",
+      "author": "Linxx",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=34"
+    },
+    "wg77": {
+      "id": 77,
+      "title": "BORN",
+      "author": "DJOZZY",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=192"
+    },
+    "wg1345": {
+      "id": 1345,
+      "title": "Ice Boy",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=35"
+    },
+    "wg893": {
+      "id": 893,
+      "title": "Sorcerer",
+      "author": "loupicate",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=204"
+    },
+    "wg961": {
+      "id": 961,
+      "title": "Hoodie Penguin",
+      "author": "Kpenguin",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=211"
+    },
+    "wg1429": {
+      "id": 1429,
+      "title": "Xfce",
+      "author": "Xfce",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=44"
+    },
+    "wg2343": {
+      "id": 2343,
+      "title": "Panda Celtina",
+      "author": "Celtina",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=141"
+    },
+    "wg869": {
+      "id": 869,
+      "title": "Camille",
+      "author": "loupicate",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=202"
+    },
+    "wg918": {
+      "id": 918,
+      "title": "Blonde Girl",
+      "author": "Rin",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=207"
+    },
+    "wg1337": {
+      "id": 1337,
+      "title": "Eee Food",
+      "author": "Fedora P",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=34"
+    },
+    "wg933": {
+      "id": 933,
+      "title": "White Music Girl",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=208"
+    },
+    "wg853": {
+      "id": 853,
+      "title": "Hugobobo",
+      "author": "Hugobobo",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=201"
+    },
+    "wg807": {
+      "id": 807,
+      "title": "mese gamer",
+      "author": "mese",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=196"
+    },
+    "wg1182": {
+      "id": 1182,
+      "title": "Nenha",
+      "author": "SAM7777",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=18"
+    },
+    "wg2225": {
+      "id": 2225,
+      "title": "female xiao",
+      "author": "sooemi",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=130"
+    },
+    "wg399": {
+      "id": 399,
+      "title": "diamantes",
+      "author": "edwar masterchieft",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=157"
+    },
+    "wg1338": {
+      "id": 1338,
+      "title": "Gabriele Barbera",
+      "author": "gabri",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=34"
+    },
+    "wg1276": {
+      "id": 1276,
+      "title": "Rainbow Flowers",
+      "author": "Rin0002",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=28"
+    },
+    "wg1223": {
+      "id": 1223,
+      "title": "Ze_Escrobar",
+      "author": "Ze_Escrobar",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=22"
+    },
+    "wg1841": {
+      "id": 1841,
+      "title": "PirateMan",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=88"
+    },
+    "wg2120": {
+      "id": 2120,
+      "title": "Mal",
+      "author": "TheMalaysianDude",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=118"
+    },
+    "wg2340": {
+      "id": 2340,
+      "title": "Youtube",
+      "author": "Celtina",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=141"
+    },
+    "wg652": {
+      "id": 652,
+      "title": "supergamers",
+      "author": "wilgner",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=181"
+    },
+    "wg599": {
+      "id": 599,
+      "title": "ivanrexy",
+      "author": "rexyGYM",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=176"
+    },
+    "wg1246": {
+      "id": 1246,
+      "title": "Claude-the_Clown",
+      "author": "Jimmey",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=25"
+    },
+    "wg589": {
+      "id": 589,
+      "title": "Gabixdev Skin 2",
+      "author": "gabixdev",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=175"
+    },
+    "wg5000": {
+      "id": 5000,
+      "title": "Blockhead",
+      "author": "Blockhead",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=166"
+    },
+    "wg1179": {
+      "id": 1179,
+      "title": "hadokant",
+      "author": "SAM7777",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=18"
+    },
+    "wg1266": {
+      "id": 1266,
+      "title": "dcbl_female",
+      "author": "jas",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=27"
+    },
+    "wg931": {
+      "id": 931,
+      "title": "Fire Fox Girl",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=208"
+    },
+    "wg419": {
+      "id": 419,
+      "title": "hombre calabaza",
+      "author": "edwar masterchieft",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=159"
+    },
+    "wg941": {
+      "id": 941,
+      "title": "mbb_old",
+      "author": "mbb",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=209"
+    },
+    "wg1315": {
+      "id": 1315,
+      "title": "Lilly",
+      "author": "Karelys26",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=32"
+    },
+    "wg389": {
+      "id": 389,
+      "title": "Adventurer",
+      "author": "XSuperSaintX",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=156"
+    },
+    "wg2045": {
+      "id": 2045,
+      "title": "ICE Knight",
+      "author": "Phill",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=110"
+    },
+    "wg2165": {
+      "id": 2165,
+      "title": "blue_maid",
+      "author": "IFRFSX",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=123"
+    },
+    "wg1993": {
+      "id": 1993,
+      "title": "ogre_orange",
+      "author": "TenPlus1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=104"
+    },
+    "wg1506": {
+      "id": 1506,
+      "title": "Venturiantale",
+      "author": "Ventfan_2019",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=51"
+    },
+    "wg289": {
+      "id": 289,
+      "title": "ColerArt26",
+      "author": "Colerart_26",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=148"
+    },
+    "wg1217": {
+      "id": 1217,
+      "title": "turbogus",
+      "author": "turbogus",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=22"
+    },
+    "wg572": {
+      "id": 572,
+      "title": "TroLLinG4TheWinYT",
+      "author": "Yo",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=173"
+    },
+    "wg462": {
+      "id": 462,
+      "title": "mage",
+      "author": "Ginsu23",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=162"
+    },
+    "wg379": {
+      "id": 379,
+      "title": "Ghost",
+      "author": "sazonov.pavlik73-nickli",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=155"
+    },
+    "wg1470": {
+      "id": 1470,
+      "title": "Principal",
+      "author": "Kosanaya",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=47"
+    },
+    "wg778": {
+      "id": 778,
+      "title": "Nether Beast",
+      "author": "GipNovo",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=193"
+    },
+    "wg1551": {
+      "id": 1551,
+      "title": "Crazy Pigeon Man",
+      "author": "KnobleKnives",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=56"
+    },
+    "wg161": {
+      "id": 161,
+      "title": "lordphoenixmh",
+      "author": "lordphoenixmh",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=62"
+    },
+    "wg1115": {
+      "id": 1115,
+      "title": "Killer Queen",
+      "author": "Youshikage Kira",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=13"
+    },
+    "wg994": {
+      "id": 994,
+      "title": "two_steps",
+      "author": "two_steps",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=215"
+    },
+    "wg935": {
+      "id": 935,
+      "title": "Panda Girl",
+      "author": "ElMehdiBen",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=208"
+    },
+    "wg1571": {
+      "id": 1571,
+      "title": "max",
+      "author": "jose",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=58"
+    },
+    "wg2310": {
+      "id": 2310,
+      "title": "mr.caos",
+      "author": "nyomi",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=138"
+    },
+    "wg1166": {
+      "id": 1166,
+      "title": "Knight",
+      "author": "me",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=17"
+    },
+    "wg2089": {
+      "id": 2089,
+      "title": "Pharaoh Farao Faraon",
+      "author": "Ezequiel Gustavo Martinez",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=115"
+    },
+    "wg488": {
+      "id": 488,
+      "title": "Delaroyas",
+      "author": "Delaroyas Laroyas",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=165"
+    },
+    "wg2162": {
+      "id": 2162,
+      "title": "Flower",
+      "author": "lili_dead_ghost",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=123"
+    },
+    "wg1797": {
+      "id": 1797,
+      "title": "Comandante Che",
+      "author": "Felfa",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=83"
+    },
+    "wg1986": {
+      "id": 1986,
+      "title": "mcl_player",
+      "author": "TenPlus",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=104"
+    },
+    "wg1137": {
+      "id": 1137,
+      "title": "blue girl (pedido Aome)",
+      "author": "julito",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=14"
+    },
+    "wg146": {
+      "id": 146,
+      "title": "Soldier",
+      "author": "Ragnar",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=46"
+    },
+    "wg2058": {
+      "id": 2058,
+      "title": "rainbow man",
+      "author": "Phill",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=111"
+    },
+    "wg1138": {
+      "id": 1138,
+      "title": "Scientist MB",
+      "author": "N\u00e9oprene",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=15"
+    },
+    "wg437": {
+      "id": 437,
+      "title": "Rhys the SWAT Agent",
+      "author": "Rhys",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=160"
+    },
+    "wg1123": {
+      "id": 1123,
+      "title": "Drumpf",
+      "author": "Make America Laugh Again",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=14"
+    },
+    "wg1844": {
+      "id": 1844,
+      "title": "Man",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=88"
+    },
+    "wg1220": {
+      "id": 1220,
+      "title": "hassage",
+      "author": "hassage",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=22"
+    },
+    "wg2299": {
+      "id": 2299,
+      "title": "Crazy_pinky",
+      "author": "nyomi",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=137"
+    },
+    "wg1552": {
+      "id": 1552,
+      "title": "Ducky",
+      "author": "Queen_HD_",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=56"
+    },
+    "wg1831": {
+      "id": 1831,
+      "title": "Presidente",
+      "author": "Zilla",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=87"
+    },
+    "wg909": {
+      "id": 909,
+      "title": "Sonya",
+      "author": "mincraft community (AutistCortana upload to minetest)",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=206"
+    },
+    "wg1991": {
+      "id": 1991,
+      "title": "skeleton_disguise",
+      "author": "TenPlus1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=104"
+    },
+    "wg1539": {
+      "id": 1539,
+      "title": "T Rex",
+      "author": "Kefka.",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=55"
+    },
+    "wg1216": {
+      "id": 1216,
+      "title": "tony",
+      "author": "tony",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=22"
+    },
+    "wg1866": {
+      "id": 1866,
+      "title": "Jawocraft with clothes",
+      "author": "Jawocraft",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=90"
+    },
+    "wg1839": {
+      "id": 1839,
+      "title": "GirlBgieye",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=87"
+    },
+    "wg537": {
+      "id": 537,
+      "title": "Priere52",
+      "author": "Priere52",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=170"
+    },
+    "wg1934": {
+      "id": 1934,
+      "title": "Bald Man",
+      "author": "El_Naso",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=98"
+    },
+    "wg803": {
+      "id": 803,
+      "title": "arena gamer",
+      "author": "daniel pereira",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=196"
+    },
+    "wg1464": {
+      "id": 1464,
+      "title": "09sharkboy",
+      "author": "EnRiCoGamingHD",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=47"
+    },
+    "wg2117": {
+      "id": 2117,
+      "title": "nick_ I",
+      "author": "nick_",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=118"
+    },
+    "wg328": {
+      "id": 328,
+      "title": "take bake the night sensei",
+      "author": "lovehart",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=151"
+    },
+    "wg1365": {
+      "id": 1365,
+      "title": "juanmati",
+      "author": "skindex",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=37"
+    },
+    "wg2157": {
+      "id": 2157,
+      "title": "GhostGirl",
+      "author": "lili_dead_ghost",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=122"
+    },
+    "wg633": {
+      "id": 633,
+      "title": "estiv del futere",
+      "author": "cj7777",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=179"
+    },
+    "wg738": {
+      "id": 738,
+      "title": "hacker",
+      "author": "hacker",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=189"
+    },
+    "wg620": {
+      "id": 620,
+      "title": "rojo",
+      "author": "rexyGYM",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=178"
+    },
+    "wg775": {
+      "id": 775,
+      "title": "Greggy",
+      "author": "GipNovo",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=193"
+    },
+    "wg363": {
+      "id": 363,
+      "title": "neon cat 2",
+      "author": "lovehart",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=154"
+    },
+    "wg1172": {
+      "id": 1172,
+      "title": "CreativeFox",
+      "author": "SAM7777",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=17"
+    },
+    "wg626": {
+      "id": 626,
+      "title": "oso Bobmarlyn",
+      "author": "edwar masterchieft",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=178"
+    },
+    "wg860": {
+      "id": 860,
+      "title": "Fiona",
+      "author": "loupicate",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=201"
+    },
+    "wg1466": {
+      "id": 1466,
+      "title": "Phantom Of The Opera",
+      "author": "Moya",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=47"
+    },
+    "wg700": {
+      "id": 700,
+      "title": "Omallem",
+      "author": "NefyAzazelOmallem",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=185"
+    },
+    "wg2218": {
+      "id": 2218,
+      "title": "Costume1",
+      "author": "Samtarot",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=129"
+    },
+    "wg2164": {
+      "id": 2164,
+      "title": "Gabriel",
+      "author": "bielbi12",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=123"
+    },
+    "wg2155": {
+      "id": 2155,
+      "title": "Bella",
+      "author": "lili_dead_ghost",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=122"
+    },
+    "wg456": {
+      "id": 456,
+      "title": "Farofa",
+      "author": "Michael Bastos Santana",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=162"
+    },
+    "wg960": {
+      "id": 960,
+      "title": "Eee",
+      "author": "Fedora P",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=211"
+    },
+    "wg916": {
+      "id": 916,
+      "title": "Rydia",
+      "author": "Boco",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=206"
+    },
+    "wg380": {
+      "id": 380,
+      "title": "Snow ghost",
+      "author": "sazonov.pavlik73-nickli",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=155"
+    },
+    "wg438": {
+      "id": 438,
+      "title": "Thunder",
+      "author": "Thunder Rhino",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=160"
+    },
+    "wg1092": {
+      "id": 1092,
+      "title": "Chejat",
+      "author": "Xfce",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=10"
+    },
+    "wg974": {
+      "id": 974,
+      "title": "Cap",
+      "author": "Christopher Tamuklevich",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=212"
+    },
+    "wg2259": {
+      "id": 2259,
+      "title": "Walzy",
+      "author": "Walzy",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=134"
+    },
+    "wg806": {
+      "id": 806,
+      "title": "hombre de piedra rojo",
+      "author": "foxysong",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=196"
+    },
+    "wg2122": {
+      "id": 2122,
+      "title": "Fast Pixel Bullet Zombie",
+      "author": "yotuderconnect was so bored",
+      "license": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=119"
+    },
+    "wg329": {
+      "id": 329,
+      "title": "take bake the night studant",
+      "author": "lovehart",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=152"
+    },
+    "wg1956": {
+      "id": 1956,
+      "title": "Dragon boi",
+      "author": "LonelyCDDISK",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=100"
+    },
+    "wg52": {
+      "id": 52,
+      "title": "steel man",
+      "author": "rotor112",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=168"
+    },
+    "wg1549": {
+      "id": 1549,
+      "title": "Green Dino",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=56"
+    },
+    "wg400": {
+      "id": 400,
+      "title": "homgallina",
+      "author": "edwar masterchieft",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=157"
+    },
+    "wg1124": {
+      "id": 1124,
+      "title": "BabyBoy",
+      "author": "TheGamer",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=14"
+    },
+    "wg704": {
+      "id": 704,
+      "title": "Hoodie",
+      "author": "Rin",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=186"
+    },
+    "wg1846": {
+      "id": 1846,
+      "title": "Duck",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=88"
+    },
+    "wg2178": {
+      "id": 2178,
+      "title": "Jinx the Goblin",
+      "author": "JinxieHavoc",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=125"
+    },
+    "wg1556": {
+      "id": 1556,
+      "title": "Scorpion",
+      "author": "Del Cottonwood",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=57"
+    },
+    "wg2201": {
+      "id": 2201,
+      "title": "bearded_cop",
+      "author": "bitstrap",
+      "license": "CC 0 (1.0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=127"
+    },
+    "wg549": {
+      "id": 549,
+      "title": "bobo",
+      "author": "bobo",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=171"
+    },
+    "wg1837": {
+      "id": 1837,
+      "title": "MODER",
+      "author": "unknown",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=87"
+    },
+    "wg862": {
+      "id": 862,
+      "title": "Iris",
+      "author": "loupicate",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=202"
+    },
+    "wg739": {
+      "id": 739,
+      "title": "Cactus Man",
+      "author": "maikerumine",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=189"
+    },
+    "wg646": {
+      "id": 646,
+      "title": "spok",
+      "author": "dreispok",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=180"
+    },
+    "wg635": {
+      "id": 635,
+      "title": "crealdiano",
+      "author": "cj7777",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=179"
+    },
+    "wg269": {
+      "id": 269,
+      "title": "Rhys",
+      "author": "Rhys",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=145"
+    },
+    "wg2314": {
+      "id": 2314,
+      "title": "Elenas",
+      "author": "Miche",
+      "license": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=138"
+    },
+    "wg2264": {
+      "id": 2264,
+      "title": "GrimLok",
+      "author": "GrimLok",
+      "license": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=134"
+    },
+    "wg777": {
+      "id": 777,
+      "title": "Happy Man",
+      "author": "GipNovo",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=193"
+    },
+    "wg2138": {
+      "id": 2138,
+      "title": "StaticCurrent",
+      "author": "Johnathan Reynolds",
+      "license": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://skinsdb.terraqueststudios.net/api/v1/content?client=mod&page=120"
+    }
+  }
+}

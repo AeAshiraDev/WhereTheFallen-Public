@@ -1,0 +1,36 @@
+.game-chat[hidden],#game-chat-launch[hidden] {display:none!important}
+.game-chat {position:absolute;z-index:28;left:max(14px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:min(520px,calc(100% - 28px));max-height:calc(100% - 36px);display:flex;flex-direction:column;padding:12px;gap:8px;background:#111e22f5;border:1px solid #638789;border-top:2px solid #edac70;color:#efe9ee;border-radius:8px;box-shadow:0 14px 38px #0009;font-size:.9rem;pointer-events:auto}
+.game-chat header,.game-chat form {display:flex;align-items:center;gap:8px}
+.game-chat header strong {letter-spacing:.04em}
+.game-chat header small {margin-right:auto;color:#c8b8c5}
+.game-chat button {color:#f6f0f5;background:#273c42;border:1px solid #978995;padding:6px 10px;border-radius:4px;font:inherit;cursor:pointer}
+.game-chat button:hover,.game-chat button:focus-visible {background:#36545b;outline:2px solid #edac70}
+.game-chat-log {max-height:min(40vh,285px);min-height:3.2rem;overflow:auto;overscroll-behavior:contain;user-select:text;padding:5px 8px;background:#0a1518;border-radius:3px}
+.game-chat-log:empty::after {content:"Type /help for commands, or write a local message.";color:#c8b8c5}
+.game-chat-log p {margin:4px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.game-chat-log p[data-chat-kind=system] {color:#ebd5e8}
+.game-chat-log p[data-chat-kind=error] {color:#ffb4a0}
+.game-chat-log p[data-chat-kind=command] {color:#f6c583;font-family:ui-monospace,monospace}
+.game-chat input {color:#f6f2f6;background:#0a1518;border:1px solid #978995;border-radius:4px;padding:8px 10px;min-width:0;flex:1;font:inherit}
+.game-chat input:focus {outline:2px solid #edac70;outline-offset:1px}
+.touch-mode #game-chat-launch {display:none}
+@media (pointer:coarse), (max-height:460px) {
+ .game-chat {font-size:.85rem;left:max(10px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));width:min(520px,calc(100% - 20px));padding:8px}
+ .game-chat input {font-size:16px}
+ .game-chat-log {max-height:35dvh;min-height:38px}
+}/* On mobile the layout viewport can extend behind the software keyboard. */
+#game-chat {
+  box-sizing: border-box;
+  --chat-edge: max(8px, env(safe-area-inset-bottom));
+  bottom: calc(var(--chat-edge) + var(--chat-viewport-inset, 0px));
+  max-height: calc(var(--chat-visible-height, 100%) - var(--chat-edge) - 8px);
+}
+#game-chat :is(header, form) { flex: 0 0 auto; }
+#game-chat .game-chat-log { flex: 0 1 auto; min-height: 0; }
+@media (pointer: coarse), (max-width: 759px) {
+  #game-chat form :is(input,button) { min-height: 40px; }
+}
+.chat-suggestions {display:flex;flex-wrap:wrap;gap:4px;max-height:8rem;overflow:auto}
+.chat-suggestions[hidden] {display:none}
+.chat-suggestions button {font: .85rem monospace;padding:3px 7px}
+.chat-suggestions button[aria-current=true] {color:#ffe4ac;border-color:#edac70;background:#37474b}

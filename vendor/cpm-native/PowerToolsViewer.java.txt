@@ -1,0 +1,295 @@
+package com.tom.cpm.web.client.render;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.util.Base64;
+import java.util.IdentityHashMap;
+import java.util.HashMap;
+import java.util.Map;
+
+import com.tom.cpl.gui.Frame;
+import com.tom.cpl.gui.IGui;
+import com.tom.cpl.math.Box;
+import com.tom.cpl.math.MatrixStack;
+import com.tom.cpl.math.Vec3f;
+import com.tom.cpl.render.VBuffers;
+import com.tom.cpl.tag.CPMTag;
+import com.tom.cpm.shared.MinecraftClientAccess;
+import com.tom.cpm.shared.animation.AnimationEngine.AnimationMode;
+import com.tom.cpm.shared.animation.AnimationHandler;
+import com.tom.cpm.shared.animation.AnimationState;
+import com.tom.cpm.shared.animation.AnimationType;
+import com.tom.cpm.shared.editor.anim.EditorAnim;
+import com.tom.cpm.shared.animation.IPose;
+import com.tom.cpm.shared.animation.VanillaPose;
+import com.tom.cpm.shared.definition.ModelDefinition;
+import com.tom.cpm.shared.definition.ModelDefinition.ModelLoadingState;
+import com.tom.cpm.shared.editor.Editor;
+import com.tom.cpm.shared.editor.elements.ModelElement;
+import com.tom.cpm.shared.gui.ViewportCamera;
+import com.tom.cpm.shared.gui.panel.ModelDisplayPanel;
+import com.tom.cpm.shared.gui.panel.ModelDisplayPanel.IModelDisplayPanel;
+import com.tom.cpm.shared.io.ModelFile;
+import com.tom.cpm.shared.model.PlayerModelParts;
+import com.tom.cpm.shared.model.RenderedCube;
+import com.tom.cpm.shared.model.RootModelElement;
+import com.tom.cpm.shared.model.RootModelType;
+import com.tom.cpm.shared.model.builtin.VanillaPlayerModel;
+import com.tom.cpm.shared.model.render.PlayerModelSetup;
+import com.tom.cpl.util.Hand;
+import com.tom.cpm.web.client.FS;
+import elemental2.core.Global;
+import elemental2.core.JsArray;
+import elemental2.dom.DomGlobal;
+import elemental2.promise.Promise;
+import jsinterop.annotations.JsFunction;
+import jsinterop.base.Js;
+import jsinterop.base.JsPropertyMap;
+
+/** Local-file viewer. Render outputs are transient; no project save or editor UI. */
+public class PowerToolsViewer extends Frame implements IModelDisplayPanel {
+    private static PowerToolsViewer active;
+    private final Editor editor = new Editor();
+    private final ViewportCamera camera = new ViewportCamera();
+    private ModelDefinition model;
+    private boolean projectMode = true, loading;
+    private String status = "Ready", filename = "No model loaded", motion = "idle";
+    private int generation, animationIndex = -1;
+    private boolean playing = true;
+    private long elapsed, lastClock;
+    private double speed = 4;
+    private final AnimationHandler handler = new AnimationHandler(this::getSelectedDefinition, AnimationMode.GUI);
+    private final IdentityHashMap<RenderedCube,Integer> ids = new IdentityHashMap<>();
+    private final IdentityHashMap<RenderedCube,String> names = new IdentityHashMap<>();
+    private final Map<Integer,RenderedCube> current = new HashMap<>();
+    private final Map<Integer,String> markers = new HashMap<>();
+    private int nextId;
+    private String nodesState = "[]", outputState = "[]";
+    private final IdentityHashMap<RenderedCube,JsPropertyMap<Object>> nodeCache=new IdentityHashMap<>();
+    private final JsArray<Object> poseNodes=new JsArray<>();
+    private JsArray<JsPropertyMap<Object>> poseOutput=new JsArray<>();
+
+    @JsFunction public interface LoadFn { void call(String b64, String name); }
+    @JsFunction public interface TextFn { String call(); }
+    @JsFunction public interface ControlFn { void call(String motion, double speed, int animation, boolean playing); }
+    @JsFunction public interface VoidFn { void call(); }
+    @JsFunction public interface PoseFn { JsArray<JsPropertyMap<Object>> call(JsArray<Object> nodes, double time); }
+    @JsFunction public interface FpsFn { void call(int fps); }
+
+    public PowerToolsViewer(IGui gui) {
+        super(gui);
+        active=this;
+        editor.setUI(gui); editor.loadDefaultPlayerModel(); camera.reset();
+        JsPropertyMap<Object> api=JsPropertyMap.of();
+        api.set("load",(LoadFn)this::load);
+        api.set("state",(TextFn)this::state);
+        api.set("nodes",(TextFn)this::snapshot);
+        api.set("output",(TextFn)() -> Global.JSON.stringify(poseOutput));
+        api.set("setTargetFps",(FpsFn)RenderSystem::setTargetFps);
+        api.set("control",(ControlFn)this::control);
+        api.set("resetCamera",(VoidFn)camera::reset);
+        Js.asPropertyMap(DomGlobal.window).set("cpmptViewer",api);
+    }
+    private void clearModel() {
+        ids.clear(); names.clear(); current.clear(); markers.clear(); nextId=0;
+        nodeCache.clear();poseNodes.length=0;poseOutput=new JsArray<>();
+        nodesState="[]"; outputState="[]"; elapsed=0;lastClock=0;animationIndex=-1;handler.clear();
+    }
+    private String snapshot() {
+        // The solver attaches cached Three.js objects; expose only the native pose fields.
+        JsArray<Object> result=new JsArray<>();
+        String[] keys={"id","parent","name","root","locked","px","py","pz","rx","ry","rz","sx","sy","sz","ox","oy","oz","scaleX","scaleY","scaleZ"};
+        for(int i=0;i<poseNodes.length;i++) {
+            JsPropertyMap<Object> input=Js.cast(poseNodes.getAt(i)),output=JsPropertyMap.of();
+            for(String key:keys)output.set(key,input.get(key));result.push(output);
+        }
+        return Global.JSON.stringify(result);
+    }
+    private void load(String b64,String name) {
+        int token=++generation;
+        clearModel();loading=true;status="Loading model…";filename=name;
+        if(model!=null){model.cleanup();model=null;}
+        try {
+            if(name.toLowerCase().endsWith(".cpmproject")) {
+                projectMode=true; FS.mount(b64,"preview.cpmproject");
+                editor.load(new File("/mnt/preview.cpmproject")).handle((v,error) -> {
+                    if(token!=generation)return null;
+                    loading=false;
+                    if(error!=null)status="Could not load project: "+error.getMessage();
+                    else { status="Loaded"; collectNames(editor.elements); }
+                    return null;
+                });
+            } else if(name.toLowerCase().endsWith(".cpmmodel")) {
+                projectMode=false;
+                ModelFile file=ModelFile.load(new ByteArrayInputStream(Base64.getDecoder().decode(b64)));
+                resolveModel(file,token,0);
+            } else throw new IllegalArgumentException("Choose a .cpmproject or .cpmmodel file");
+        } catch(Throwable error) {loading=false;status="Could not load model: "+error.getMessage();model=null;}
+    }
+    private void resolveModel(ModelFile file,int token,int attempt) {
+        if(token!=generation)return;
+        try {
+            var loader=MinecraftClientAccess.get().getDefinitionLoader();
+            file.registerLocalCache(loader);
+            model=loader.loadModel(file.getDataBlock(),MinecraftClientAccess.get().getClientPlayer());
+            if(model==null)throw new IllegalArgumentException("Invalid CPM model data");
+            if(model.getError()!=null)throw new IllegalArgumentException(model.getError().toString());
+            model.resolveAll();readMarkers();loading=false;status="Loaded";
+        }catch(Throwable error) {
+            if(attempt<3 && !ViewerGui.bgLoading.isEmpty()) {
+                var pending=ViewerGui.bgLoading.toArray(new Promise[0]);ViewerGui.bgLoading.clear();
+                status="Loading linked model resources…";
+                Promise.all(pending).then(value -> {
+                    if(token==generation){MinecraftClientAccess.get().getDefinitionLoader().clearCache();resolveModel(file,token,attempt+1);}
+                    return null;
+                }).catch_(failure -> {if(token==generation){loading=false;status="Could not load linked resources. Use a model with resources included.";}return null;});
+            }else {loading=false;status="Could not load model: "+error.getMessage();model=null;}
+        }
+    }
+    private void collectNames(java.util.List<ModelElement> elements) {
+        for(var element:elements) {
+            if(element.rc!=null)names.put(element.rc,element.name);
+            collectNames(element.children);
+        }
+    }
+    private void readMarkers() {
+        for(var tag:model.modelTagManager.getItemTags().listAllTags()) {
+            if(!tag.getId().equals("$ashira_addon:physics_parts") || !(tag instanceof CPMTag<?> cpm))continue;
+            for(Object entry:cpm.getEntries()) {
+                if(!(entry instanceof String value))continue;
+                try {
+                    String[] f=value.split(",",-1);
+                    if(f.length<3)continue;
+                    String mode=switch(f[1]) {case "w","s" -> "sp";case "v" -> "sw";case "p" -> "pd";case "h" -> "ch";case "q" -> "vb";case "r" -> "rp";case "f" -> "fl";case "t" -> "tr";case "u" -> "tw";case "j" -> "jl";case "l" -> "cl";default -> f[1];};
+                    String marker="phy_"+mode+"_"+f[2];
+                    if(f.length>=4)marker+="_d_"+f[3];
+                    if(f.length>=5)marker+="_c_"+f[4];
+                    if(f.length>=8) {if(!f[5].equals("-"))marker+="_ax_"+f[5];marker+="_lim_"+Math.abs(Double.parseDouble(f[6]))+"_"+f[7];}
+                    if(f.length>=10)marker+="_tw_"+f[8]+"_tx_"+f[9];
+                    if(f.length>=11)marker+="_wind_"+f[10];
+                    if(f.length==15)marker+="_sl_"+f[11]+"_"+f[12]+"_tl_"+Math.abs(Double.parseDouble(f[13]))+"_"+f[14];
+                    markers.put(Integer.parseInt(f[0]),marker);
+                }catch(RuntimeException invalid){DomGlobal.console.warn("Invalid physics entry skipped");}
+            }
+        }
+    }
+    private void control(String motion,double speed,int animation,boolean playing) {
+        this.motion=motion;this.speed=Math.max(0,Math.min(100,speed));
+        if(this.animationIndex!=animation){elapsed=0;handler.clear();this.animationIndex=animation;}
+        this.playing=playing;
+    }
+    private String state() {
+        JsPropertyMap<Object> data=JsPropertyMap.of();
+        data.set("status",status);data.set("loading",loading);data.set("filename",filename);data.set("format",projectMode?"project":"model");
+        JsArray<Object> animations=new JsArray<>();
+        if(projectMode)for(var group:projectGroups().values())animations.push(group.get(0).getDisplayGroup());
+        else if(model!=null && model.getResolveState()==ModelLoadingState.LOADED)for(String name:model.getAnimations().getCustomPoses().keySet())animations.push(name);
+        data.set("animations",animations);data.set("physicsMetadata",projectMode?"Part names":markers.size()+" exported physics entries");
+        if(projectMode){JsArray<Object> active=new JsArray<>();for(var a:projectPlayback())active.push(a.displayName);data.set("activeTracks",active);
+            data.set("playbackWarning",editor.animations.stream().anyMatch(a->a.type.isStaged())?"Setup/Finish transitions are not simulated in this preview. Main animation tracks are grouped; game-triggered conditions still require Minecraft.":"");}
+        return Global.JSON.stringify(data);
+    }
+    /** CPM IDs strip #track suffixes; pose/type keep unrelated layers and gestures separate. */
+    private java.util.LinkedHashMap<String,java.util.List<EditorAnim>> projectGroups() {
+        var groups=new java.util.LinkedHashMap<String,java.util.List<EditorAnim>>();
+        for(var a:editor.animations) {
+            if(a.type.isStaged())continue; // Setup/Finish are phases, never a continuously looping pose.
+            String key=a.type+":"+(a.pose instanceof VanillaPose?pName(a.pose):a.getId());
+            groups.computeIfAbsent(key,k->new java.util.ArrayList<>()).add(a);
+        }
+        return groups;
+    }
+    private String pName(IPose pose){return ((VanillaPose)pose).name();}
+    private java.util.List<EditorAnim> projectPlayback() {
+        var groups=new java.util.ArrayList<>(projectGroups().values());
+        java.util.List<EditorAnim> selected=animationIndex>=0&&animationIndex<groups.size()?groups.get(animationIndex):java.util.List.of();
+        boolean replacesPose=!selected.isEmpty()&&(selected.get(0).type==AnimationType.POSE||selected.get(0).type==AnimationType.CUSTOM_POSE);
+        var active=new java.util.ArrayList<EditorAnim>();
+        for(var a:editor.animations) {
+            if(a.type.isStaged())continue;
+            if(selected.contains(a)||a.pose==VanillaPose.GLOBAL||a.pose==VanillaPose.IN_GUI||(!replacesPose&&a.pose==pose())
+                ||a.type==AnimationType.VALUE_LAYER||a.type==AnimationType.LAYER&&a.layerDefault>0)active.add(a);
+        }
+        active.sort(java.util.Comparator.comparingInt(a->a.getPriority(AnimationMode.PLAYER)));
+        return active;
+    }
+    private VanillaPose pose() {return switch(motion){case "walk"->VanillaPose.WALKING;case "run"->VanillaPose.RUNNING;case "jump"->VanillaPose.JUMPING;case "fall"->VanillaPose.FALLING;case "swim"->VanillaPose.SWIMMING;case "retroswim"->VanillaPose.RETRO_SWIMMING;case "glide","flight"->VanillaPose.FLYING;default->VanillaPose.STANDING;};}
+    @Override public void preRender() {
+        long now=System.currentTimeMillis();if(lastClock!=0 && playing)elapsed+=Math.min(50,Math.max(0,now-lastClock));lastClock=now;
+        if(projectMode) {
+            editor.applyAnim=false;editor.preRender();
+            for(var animation:projectPlayback())animation.animate(null,elapsed,editor.definition,AnimationMode.PLAYER);
+            editor.definition.getAnimations().applyCopy();
+        } else if(model!=null) {
+            var registry=model.getAnimations();registry.tickAnimated(elapsed,true);
+            AnimationState state=new AnimationState(AnimationMode.GUI);
+            IPose selected=pose();
+            if(animationIndex>=0 && animationIndex<registry.getCustomPoses().size())selected=new java.util.ArrayList<>(registry.getCustomPoses().values()).get(animationIndex);
+            handler.addAnimations(state,registry.getPoseAnimations(selected),selected);
+            handler.addAnimations(state,registry.getPoseAnimations(VanillaPose.GLOBAL),VanillaPose.GLOBAL);
+            handler.addAnimations(state,registry.getPoseAnimations(VanillaPose.IN_GUI),VanillaPose.IN_GUI);
+            handler.animate(state,elapsed);
+        }
+    }
+    @Override public ModelDefinition getSelectedDefinition() {return loading || !status.equals("Loaded") ? null : projectMode?editor.definition:model;}
+    @Override public ViewportCamera getCamera(){return camera;}
+    @Override public boolean doRender(){return true;}
+    @Override public void initFrame(int width,int height) {
+        ModelDisplayPanel panel=new ModelDisplayPanel(this,this) {
+            @Override public void render(MatrixStack stack,VBuffers buffers,float partialTicks){renderBase(stack,buffers);super.render(stack,buffers,partialTicks);}
+            @Override protected void poseModel(VanillaPlayerModel player,MatrixStack stack,float partialTicks) {
+                player.reset();player.setAllVisible(true);
+                float phase=elapsed/1000f*4;
+                float amount=(motion.equals("walk")||motion.equals("run"))?0.75f:0;
+                PlayerModelSetup.setRotationAngles(player,phase,amount,Hand.RIGHT,false);
+                if(motion.equals("flight")){player.leftLeg.xRot=-0.35f;player.rightLeg.xRot=-0.35f;}
+            }
+        };
+        panel.setLoadingText("Open a .cpmproject or .cpmmodel file");panel.setBackgroundColor(0xff303238);
+        panel.setBounds(new Box(0,0,width,height));addElement(panel);
+    }
+    /** Runs once native CPM has installed the current vanilla root transforms. */
+    public static void afterPose(ModelDefinition definition) {
+        if(active==null||active.getSelectedDefinition()!=definition)return;
+        active.sample(definition);
+    }
+    private void sample(ModelDefinition definition) {
+        current.clear();JsArray<Object> nodes=poseNodes;nodes.length=0;
+        for(var part:PlayerModelParts.VALUES){var root=definition.getModelElementFor(part);if(root!=null)root.forEach(cube->collect(cube,-1,nodes,0));}
+        for(var part:RootModelType.VALUES){var root=definition.getModelElementFor(part);if(root!=null)root.forEach(cube->collect(cube,-1,nodes,0));}
+        // The loaded hierarchy is read-only. Caches are cleared on file replacement.
+        Object callback=Js.asPropertyMap(DomGlobal.window).get("cpmptPreview");if(callback==null)return;
+        try {
+            JsArray<JsPropertyMap<Object>> output=((PoseFn)callback).call(nodes,System.currentTimeMillis());
+            poseOutput=output==null?new JsArray<>():output;if(output==null)return;
+            for(int i=0;i<output.length;i++) {
+                var item=output.getAt(i);var cube=current.get((int)num(item,"id"));if(cube==null||cube instanceof RootModelElement)continue;
+                double x=num(item,"rx"),y=num(item,"ry"),z=num(item,"rz");
+                if(Double.isFinite(x)&&Double.isFinite(y)&&Double.isFinite(z))cube.setRotation(false,(float)x,(float)y,(float)z);
+                if(item.has("px")){x=num(item,"px");y=num(item,"py");z=num(item,"pz");if(Double.isFinite(x)&&Double.isFinite(y)&&Double.isFinite(z))cube.setPosition(false,(float)x,(float)y,(float)z);}
+            }
+        }catch(Throwable error){status="Physics preview error: "+error.getMessage();}
+    }
+    private static double num(JsPropertyMap<Object> item,String key){return item.has(key)?Js.asDouble(item.get(key)):Double.NaN;}
+    private void collect(RenderedCube cube,int parent,JsArray<Object> nodes,int depth) {
+        if(depth>128||nodes.length>=4096)return;
+        int id=ids.computeIfAbsent(cube,c->nextId++);current.put(id,cube);
+        boolean root=cube instanceof RootModelElement;
+        Vec3f position=root?((RootModelElement)cube).getPos():cube.pos;
+        var rotation=root?((RootModelElement)cube).getRot():cube.rotation;
+        String name=root?((RootModelElement)cube).getPart().getName():projectMode?names.getOrDefault(cube,"Part "+id):markers.getOrDefault(cube.getId(),"Part "+cube.getId());
+        var values=root?((RootModelElement)cube).getPart().getDefaultSize(definitionSkin()):null;
+        var size=root?(values==null?new Vec3f():values.getSize()):cube.getCube().size;
+        if(!root && cube.getCube().meshScale!=null) {
+            var mesh=cube.getCube().meshScale;
+            size=new Vec3f(size.x*mesh.x,size.y*mesh.y,size.z*mesh.z);
+        }
+        var offset=root?new Vec3f():cube.offset;var scale=cube.getRenderScale();
+        JsPropertyMap<Object> node=nodeCache.computeIfAbsent(cube,key->JsPropertyMap.of());node.set("id",id);node.set("parent",parent);node.set("name",name);node.set("root",root);node.set("locked",false);
+        node.set("px",position.x);node.set("py",position.y);node.set("pz",position.z);node.set("rx",rotation.x);node.set("ry",rotation.y);node.set("rz",rotation.z);
+        node.set("sx",size.x);node.set("sy",size.y);node.set("sz",size.z);node.set("ox",offset.x);node.set("oy",offset.y);node.set("oz",offset.z);
+        node.set("scaleX",scale.x);node.set("scaleY",scale.y);node.set("scaleZ",scale.z);nodes.push(node);
+        if(cube.children!=null)for(var child:cube.children)collect(child,id,nodes,depth+1);
+    }
+    private com.tom.cpm.shared.model.SkinType definitionSkin(){return getSelectedDefinition().getSkinType();}
+}

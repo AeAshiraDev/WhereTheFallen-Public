@@ -1,0 +1,26 @@
+# HTML is the entry point for each release; never use a cached copy for a new visit.
+# Revalidate reusable assets with Apache validators rather than downloading them on every visit.
+<IfModule mod_headers.c>
+    <FilesMatch "(?i)\.(?:html?|css|m?js|json|wasm|png|webp|jpe?g|gif|svg|ico|woff2?|ogg|mp3|wav|bbmodel|gltf|glb)$">
+        Header onsuccess unset Cache-Control
+        Header onsuccess unset Expires
+        Header always unset Expires
+        Header always set Cache-Control "no-cache, max-age=0, must-revalidate"
+    </FilesMatch>
+    <FilesMatch "^wildgrid\.[a-f0-9]{12}\.js$">
+        Header always set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_STATUS} == 200 || %{REQUEST_STATUS} == 304"
+    </FilesMatch>
+    <FilesMatch "(?i)\.html?$">
+        Header always set Cache-Control "no-store"
+    </FilesMatch>
+</IfModule>
+
+# Never serve TURN credentials or common config backup copies over HTTP.
+<FilesMatch "(?i)^turn(?:[._~-]|$)">
+    Require all denied
+</FilesMatch>
+SetEnv WILDGRID_TURN_INI_PROTECTED 1
+
+<FilesMatch "^\.studio-">
+    Require all denied
+</FilesMatch>

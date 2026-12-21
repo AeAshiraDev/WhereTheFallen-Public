@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" class="field-workbench studio-workbench azure-ui">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildgrid / Asset Studio</title><link rel="stylesheet" href="./styles/asset-studio.css?v=soundtable1">
+<link rel="stylesheet" href="./styles/field-journal.css?v=field-journal3">
+    <link rel="stylesheet" href="./styles/azure-expedition.css?v=azure-expedition2">
+<header><a href="./">← Wildgrid</a><span>ASSET STUDIO / 01</span></header>
+<main>
+ <div class="studio-top"><div><span class="tag">WILDGRID / WORKSHOP</span><h1>Asset Studio</h1></div>
+  <div class="studio-tabs" role="tablist" aria-label="Asset library">
+   <button id="asset-tab" role="tab" aria-controls="workshop" aria-selected="true" type="button">Blocks &amp; Items</button>
+   <button id="sound-tab" role="tab" aria-controls="sound-panel" aria-selected="false" tabindex="-1" type="button">Sounds</button>
+   <button id="mob-tab" role="tab" aria-controls="mob-panel" aria-selected="false" tabindex="-1" type="button">Mobs</button>
+  </div>
+ </div>
+ <section id="sound-panel" class="controls" role="tabpanel" aria-labelledby="sound-tab" hidden>
+  <h2>Game sounds</h2>
+  <p>Preview a sound or replace it with up to 12 variations. Choose a surface to edit just that material.</p>
+  <p>MP3, OGG, M4A or WAV. Up to 2 MiB per file, 7 MiB total and 15 seconds per clip.</p>
+  <div class="sound-scroll"><table class="sound-table"><thead><tr><th>Event</th><th>Surface</th><th>Active sound</th><th>Actions</th></tr></thead><tbody id="sound-rows"></tbody></table></div>
+  <p id="sound-status" role="status"></p>
+ </section>
+ <section id="workshop" class="studio-layout" role="tabpanel" aria-labelledby="asset-tab">
+  <div id="asset-stage-host" class="studio-viewport">
+ <section id="studio-scene" class="scene" aria-label="Model preview">
+  <div class="scenehead"><span id="name">Amber Lantern</span><span id="stats">LOADING MODEL</span></div>
+  <canvas id="stage" aria-label="Orbitable model preview"></canvas>
+  <div class="angles"><button type="button" data-angle="0">Front</button><button type="button" data-angle="90">Side</button><button type="button" data-angle="180">Back</button><button type="button" data-angle="35">3/4</button><label id="scene-asset-zoom">Zoom <input id="asset-zoom" type="range" min="50" max="160" value="100"></label></div>
+ </section>
+
+  </div>
+  <aside class="studio-library" aria-label="Block and item model catalog">
+   <div class="studio-library-head"><h2>Model library</h2><span id="art-count" aria-live="polite"></span></div>
+   <div class="studio-filters"><input type="search" id="art-search" aria-label="Search models" placeholder="Search assets"><select id="art-group" aria-label="Model category"><option value="all">All assets</option><option value="terrain">Terrain &amp; plants</option><option value="crafted">Crafted blocks</option><option value="portal">Portal &amp; color blocks</option><option value="equipment">Equipment &amp; items</option></select></div>
+   <div id="swatches"></div><p id="art-empty" hidden>No assets match your search.</p>
+   <div class="studio-selected">
+    <h3 id="art-selection-name">Amber Lantern</h3><select id="art-model" aria-label="Selected asset" hidden></select>
+    <label id="art-display-row" hidden>In-game block appearance <select id="art-block-display" aria-describedby="art-display-help"><option value="auto">Auto</option><option value="cube">Cube / six textures</option><option value="model">3D .bbmodel</option></select></label>
+    <p id="art-display-help" hidden>Cube and 3D files are saved separately. Appearance does not change collision or use. Choose 3D before importing a custom tool model.</p>
+
+    <div class="workshop-actions"><label class="art-file">Import .bbmodel<input type="file" id="art-import-model" accept=".bbmodel,application/json"></label><button type="button" id="art-download-model">Export .bbmodel</button></div>
+    <div class="workshop-actions"><button class="art-primary" type="button" id="art-apply-model">Save asset</button><button type="button" id="art-restore-model">Remove override</button></div>
+
+    <div class="workshop-feedback"><strong id="art-installed">Reading local art...</strong><p id="workshop-status" role="status" aria-live="polite"></p></div>
+   </div>
+  </aside>
+ </section>
+ <section id="mob-panel" class="studio-layout" role="tabpanel" aria-labelledby="mob-tab" hidden>
+  <div id="mob-stage-host" class="studio-viewport"></div>
+ <section class="controls">
+  <h2>Inspect</h2>
+  <div class="field"><label for="specimen">Mob species</label><select id="specimen"></select></div>
+  <div class="field"><label for="animation">Animation</label><select id="animation"><option value="idle">Idle</option></select></div>
+  <div class="field"><label for="lights">Light</label><select id="lights"><option value="studio">Studio</option><option value="night">Night / emissive</option><option value="night-no-glow">Night / no emissive (compare)</option></select></div>
+  <div class="field"><label for="range">Distance</label><select id="range"><option value="full">Full mesh</option><option value="lod">LOD mesh</option></select></div>
+  <div class="field"><label for="zoom">Zoom</label><input id="zoom" type="range" min="50" max="160" value="100"></div>
+  <label class="check"><input id="paused" type="checkbox"> Pause animation</label>
+  <div class="import">
+   <h2>Replace mob art</h2>
+   <p id="mob-model-hint"></p>
+   <label for="bbfile">Preview a .bbmodel</label><input type="file" id="bbfile" accept=".bbmodel,application/json">
+   <p>Use Blockbench cuboids, bone keyframes and embedded PNGs. The model changes only for this browser. AI and hitboxes stay the same.</p>
+   <div class="install-actions"><button type="button" id="apply-mob" disabled>Try in this browser</button><button type="button" id="reset-mob" disabled>Clear browser override</button></div>
+   <p id="active-mob" aria-live="polite">Reading local model…</p><p id="status" role="status" aria-live="polite"></p>
+   <h3>Project default</h3>
+   <p id="project-mob-status" aria-live="polite"></p><p id="project-art-note"></p>
+   <div class="install-actions"><button type="button" id="publish-mob" disabled>Save as project default</button><button type="button" id="restore-published-mob" disabled>Restore original project model</button></div>
+   <div class="install-actions"><button type="button" id="mob-download">Download current .bbmodel</button><button type="button" id="mob-template">Download default template</button></div>
+  </div>
+ </section>
+ </section>
+ <p id="catalog-status" role="status"></p>
+ <div id="catalog-actions" class="catalog-actions" hidden>
+  <strong id="catalog-action-name"></strong>
+  <button type="button" id="catalog-export">Export .bbmodel</button>
+  <button type="button" id="catalog-import">Import .bbmodel</button>
+  <button type="button" id="catalog-edit">View in 3D</button>
+ </div>
+ <input id="catalog-file" type="file" accept=".bbmodel,application/json" hidden>
+ <dialog id="catalog-review" aria-labelledby="catalog-review-title">
+  <h2 id="catalog-review-title">Import .bbmodel</h2>
+  <canvas id="catalog-preview" width="144" height="144" aria-hidden="true"></canvas>
+  <p id="catalog-review-status" role="status"></p>
+  <form method="dialog" class="workshop-actions">
+   <button type="submit" id="catalog-cancel">Cancel</button>
+   <button type="button" class="art-primary" id="catalog-save" disabled>Save to project</button>
+  </form>
+ </dialog>
+
+</main>
+<script type="module" src="./src/app/asset-studio.js?v=creaturecalls1-mute1-forge3-pixelgrid1-astra-tiles2-anomaly4-wave3-studiocatalog1-mobglow1"></script>
+</html>

@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel='icon' href='./assets/stone.png' type='image/png' />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#262626" />
+    <title>Where the Fallen: Into the Unknown Grid</title>
+    <meta name="description" content="A voxel survival horror game set in a world whose code is breaking." />
+    <style>
+      #load-screen[hidden], #load-screen [hidden] { display:none!important }
+      #load-screen { position:fixed; inset:0; z-index:11000; display:grid; place-items:center; overflow:auto; box-sizing:border-box; padding:clamp(16px,5vw,48px); color:#fafafa; background:radial-gradient(ellipse at 50% 35%,#303030 0%,#1c1c1c 50%,#101010 100%); font:16px/1.45 system-ui,sans-serif }
+      #load-screen .load-card { width:min(100%,520px); box-sizing:border-box; padding:clamp(18px,5vw,36px); border:1px solid #818181; border-top:4px solid #f0f0f0; background:#262626; box-shadow:0 14px 45px #0008 }
+      #load-screen .load-brand { display:flex; align-items:center; gap:10px; margin:0 0 12px; color:#f0f0f0; font-size:12px; font-weight:850; letter-spacing:.18em }
+      #load-screen .load-brand::before { content:""; width:12px; height:12px; background:#f0f0f0; box-shadow:inset -3px -3px #777 }
+      #load-screen h2 { margin:0; font-size:clamp(25px,6vw,38px); line-height:1.15; letter-spacing:-.025em }
+      #load-screen .load-caption { margin:9px 0 23px; color:#d2d2d2; font-size:14px }
+      #load-screen .load-readout { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:0 0 8px; font-size:14px; font-weight:750 }
+      #load-screen .load-percent { color:#f0f0f0; font-variant-numeric:tabular-nums; white-space:nowrap }
+      #load-screen .load-bar { height:16px; padding:2px; box-sizing:border-box; background:#141414; border:1px solid #818181; overflow:hidden }
+      #load-screen .load-fill { display:block; width:var(--load-fill,0%); height:100%; background:repeating-linear-gradient(90deg,#eee 0 11px,#bcbcbc 11px 13px); transition:width .17s ease-out }
+      #load-screen[data-phase="indeterminate"] .load-fill { width:32%; animation:load-scan 1.4s ease-in-out infinite alternate }
+      #load-screen[data-phase="error"] { --load-fill:100% }
+      #load-screen[data-phase="error"] .load-fill { background:#f0f0f0 }
+      #load-screen .load-detail { margin:12px 0 0; color:#d2d2d2; font-size:13px; overflow-wrap:anywhere }
+      #load-screen button { margin-top:16px; min-height:42px; padding:7px 15px; border:1px solid #f0f0f0; background:#f0f0f0; color:#171717; font:inherit; font-weight:750; cursor:pointer }
+      @keyframes load-scan { from { transform:translateX(-30%) } to { transform:translateX(245%) } }
+      @media(prefers-reduced-motion:reduce) { #load-screen .load-fill { transition:none; animation:none!important } }
+    </style>
+    <link rel="stylesheet" href="./styles/style.css?v=cpmfastatlas4-helm3-roadspeed1-oct1-wheelpreview1-worlddelete1-dive1-marinefast1-warpcoin1-safe3-cpmcompact1-noselect1-palette1" />
+    <link rel="stylesheet" href="./styles/vehicle-selection.css?v=preview1-palette1" />
+    <link rel="stylesheet" href="./styles/skills.css?v=roomskills2-palette1" />
+    <link rel="stylesheet" href="./styles/skill-meters.css?v=armor1" />
+    <link rel="stylesheet" href="./styles/game-options.css?v=1-palette1" />
+    <link rel="stylesheet" href="./styles/game-chat.css?v=complete1" />
+    <link rel="stylesheet" href="./styles/world-map.css?v=routepin1-palette1" />
+    <style>.art-studio-link{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}</style>
+    <link rel="stylesheet" href="./styles/survival-inventory.css?v=recipe-theme2" />
+    <link rel="stylesheet" href="./styles/survival-vitals.css?v=food-preview1-collection2" />
+    <link rel="stylesheet" href="./styles/damage-cue.css?v=shadefull2" />
+    <link rel="stylesheet" href="./styles/cpm-native.css?palette1" />
+    <link rel="stylesheet" href="./styles/touch-controls.css?v=chest-stack1" />
+    <link rel="stylesheet" href="./styles/room-roster.css?v=roomroutes1-palette1" />
+    <link rel="stylesheet" href="./styles/room-lobby.css?v=chest-stack1" />
+    <script defer src="./vendor/jszip.min.js"></script>
+    <script defer src="./vendor/tone-15.1.22.js"></script>
+  <style>
+.vehicle-recovery{color:#eff3f6;background:#17212c;border:1px solid #627f9b;border-radius:8px;padding:1rem;width:min(92vw,400px)}
+.vehicle-recovery::backdrop{background:rgba(0,0,0,.4)}
+.vehicle-recovery h2{font-size:1rem;margin:0 0 .75rem}
+.vehicle-recovery-list{display:grid;gap:.4rem;max-height:45dvh;overflow:auto;margin-bottom:.75rem}
+.vehicle-recovery button{color:inherit;background:#2a3b4c;border:1px solid #738da5;padding:.55rem .8rem;text-align:left;cursor:pointer}
+#wg-build-label{position:fixed;left:max(5px,env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom));z-index:1000;color:rgba(248,250,255,.76);font:8px/1.2 Consolas,monospace;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none;user-select:none;white-space:nowrap}
+#intro-panel #intro-title{font-size:clamp(34px,6vw,66px);letter-spacing:-.055em;text-wrap:balance;margin-bottom:.28em}
+#intro-subtitle{margin:0 0 .5em;color:#d3c6d1;font:600 clamp(15px,2.8vw,23px)/1.3 system-ui,sans-serif;letter-spacing:.035em;text-wrap:balance}
+#wg-language-row{display:inline-flex;align-items:center;gap:.42rem;font-size:.83rem;margin:.35rem 0;color:#ebf2fa}
+#wg-language-row select,.game-options [data-language-select]{font:inherit;color:#eef5ff;background:#253346;border:1px solid #7891a7;border-radius:5px;padding:.24rem .4rem}
+</style>
+    <link rel="stylesheet" href="./styles/fallensignal.css?v=1" />
+    <link rel="stylesheet" href="./styles/game-menus.css?v=38-menu-basics" />
+    <link rel="stylesheet" href="./styles/java-menu-layout.css?v=6" />
+    <link rel="stylesheet" href="./styles/npc-menu.css?v=13-recipe-preview-overhead1-npcbag2" />
+    <link rel="stylesheet" href="./styles/field-journal.css?v=field-journal3" />
+    <link rel="stylesheet" href="./styles/azure-expedition.css?v=azure-expedition2">
+    <link rel="stylesheet" href="./styles/world-topbar.css?v=inventory-profile3">
+    <link rel="stylesheet" href="./styles/inventory-fit.css?v=fit19">
+    <link rel="stylesheet" href="./styles/fallen-theme.css?v=8">
+  <style>#action-reticle{position:fixed;z-index:7;width:13px;height:13px;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #ffd674;box-shadow:0 0 0 1px #101019,0 0 9px #f4bb5e93;pointer-events:none}#action-reticle[hidden],.touch-buttons [hidden]{display:none!important}.touch-buttons:has([data-touch=actionDodge]:not([hidden])) [data-touch=actionDodge]{grid-area:1/1}.touch-buttons:has([data-touch=actionDodge]:not([hidden])) [data-touch=actionLock]{grid-area:1/2}.touch-buttons:has([data-touch=actionDodge]:not([hidden])) [data-touch=break]{grid-area:2/1}.touch-buttons:has([data-touch=actionDodge]:not([hidden])) [data-touch=place]{grid-area:3/1}.touch-buttons:has([data-touch=actionDodge]:not([hidden])) [data-touch=jump]{grid-area:2/2/4/3}</style>
+  </head>
+  <body class="wildgrid-game field-journal azure-ui">
+    <section id="load-screen" aria-labelledby="load-heading" data-phase="indeterminate" tabindex="-1">
+      <div class="load-card">
+        <p class="load-brand">WTF / LOADING</p>
+        <h2 id="load-heading">Starting Where the Fallen</h2>
+        <p class="load-caption" id="load-caption">Please wait. The game menu will open when loading is done.</p>
+        <div class="load-readout"><span id="load-stage" role="status">Downloading game files</span><span class="load-percent" id="load-percent" aria-hidden="true"></span></div>
+        <div class="load-bar" id="load-bar" role="progressbar" aria-labelledby="load-heading"><span class="load-fill" aria-hidden="true"></span></div>
+        <p class="load-detail" id="load-detail">Preparing the game engine and interface.</p>
+        <button id="load-action" type="button" hidden>Retry</button>
+        <noscript><p>Enable JavaScript and reload this page to play Where the Fallen.</p></noscript>
+      </div>
+    </section>
+    <script>
+      (() => {
+        const get = id => document.getElementById('load-' + id);
+        const screen = get('screen'), bar = get('bar'), action = get('action');
+        const shell = () => document.querySelector('.game-shell');
+        let status = 'boot', watchdog = 0;
+        const say = (node, message) => { if (message === "Starting Wildgrid") message = "Starting Where the Fallen"; if (node.textContent !== message) node.textContent = message; };
+        function step(value, stage, detail) {
+          screen.dataset.phase = 'progress';
+          screen.style.setProperty('--load-fill', value + '%');
+          bar.setAttribute('aria-valuenow', value);
+          say(get('percent'), value + '%');
+          say(get('stage'), stage);
+          say(get('detail'), detail);
+        }
+        function hide() {
+          clearTimeout(watchdog);
+          status = 'closed';
+          screen.hidden = true;
+          if (shell()) shell().inert = false;
+        }
+        window.wildgridLoading = {
+          step, hide, get isOpen() { return !screen.hidden; },
+          world(title) {
+            status = 'world';
+            say(get('heading'), 'Loading world');
+            say(get('caption'), title);
+            action.hidden = true;
+            screen.hidden = false;
+            if (shell()) shell().inert = true;
+            step(0, 'Reading world data', 'Restoring the save and finding your spawn point.');
+            screen.focus({preventScroll:true});
+          },
+          fail(message, label = 'Retry', fallback = () => location.reload()) {
+            clearTimeout(watchdog);
+            status = 'error';
+            screen.dataset.phase = 'error';
+            say(get('heading'), 'Loading stopped');
+            say(get('caption'), 'Where the Fallen is not ready yet.');
+            say(get('stage'), 'Could not finish loading');
+            say(get('detail'), message);
+            say(get('percent'), '');
+            bar.hidden = true;
+            action.textContent = label;
+            action.onclick = fallback;
+            action.hidden = false;
+            action.focus({preventScroll:true});
+          },
+          async start({source,bundle,updated}) {
+            const local = /^(localhost|127.0.0.1|[::1])$/.test(location.hostname);
+            const query = new URLSearchParams(location.search);
+            const useBundle = query.has('bundle') || (!local && !query.has('dev'));
+            const version = bundle.match(/wildgrid\.([a-f0-9]{12})\.js$/)?.[1];
+            const versionLabel = document.getElementById('wg-build-label');
+            if (version && versionLabel) versionLabel.textContent =
+                (useBundle ? 'v' : 'DEV / v') + version + ' · ' + updated;
+            const slow = message => {
+              if (status !== 'boot') return;
+              say(get('detail'), message);
+              action.hidden = false;
+              action.onclick = () => location.reload();
+            };
+            watchdog = setTimeout(() => slow('The connection is slow. You can wait or retry.'), 14000);
+            try {
+              if (!useBundle) await import(source);
+              else {
+                try { await import(bundle); }
+                catch {
+                  slow('The game file did not load. Trying again…');
+                  await new Promise(resolve => setTimeout(resolve, 1000));
+                  await import(bundle + '?retry=' + Date.now());
+                }
+              }
+            } catch { if (status === 'boot') this.fail('A game file could not load. Check your connection and retry.'); }
+          }
+        };
+      })();
+    </script>
+    <main class="game-shell" inert>
+      <canvas id="game" tabindex="-1" aria-label="First-person voxel world"></canvas>
+      <div id="drop-counts" hidden aria-hidden="true"></div>
+
+      <div id="room-net-notice" role="status" hidden></div>
+      <div id="room-nametags" aria-hidden="true" hidden></div>
+      <div id="npc-overhead" aria-hidden="true" hidden></div>
+      <div class="topline" id="topline">
+
+        <div class="top-right">
+          <span class="source-pill" id="source-pill"><i></i><span>CHECKING CLIENT</span></span>
+          <button class="view-button" id="view-button" type="button">F5 · First person</button>
+          <button class="view-button global-model-button" id="global-model-button" type="button" data-model-menu aria-haspopup="dialog" title="Appearance (F8)">Model</button>
+          <button class="view-button" id="skills-launch" type="button" title="Mastery Atlas (K)" aria-keyshortcuts="K" hidden>Skills</button>
+          <button class="view-button" id="vehicle-preview-launch" type="button" aria-haspopup="dialog" title="Preview vehicles" hidden>Vehicles</button>
+          <button class="view-button" id="rig-exit" type="button" aria-keyshortcuts="X Escape" title="Leave vehicle controls" hidden>Exit Helm</button>
+          <button class="view-button" id="room-players-launch" type="button" aria-haspopup="dialog" hidden>Players</button>
+          <button class="view-button" id="game-chat-launch" type="button" aria-keyshortcuts="T /" title="Open chat (T or /)" hidden>Chat</button>
+          <button class="view-button" id="map-launch" type="button" aria-keyshortcuts="M" title="World map (M) / Arrange minimap (Shift+M)" hidden>Map</button>
+        </div>
+      </div>
+
+      <button type="button" id="quick-menu-launch" hidden aria-haspopup="dialog" aria-label="Open Quick Menu">Quick Menu <kbd></kbd></button>
+      <nav id="world-topbar" aria-label="In-game menu" hidden>
+        <button type="button" data-world-view="inventory" aria-controls="inventory-panel" aria-pressed="false"><svg aria-hidden="true"><use href="./assets/quick-menu.svg#inventory"></use></svg><span>Inventory</span><kbd data-locale-ignore>E</kbd></button>
+        <button type="button" data-world-view="map" aria-controls="world-map" aria-pressed="false"><svg aria-hidden="true"><use href="./assets/quick-menu.svg#map"></use></svg><span>Map</span><kbd data-locale-ignore>M</kbd></button>
+        <button type="button" data-world-view="skills" aria-controls="skills-panel" aria-pressed="false"><svg aria-hidden="true"><use href="./assets/quick-menu.svg#skills"></use></svg><span>Skills</span><kbd data-locale-ignore>K</kbd></button>
+        <button type="button" data-world-view="more" aria-controls="quick-wheel" aria-haspopup="dialog" aria-expanded="false"><svg aria-hidden="true"><use href="./assets/quick-menu.svg#more"></use></svg><span>Menu</span><kbd data-locale-ignore></kbd></button>
+        <span class="world-bar-unlock"><kbd data-locale-ignore>Esc</kbd><span>Release cursor</span></span>
+      </nav>
+      <dialog id="quick-wheel" aria-labelledby="quick-wheel-title">
+        <h2 id="quick-wheel-title">Quick Menu</h2>
+        <div id="quick-wheel-items"></div>
+        <button type="button" id="quick-wheel-close" aria-label="Close Quick Menu">×</button>
+      </dialog>
+
+      <section class="intro-panel" id="intro-panel" aria-labelledby="intro-title">
+        <h1 id="intro-title" data-locale-ignore>Where the <em>Fallen</em></h1>
+        <nav class="world-menu" id="title-navigation" aria-label="Main menu">
+          <button class="secondary-button" type="button" data-title-view="single">Singleplayer</button>
+          <button class="secondary-button" type="button" data-title-view="multi">Multiplayer</button>
+          <button class="secondary-button open-options-button" type="button">Options</button>
+          <button class="secondary-button" type="button" data-title-view="tools">Add-ons &amp; Tools</button>
+        </nav>
+        <aside class="title-avatar" aria-label="Character">
+          <div id="title-avatar-stage" role="img" aria-label="Current character preview" data-locale-ignore><span aria-hidden="true"></span></div>
+          <button class="secondary-button" type="button" data-model-menu aria-haspopup="dialog">Dressing Room</button>
+        </aside>
+        <div class="intro-dashboard">
+<section class="title-view" id="title-single" hidden><h2 tabindex="-1">Select World</h2><div class="title-pane-scroll">        <p class="title-world-label" id="title-world-label">World</p>
+        <div id="title-world-list" role="group" aria-labelledby="title-world-label" tabindex="-1"></div>
+        <p id="title-world-empty" hidden>No saved worlds. Choose Create New World to begin.</p>
+        <div class="source-status" id="source-status">
+          <span class="status-dot"></span>
+          <span>Preparing game assets…</span>
+        </div>
+        <div class="world-selectors title-world-adapters" hidden>
+          <div class="world-picker"><label for="world-select-survival">Survival worlds</label><select id="world-select-survival"></select><button id="world-delete-survival" class="world-delete-button" type="button" aria-label="Delete selected Survival world" title="Delete selected world" disabled>Delete</button></div>
+          <div class="world-picker"><label for="world-select-creative">Creative worlds</label><select id="world-select-creative"></select><button id="world-delete-creative" class="world-delete-button" type="button" aria-label="Delete selected Creative world" title="Delete selected world" disabled>Delete</button></div>
+        </div>
+        <p id="world-list-status" class="model-status" role="status"></p>
+
+        <div class="title-world-adapters" hidden>
+          <button class="primary-button" id="survival-enter-button" type="button" disabled>Play Survival</button>
+          <button class="secondary-button" id="enter-button" type="button" disabled>Creative Sandbox</button>
+        </div>
+
+</div><div class="world-menu title-pane-footer">
+          <button class="primary-button" type="button" id="title-play" disabled>Play Selected World</button>
+          <button class="secondary-button" type="button" data-title-view="create">Create New World</button>
+          <button class="secondary-button" type="button" id="title-edit" disabled>Edit</button>
+          <button class="secondary-button" type="button" id="title-delete" disabled>Delete</button>
+          <button class="secondary-button" type="button" id="title-world-import" data-world-import aria-haspopup="dialog">Import World</button>
+          <button class="secondary-button" type="button" data-title-view="home">Cancel</button>
+        </div></section>
+<section class="title-view" id="title-create" hidden><h2 tabindex="-1">Create New World</h2><div class="java-create-tabs" role="tablist" aria-label="World setup"><button type="button" role="tab" id="world-tab-game" aria-controls="world-setup-game" aria-selected="true" tabindex="0">Game</button><button type="button" role="tab" id="world-tab-world" aria-controls="world-setup-world" aria-selected="false" tabindex="-1">World</button><button type="button" role="tab" id="world-tab-more" aria-controls="world-setup-more" aria-selected="false" tabindex="-1">More</button></div><div class="title-pane-scroll"><section class="model-tools" id="new-world"><form id="new-world-form" class="world-create"><div class="java-setup-fields" id="world-setup-game" role="tabpanel" aria-labelledby="world-tab-game"><label>World name <input id="new-world-name" maxlength="48" placeholder="New world"></label><label>Game Mode <select id="new-world-mode"><option value="survival">Survival</option><option value="creative">Creative</option></select></label></div><div class="java-setup-fields" id="world-setup-world" role="tabpanel" aria-labelledby="world-tab-world" hidden><label>World Type <select id="new-world-terrain"><option value="frontier-1024-v1">Default</option><option value="flat-v2">Flat</option></select></label><label>Seed <input id="new-world-seed" spellcheck="false" maxlength="96" placeholder="Leave blank to randomize"></label></div><div class="java-setup-fields" id="world-setup-more" role="tabpanel" aria-labelledby="world-tab-more" hidden><p>To restore an existing world, import a backup instead of creating a new one.</p><button class="secondary-button" type="button" data-world-import aria-haspopup="dialog">Import World</button></div><output id="new-world-status" role="status"></output></form></section></div><div class="world-menu title-pane-footer"><button class="primary-button" type="submit" form="new-world-form">Create New World</button><button class="secondary-button" type="button" data-title-view="single">Cancel</button></div></section>
+<section class="title-view" id="title-tools" hidden><h2 tabindex="-1">Add-ons &amp; Tools</h2><div class="title-pane-scroll">        <section class="model-tools">
+        <button class="secondary-button" type="button" data-model-menu aria-haspopup="dialog">Player appearance</button>
+        <section class="model-tools"><h3>World backups</h3>
+          <p class="model-status">World saves live in this browser. Export before moving to another machine.</p>
+          <button class="secondary-button" id="backup-download" type="button">Export worlds</button>
+          <button class="secondary-button" type="button" data-world-import aria-haspopup="dialog">Import World</button>
+          <p class="model-status" role="status" id="backup-export-status"></p>
+        </section>
+        <section class="model-tools"><h3>Model tools</h3>
+        <div class="library-model-picker">
+          <select aria-label="Web CPM model" disabled><option value="">Loading web models…</option></select>
+          <button class="secondary-button load-library-model" type="button" disabled>Use model</button>
+        </div>
+        <button class="secondary-button choose-model-button" type="button">Open CPM file…</button>
+        <p class="model-status" id="model-status" role="status" data-avatar-status>No model selected · choose a local .cpmproject or .cpmmodel file.</p>
+        <input id="model-file" type="file" accept=".cpmproject,.cpmmodel" hidden />
+        <a class="crowd-link" href="./crowd.html">CPM Crowd Lab</a></section>          <a class="secondary-button art-studio-link" href="./asset-studio.html?v=mobglow1" target="_blank" rel="noopener">Asset Studio</a>
+        </section>
+</div><div class="world-menu title-pane-footer"><button class="secondary-button" type="button" data-title-view="home">Back</button></div></section>
+<section class="title-view" id="title-multi" hidden><h2 tabindex="-1">Multiplayer</h2><div class="title-pane-scroll">          <p id="room-exit-note" role="status" hidden>You left the online world.</p>
+        <section class="model-tools" id="room-lobby">
+          <h3 hidden>Multiplayer</h3>
+          <button class="secondary-button" type="button" id="room-cancel" hidden>Cancel join</button>
+          <button class="secondary-button" type="button" id="room-retry" hidden>Retry connection</button>
+          <output id="room-status" role="status"></output>
+          <div class="room-list-head" aria-hidden="true"><span>Room name</span><span>Ping</span><span>Players</span><span>Opened</span></div>
+          <div id="room-list" class="room-list" aria-live="polite"></div>
+
+        </section>
+</div><div class="world-menu title-pane-footer"><button class="secondary-button" type="button" id="room-direct-open" title="Join the selected room, or enter a room code if none is selected">Join Server</button><button class="secondary-button" id="room-direct-code" type="button" aria-haspopup="dialog">Direct Connection</button><button class="secondary-button" type="button" id="room-refresh">Refresh</button><button class="secondary-button" type="button" data-title-view="home">Cancel</button></div></section>
+        </div>
+      </section>
+
+          <dialog id="room-direct" aria-labelledby="room-direct-title">
+            <h2 id="room-direct-title">Join by room code</h2>
+          <form id="room-form" class="room-fields" autocomplete="off" method="post" action="./lobby.php">
+            <label>Room code <input name="room" id="room-code" maxlength="12" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="For joining" autofocus></label>
+            <input id="room-password" type="hidden">
+            <div id="join-room-experimental" class="room-experimental" hidden>
+              <p>Experimental room: over 10 players. The host may not keep up; lag or disconnects are possible.</p>
+              <label><input name="experimental" type="checkbox" disabled> Join anyway</label>
+            </div>
+            <output id="room-direct-status" role="status"></output>
+            <div class="room-actions"><button class="secondary-button" id="room-direct-cancel" type="button">Cancel</button>
+              <button class="secondary-button" type="submit" value="join" disabled>Join room</button>
+            </div>
+          </form>
+          </dialog>
+
+          <dialog id="invite-password-dialog" aria-labelledby="invite-password-title">
+            <form id="invite-password-form" class="room-fields" method="dialog" autocomplete="off">
+              <h2 id="invite-password-title">Room password</h2>
+              <p>Enter the password to join this room.</p>
+              <label>Password <input id="invite-password" type="password" maxlength="48" autocomplete="new-password" required autofocus></label>
+              <output id="invite-password-error" role="alert"></output>
+              <div class="room-actions">
+                <button type="submit" class="primary-button">Enter room</button>
+                <button type="button" id="invite-password-cancel" class="secondary-button">Cancel</button>
+              </div>
+            </form>
+          </dialog>
+        <dialog id="world-import-dialog" aria-labelledby="world-import-title">
+          <h2 id="world-import-title">Import World</h2>
+          <p>Choose a JSON backup exported from this game.</p>
+          <label class="backup-file-label" for="backup-file">Choose a world backup to restore</label>
+          <input id="backup-file" type="file" accept=".json,application/json" />
+          <p class="model-status" role="status" id="backup-status"></p>
+          <div class="world-import-actions">
+            <button class="secondary-button" id="backup-cancel" type="button">Cancel</button>
+            <button class="primary-button" id="backup-restore" type="button" hidden>Import backup</button>
+          </div>
+        </dialog>
+        <dialog id="world-editor" aria-labelledby="world-editor-title">
+          <header><h2 id="world-editor-title">World settings</h2></header>
+          <div class="world-editor-body">
+            <form id="world-editor-name-form">
+              <label for="world-editor-name">World name</label>
+              <div class="world-editor-inline"><input id="world-editor-name" maxlength="48" required autocomplete="off"><button type="submit" id="world-editor-rename">Save name</button></div>
+            </form>
+            <label for="world-editor-seed">Seed</label>
+            <div class="world-editor-inline"><input id="world-editor-seed" readonly><button type="button" id="world-editor-copy-seed">Copy seed</button></div>
+            <p id="world-editor-meta" data-locale-ignore></p>
+            <p id="world-editor-size" data-locale-ignore></p>
+            <p id="world-editor-legacy" hidden>Older built-in saves only support export, preview reset, and deletion here.</p>
+            <div class="world-editor-actions">
+              <button type="button" id="world-editor-copy">Duplicate world</button>
+              <button type="button" id="world-editor-recreate">Re-create from seed</button>
+              <button type="button" id="world-editor-export">Export world</button>
+              <button type="button" id="world-editor-reset-icon">Reset preview</button>
+              <button type="button" id="world-editor-delete">Delete world</button>
+            </div>
+            <small>Duplicate preserves progress. Re-create starts a separate world from the same seed.</small>
+            <output id="world-editor-status" role="status"></output>
+          </div>
+          <footer><button type="button" id="world-editor-close">Done</button></footer>
+        </dialog>
+        <dialog id="world-delete-confirm" aria-labelledby="world-delete-title" aria-describedby="world-delete-message">
+          <form method="dialog">
+            <h2 id="world-delete-title">Delete world?</h2>
+            <p id="world-delete-message"></p>
+            <p id="world-delete-hold-note">Hold for 1 second to confirm. Release to cancel.</p>
+            <output id="world-export-delete-status" role="status" hidden></output>
+            <div class="world-delete-actions">
+              <button type="submit" class="secondary-button" value="cancel" autofocus>Cancel</button>
+              <button type="button" class="world-delete-button" id="world-delete-hold" aria-describedby="world-delete-hold-note"><span>Hold to delete</span></button>
+              <button type="button" class="secondary-button" id="world-export-delete">Export then delete</button>
+            </div>
+          </form>
+        </dialog>
+      <div class="hud" id="hud" hidden>
+        <div class="world-clock" id="world-clock" aria-label="World time" hidden></div>
+
+      </div>
+
+      <div id="npc-go" role="status" hidden></div>
+      <div id="npc-tracker" hidden><i aria-hidden="true">↑</i><span></span></div>
+      <div class="torch-ward" id="torch-ward" hidden>TORCH WARD</div><div class="shade-edge" id="shade-edge" aria-hidden="true"></div><div class="damage-edge" id="damage-edge" aria-hidden="true"></div><div class="shade-status" id="shade-status" aria-live="polite" hidden></div>
+      <div id="action-reticle" aria-hidden="true" hidden></div>
+      <div class="crosshair" id="crosshair" hidden><span></span><i></i><div class="dig-meter" id="dig-meter" aria-hidden="true" hidden></div><div id="throw-meter" aria-hidden="true" hidden></div></div>
+
+      <aside id="recipe-track-hud" aria-label="Pinned crafting recipe" hidden></aside>
+      <div id="line-guide-hud" hidden><span></span></div>
+      <section class="hotbar" id="hotbar" aria-label="Block selection" hidden>
+        <div id="life-hud" class="life-hud" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20" hidden><span>Health</span><b aria-hidden="true"><i></i></b><strong aria-hidden="true">20 / 20</strong></div>
+        <div id="food-hud" class="life-hud food-hud" role="meter" aria-label="Food" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20" hidden><span>Food</span><b aria-hidden="true"><i></i></b><strong aria-hidden="true">20 / 20</strong></div>
+        <output id="pace-meter" aria-label="Measured movement speed" aria-live="off" hidden></output>
+        <div class="selected-name" id="selected-name">Grass Block</div>
+        <div class="hotbar-row"><div id="armor-hud" role="group" aria-label="Equipment durability" hidden></div><button class="slot offhand-hud" id="offhand-hud" type="button" hidden></button><div class="slots" id="slots"></div><aside id="skill-meters" aria-label="Survival skill levels" hidden></aside></div>
+      </section>
+
+      <div class="action-hint" id="action-hint" hidden><span><b>⛏</b> Break</span><span><b>▣</b> Place</span><span><b>1–9</b> Select block</span><span><b>E</b> Inventory</span></div>
+
+      <output id="rig-road-speed" aria-label="Ground speed" hidden></output>
+      <div id="helm-hologram" hidden><span>HELM &middot; LATCHED</span><div><output id="helm-readout"></output></div></div>
+      <div class="action-hint" id="rig-control-hint" hidden><span><b>W/S</b> Thrust</span><span class="helm-air-steer"><b>A/D</b> Turn</span><span class="helm-sub-steer"><b>Look</b> Steer (45&deg;)</span><span class="helm-sub-steer"><b>Alt</b> Free look</span><span class="helm-latch-hint"><b>R</b> Neutral</span><span class="helm-air-strafe"><b>Q/E</b> Strafe</span><span class="helm-sub-steer"><b>A/D or Q/E</b> Strafe</span><span><b>Jump/Sneak</b> Altitude</span><span><b>Alt + Scroll</b> Vehicle camera</span><span><b>X</b> Exit</span></div>
+      <aside class="debug-panel" id="debug-panel" hidden></aside>
+      <aside id="frame-graph" class="frame-graph" aria-label="Frame performance" hidden>
+        <strong>Measuring FPS…</strong><canvas width="256" height="52" aria-label="Last 180 frame times"></canvas><small></small>
+      </aside>
+      <div id="creative-tooltip" class="creative-tooltip" role="tooltip" hidden></div>
+
+      <section class="inventory-overlay death-overlay" id="death-panel" hidden>
+        <div class="inventory-window death-window" role="dialog" aria-modal="true" aria-labelledby="death-heading" aria-describedby="death-reason">
+          <div class="panel-eyebrow">WTF / SURVIVAL</div>
+          <h2 id="death-heading">Your journey ended</h2>
+          <p id="death-reason"></p>
+          <button type="button" class="primary-button" id="respawn-button">Respawn</button>
+          <button type="button" class="secondary-button" id="death-title">Save &amp; Return to Title</button>
+        </div>
+      </section>
+
+      <section class="inventory-overlay" id="inventory-panel" hidden>
+        <div class="inventory-window" role="dialog" aria-modal="true" aria-labelledby="inventory-title">
+          <div class="inventory-heading">
+            <div>
+              <div class="panel-eyebrow"><span class="eyebrow-line"></span> CREATIVE INVENTORY</div>
+              <h2 id="inventory-title">Choose a block.</h2>
+            </div>
+            <button class="close-help" id="close-inventory" type="button" aria-label="Close inventory">&#215;</button>
+          </div>
+          <span id="inventory-avatar-home" hidden></span>
+          <aside id="inventory-avatar-panel" aria-label="Character">
+            <h3>Character</h3><div id="inventory-avatar-stage" role="img" aria-label="Current character preview"></div>
+            <section id="inventory-stats" aria-labelledby="inventory-stats-title" hidden>
+              <h4 id="inventory-stats-title">Stats</h4>
+              <dl><div><dt>Health</dt><dd></dd></div><div><dt>Food</dt><dd></dd></div><div><dt>Armor guard</dt><dd></dd></div></dl>
+            </section>
+          </aside>
+          <nav id="pocket-tabs" aria-label="Inventory views" hidden>
+            <button type="button" data-pocket="pack" aria-pressed="true">Items</button>
+            <button type="button" data-pocket="craft" aria-pressed="false">Craft</button>
+            <button type="button" data-pocket="tools" aria-pressed="false">Tools</button>
+          </nav>
+          <div id="field-controls" hidden>
+            <button type="button" class="sv-control" data-storage-open aria-expanded="false" aria-controls="storage-search">Find storage</button>
+            <button type="button" class="sv-control" data-lock-mode aria-pressed="false" title="Alt + left-click also locks a slot">Lock slots</button>
+          </div>
+          <section id="storage-search" hidden aria-label="Nearby storage">
+            <input type="search" maxlength="64" placeholder="Search items in nearby chests" aria-label="Find item in nearby chests" autocomplete="off">
+            <p role="status"></p><ol></ol>
+          </section>
+          <span id="inventory-slot" hidden>1</span>
+          <div id="creative-catalog">
+            <nav id="creative-inventory-tabs" aria-label="Creative inventory"><button type="button" data-creative-view="catalog" aria-pressed="true">Items</button><button type="button" data-creative-view="pack" aria-pressed="false">Player Inventory</button></nav>
+            <div id="creative-browser">
+            <input id="creative-search" type="search" aria-label="Find a block or item" placeholder="Search items" autocomplete="off">
+            <div class="sv-book-tabs" id="creative-categories" role="group" aria-label="Item categories"></div>
+            <div class="inventory-grid" id="inventory-items" aria-label="Available blocks and items"></div>
+            </div>
+            <section id="creative-player-pack" hidden aria-label="Player Inventory"><div id="creative-player-slots"></div><button type="button" id="creative-discard" class="sv-control">Discard held item</button></section>
+            <div id="creative-hotbar" aria-label="Creative hotbar"></div>
+          </div>
+          <div id="survival-inventory" hidden></div>
+
+          <div id="platform-cargo" hidden><button id="platform-cargo-load" type="button" class="sv-control">Copy hotbar item</button> <small id="platform-cargo-status" role="status"></small></div>
+          <section id="room-station-panel" class="room-station" hidden aria-label="Shared station"></section>
+          <div id="chest-panel" class="sv-inventory sv-chest" hidden>
+            <div class="sv-work">
+              <div class="cabinet-heading">
+                <h3 id="chest-storage-title">Chest</h3>
+                <div class="cabinet-tools" role="group" aria-label="Storage actions"><button type="button" class="sv-control" id="quick-stack-chest" title="Quick stack · Store matching items from your pack, excluding hotbar" aria-label="Quick stack · Store matching items from your pack, excluding hotbar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 14v6h18v-6M12 3v12m-5-5 5 5 5-5"/></svg></button><button type="button" class="sv-control" id="sort-chest" title="Sort chest" aria-label="Sort chest"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M10 10v3h4v-3M7 16h10"/></svg></button><button type="button" class="sv-control" id="sort-chest-pack" title="Sort pack" aria-label="Sort pack"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6V3h6v3M5 21V10q0-4 4-4h6q4 0 4 4v11zM8 21v-7h8v7M9 10h6"/></svg></button></div>
+              </div>
+              <div class="sv-pack" id="chest-storage" aria-label="Chest storage"></div>
+              <h3>Inventory</h3>
+              <div class="sv-pack" id="chest-pack" aria-label="Player inventory"></div>
+              <div class="sv-pack sv-chest-bar" id="chest-hotbar" aria-label="Hotbar"></div>
+              <p class="sv-muted" id="chest-status" role="status"></p>
+            </div>
+          </div>
+          <div class="forge-panel" id="furnace-panel" hidden>
+            <div class="forge-work">
+              <div class="forge-fuel-column"><h3>Fuel</h3><div id="forge-fuel-slot"></div><div class="forge-fuel-meter"><div class="forge-flame" aria-hidden="true"></div><progress id="forge-burn" max="1" value="0" aria-label="Fuel burn time"></progress></div></div>
+              <div class="forge-group"><h3>Input</h3><div class="forge-line" id="forge-inputs"></div></div>
+              <div class="forge-transfer"><progress id="forge-progress" max="5" value="0" aria-label="Smelting progress"></progress></div>
+              <div class="forge-group"><h3>Output</h3><div class="forge-line" id="forge-outputs"></div></div>
+            </div>
+            <p class="forge-status"></p>
+            <h3>Inventory</h3>
+            <div class="forge-pack" id="forge-pack"></div>
+            <div class="forge-pack forge-bar" id="forge-bar" aria-label="Hotbar"></div>
+            <p class="forge-hint" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+
+      <dialog id="vehicle-preview" aria-labelledby="vehicle-preview-title">
+        <header><h2 id="vehicle-preview-title">Vehicle Preview</h2><button type="button" data-vehicle-done>Done</button></header>
+        <label>Model <select aria-label="Vehicle model"></select></label>
+        <canvas tabindex="0" aria-label="3D vehicle preview. Drag or use arrow keys to orbit. Scroll to zoom."></canvas>
+        <footer><output aria-live="polite"></output><span><button type="button" data-vehicle-zoom="-.2" aria-label="Zoom out">−</button>
+          <button type="button" data-vehicle-zoom="0">Reset view</button><button type="button" data-vehicle-zoom=".2" aria-label="Zoom in">+</button></span></footer>
+        <p>Drag to rotate · Scroll to zoom · Preview only</p>
+      </dialog>
+      <dialog id="wheel-setup" aria-labelledby="wheel-title"><form><h2 id="wheel-title">Vehicle Wheel</h2><label>Mount <select name="mount"><option value="drop">Under-frame</option><option value="side">Side axle (L bracket)</option></select></label><label>Tire size <select name="size"><option value="0">Small</option><option value="1">Medium</option><option value="2">Large (1.04 blocks)</option><option value="3">XL (1.5 blocks)</option><option value="4">2 blocks</option><option value="5">3 blocks</option><option value="6">4 blocks</option></select></label><label>Suspension travel (blocks) <input name="travel" type="number" min="0" max="2" step="0.1" value="0" required></label><div><output data-wheel-status aria-live="polite"></output><button type="button" data-wheel-rotate title="Rotate clockwise by 90 degrees">Rotate <kbd>R</kbd></button></div><div><button value="cancel" formnovalidate>Cancel</button><button value="apply" autofocus>Apply</button></div></form></dialog>
+      <dialog class="avatar-dialog" id="avatar-dialog" aria-labelledby="avatar-title">
+        <header><h2 id="avatar-title">Dressing Room</h2><button type="button" id="avatar-done">Done</button></header>
+        <nav class="wardrobe-tabs" aria-label="Dressing Room">
+          <button type="button" data-wardrobe-panel="avatar-skins" aria-controls="avatar-skins" aria-pressed="true">Explorer skins</button>
+          <button type="button" data-wardrobe-panel="avatar-cpm-panel" aria-controls="avatar-cpm-panel" aria-pressed="false">CPM Models</button>
+        </nav>
+        <p id="avatar-scope">Your personal appearance is remembered in this browser for both modes. Local CPM files stay on this device.</p>
+        <p class="model-status room-avatar-hint">Web models and CPM animations are visible to the room. Sharing gives current and later room members a copy.</p>
+        <section class="avatar-cpm-picker" id="avatar-cpm-panel" aria-labelledby="avatar-cpm-heading" hidden>
+        <h3 class="avatar-cpm-title" id="avatar-cpm-heading">CPM models</h3>
+        <p class="model-status" id="avatar-status" role="status" data-avatar-status>Default explorer appearance is active.</p>
+        <div class="library-model-picker avatar-web-picker">
+          <input id="avatar-model-search" type="search" placeholder="Find a web CPM model" aria-label="Find a web CPM model" autocomplete="off" disabled>
+          <select aria-label="Model available on this web server" disabled><option value="">Loading web models...</option></select>
+          <button class="secondary-button load-library-model" type="button" disabled>Use model</button>
+        </div>
+        <button class="secondary-button choose-model-button" id="avatar-file" type="button">Open CPM file (.cpmproject / .cpmmodel)</button>
+        <p class="avatar-file-note">Opening a local CPM file keeps it private.</p>
+        <label class="avatar-file-note cpm-player-skin-switch"><input type="checkbox" id="cpm-use-player-skin"> Use Explorer skin on CPM</label>
+        <p class="avatar-file-note">For models using the standard 64×64 skin UV. Choose a skin below.</p>
+        <p id="cpm-player-skin-status" role="status" aria-live="polite"></p>
+        <div class="room-avatar-hint">
+          <div class="library-model-picker room-upload-picker">
+            <select id="room-model-select" aria-label="CPM files shared in this room" disabled><option value="">Room uploads</option></select>
+            <button class="secondary-button" id="room-model-use" type="button" disabled>Use room model</button>
+          </div>
+          <button class="secondary-button" id="room-model-download" type="button" disabled>Download CPM file</button>
+          <button class="secondary-button" id="room-model-refresh" type="button">Refresh room models</button>
+          <button class="secondary-button" id="room-model-remove" type="button" disabled>Remove my upload &amp; unequip</button>
+        </div>
+        <button class="secondary-button room-avatar-hint" id="share-avatar-file" type="button">Share CPM file with this room</button>
+        <label class="avatar-file-note room-avatar-hint"><input id="equip-shared-upload" type="checkbox" checked> Wear after sharing</label>
+        <input id="room-avatar-file" type="file" accept=".cpmproject,.cpmmodel" hidden>
+        <p class="avatar-file-note room-avatar-hint">Up to 8 MiB. One shared upload every 5 seconds. Room members can copy the file.</p>
+        <button class="secondary-button" id="avatar-default" type="button">Use default explorer</button>
+        </section>
+        <section class="skin-wardrobe" id="avatar-skins">
+          <h3>Explorer skins</h3>
+          <div class="wardrobe-gallery">
+            <canvas id="skin-turntable" width="320" height="500" tabindex="0" aria-label="Rotate skin preview by dragging or using arrow keys"></canvas>
+            <div id="skin-presets" class="skin-presets"></div>
+          </div>
+          <form id="skin-lookup" autocomplete="off">
+            <label for="skin-player-name">Import from Minecraft Java</label>
+            <div class="skin-lookup-row"><input id="skin-player-name" required maxlength="16" pattern="[A-Za-z0-9_]{1,16}" placeholder="Minecraft username" autocapitalize="off" spellcheck="false"><button class="secondary-button" type="submit">Find skin</button></div>
+          </form>
+          <div class="skin-found" id="skin-found" hidden>
+            <span class="skin-preview" id="skin-preview"></span>
+            <div><strong id="skin-found-name"></strong><p id="skin-fit"></p><button id="skin-wear" class="secondary-button" type="button">Wear skin</button></div>
+          </div>
+          <p id="skin-status" role="status" aria-live="polite"></p>
+          <small>Java usernames only. No sign-in. Worn skins are visible in multiplayer.</small>
+          <section class="legacy-vanilla-picker" id="avatar-vanilla-legacy">
+          <h3>Experimental Blockbench model</h3>
+          <div class="vanilla-model-actions">
+            <button class="secondary-button" id="vanilla-model-template" type="button">Download animated rig</button>
+            <button class="secondary-button" id="vanilla-model-import" type="button">Import .bbmodel</button>
+            <button class="secondary-button" id="vanilla-model-reset" type="button" disabled>Remove model</button>
+          </div>
+          <input id="vanilla-model-file" type="file" accept=".bbmodel" hidden>
+          <p id="vanilla-model-status" role="status" aria-live="polite"></p>
+          <small>Start from the rig with straight limbs. Keep the named groups and embed one PNG. Edit the clips in Blockbench Animate and keep their names. Missing clips use game poses. Local to this browser.</small>
+          </section>
+        </section>
+      </dialog>
+
+      <dialog id="cpm-animation-menu" aria-labelledby="cpm-menu-title">
+        <header class="cpm-menu-head" id="cpm-menu-handle">
+          <h2 id="cpm-menu-title">CPM Gestures &amp; Poses</h2>
+          <div class="cpm-menu-size"><button type="button" id="cpm-menu-width" aria-label="Toggle wide layout" title="Toggle wide layout">Wide</button><button type="button" id="cpm-menu-minimize" aria-label="Minimize" title="Minimize">−</button>
+          <button type="button" id="cpm-menu-close" aria-label="Close animations">×</button>
+          </div>
+        </header>
+        <div class="cpm-menu-toolbar">
+          <button type="button" id="cpm-menu-reset-pose">Reset Pose &amp; Gesture</button>
+          <button type="button" id="cpm-menu-properties" aria-expanded="false">Model Properties</button>
+          <button type="button" id="cpm-menu-tuning" aria-expanded="false">Tune Conditions</button>
+          <label><input id="cpm-menu-sort" type="checkbox"> Sort A–Z</label>
+          <label><input id="cpm-menu-folders" type="checkbox" checked> Group by Folder</label>
+        </div>
+        <section id="cpm-menu-tools"><h3>Model tools &amp; preview</h3>
+        <section class="model-tools"><h3>Load model</h3>
+        <div class="library-model-picker">
+          <select aria-label="Web CPM model" disabled><option value="">Loading web models…</option></select>
+          <button class="secondary-button load-library-model" type="button" disabled>Use model</button>
+        </div>
+        <button class="secondary-button choose-model-button" type="button">Open CPM file…</button>
+        <p class="model-status" role="status" data-avatar-status>No model selected · choose a local .cpmproject or .cpmmodel file.</p>
+        <button class="secondary-button" id="cpm-look" type="button" hidden>CPM shading: Editor</button>
+        </section>
+        <div class="cpm-gear" id="elytra-controls">
+          <label><input id="cpm-elytra" type="checkbox"> Equip Elytra</label>
+          <button class="secondary-button" id="glide-test" type="button" disabled>Launch glide test</button>
+        </div>
+        <section class="model-tools"><h3>Equipment preview</h3>
+        <div class="cpm-gear" id="cpm-gear" hidden>
+          <span>CPM equipment pose</span>
+          <label><input id="cpm-armor" type="checkbox"> Preview all armor</label>
+          <label hidden><input id="cpm-eye-glow" type="checkbox"> Eye Glow</label>
+        </div>
+        </section>
+        </section>
+        <div class="cpm-menu-layout">
+          <main class="cpm-main-list">
+            <input id="cpm-menu-search" type="search" placeholder="Search gestures, poses or folders" aria-label="Find a CPM animation" autocomplete="off">
+            <div id="cpm-menu-list" aria-label="Animation groups"></div>
+          </main>
+          <aside id="cpm-properties" aria-labelledby="cpm-properties-title" hidden>
+            <h3 id="cpm-properties-title">Model Properties</h3>
+            <select id="cpm-profile" aria-label="Model profile"></select>
+            <input id="cpm-profile-name" placeholder="New profile name" aria-label="New profile name" maxlength="36">
+            <div class="cpm-profile-actions"><button type="button" id="cpm-profile-save">Save</button><button type="button" id="cpm-profile-load">Load</button><button type="button" id="cpm-profile-delete">Delete</button></div>
+            <div id="cpm-property-list"></div>
+            <button type="button" id="cpm-property-defaults">Restore defaults</button>
+          </aside>
+          <aside id="cpm-tuning" aria-labelledby="cpm-tuning-title" hidden>
+            <h3 id="cpm-tuning-title">Condition Tuning</h3>
+            <select id="cpm-tune-rule" aria-label="Condition animation"></select>
+            <p class="cpm-tune-note">Adjust the trigger thresholds, not your movement speed. Changes stay in this browser.</p>
+            <div id="cpm-tune-fields"></div>
+            <button type="button" id="cpm-tune-reset">Restore authored values</button>
+          </aside>
+        </div>
+        <div id="cpm-light-level" class="cpm-light-meter" title="Light animation uses the brighter of local skylight and block light"><span>World light</span> <output id="cpm-light-output">– / 15</output><small id="cpm-light-channels">Enter a world to measure</small></div>
+        <footer class="cpm-menu-foot"><span id="cpm-condition-status"></span><button type="button" id="cpm-menu-reset">Reset all</button></footer>
+      </dialog>
+
+      <section class="pause-panel" id="pause-panel" aria-labelledby="pause-title" hidden>
+        <div class="panel-eyebrow"><span class="eyebrow-line"></span><span id="pause-status"> GAME PAUSED</span></div>
+        <h2 id="pause-title">Game Menu</h2>
+        <p id="pause-description" hidden>The room keeps running while this menu is open.</p>
+        <div class="world-menu">
+          <button class="primary-button" id="resume-button" type="button">Back to Game</button>
+          <button class="secondary-button open-options-button" type="button">Options</button>
+          <button class="secondary-button" id="pause-multiplayer" type="button" aria-haspopup="dialog">World Options</button>
+          <button class="secondary-button" id="return-title" type="button">Save &amp; Return to Title</button>
+        </div>
+      </section>
+
+      <dialog id="pause-multiplayer-dialog" aria-labelledby="pause-multiplayer-title">
+        <header><h2 id="pause-multiplayer-title">World Options</h2></header>
+        <section class="model-tools" id="host-room-panel" aria-labelledby="world-online-heading"><h3 id="world-online-heading">Multiplayer</h3>
+
+          <form class="room-fields" id="host-room-form" autocomplete="off">
+            <label>Room title <input name="title" maxlength="32" placeholder="Name of this world"></label>
+            <label>Password <input id="host-room-password" maxlength="48" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Optional"></label>
+            <label title="Unlisted rooms are invite-only.">Unlisted room <input name="private" type="checkbox"></label>
+            <label title="The player limit includes you.">Max players <select name="capacity">
+              <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+              <optgroup label="Experimental"><option value="11">11 (experimental)</option><option value="12">12 (experimental)</option></optgroup>
+            </select></label>
+            <div id="host-room-experimental" class="room-experimental" hidden>
+              <p>Testing only: above 10 players, the host may not keep up. Lag or disconnects are possible.</p>
+              <label><input name="experimental" type="checkbox" disabled> Open an experimental room</label>
+            </div>
+            <div class="host-room-action">
+              <button class="primary-button" id="host-room-launch" type="submit" value="create"><span>Open this world online</span></button>
+            </div>
+          </form>
+          <output class="model-status" id="host-room-status" role="status"></output>
+        </section>
+        <div id="room-active" hidden><output id="room-live"></output><ul id="room-links" aria-label="WebRTC connection details"></ul><div class="room-actions"><button type="button" class="secondary-button" id="room-invite">Copy invite</button><button type="button" class="secondary-button" id="room-leave">Leave room</button></div></div>
+        <button class="secondary-button" id="pause-multiplayer-back" type="button" autofocus>Back to Game Menu</button>
+      </dialog>
+
+      <div class="touch-controls" id="touch-controls" role="group" aria-label="Touch game controls" hidden>
+        <div class="touch-joystick" id="touch-joystick" aria-label="Movement joystick"><span class="touch-thumb" aria-hidden="true"></span></div>
+                <div class="touch-menu">
+          <div class="touch-menu-primary">
+            <button type="button" id="touch-chat-button">Chat</button>
+            <button type="button" data-touch="pause" aria-label="Pause game">Ⅱ</button>
+            <button type="button" data-touch-more aria-label="More controls" aria-expanded="false" aria-controls="touch-extras">···</button>
+          </div>
+          <div id="touch-extras" role="group" aria-label="More touch controls" hidden>
+            <button type="button" id="touch-model-button" data-model-menu aria-haspopup="dialog">Model</button>
+            <button type="button" data-touch="view" aria-label="Switch camera">View</button>
+            <button type="button" id="touch-map-button" hidden>Map</button>
+            <button type="button" data-touch-minimap aria-pressed="false">Mini</button>
+            <button type="button" data-touch-skills>Skills</button>
+            <button type="button" data-touch="offhand" aria-label="Swap hands" hidden>Swap</button>
+            <button type="button" data-touch="drop" aria-label="Drop item" hidden>Drop</button>
+            <button type="button" data-touch="quickStack" aria-label="Quick stack matching items into the aimed chest" hidden>Stack</button>
+          </div>
+        </div>
+        <button type="button" data-touch="sneak" aria-label="Sneak" aria-pressed="false">▼</button>
+        <button type="button" data-touch="inventory" aria-label="Open inventory">Bag</button>
+<div class="touch-buttons">
+          <button type="button" data-touch="break" aria-label="Hold to break a block, tap to strike a creature">Break</button>
+          <button type="button" data-touch="actionDodge" hidden>Dodge</button>
+          <button type="button" data-touch="actionLock" aria-pressed="false" hidden>Lock</button>
+          <button type="button" data-touch="jump" aria-label="Jump">Jump</button>
+          <button type="button" data-touch="place" aria-label="Place selected block">Place</button>
+        </div>
+      </div>
+
+      <aside id="mini-map" aria-label="Minimap" hidden>
+        <header data-dock><span data-mini-label>Surface</span><button type="button" data-open title="Open world map (M)" aria-label="Open world map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14m0-9H4v15h15v-6"/></svg></button><button type="button" data-cycle title="Move to next corner" aria-label="Move minimap to next corner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg></button><button type="button" data-fold aria-label="Fold or expand minimap">−</button></header>
+        <canvas aria-label="North-up minimap"></canvas>
+        <div class="coordinates" id="coordinates">XYZ 0.0 / 0.0 / 0.0</div>
+        <button type="button" data-size title="Drag to resize" aria-label="Resize minimap; use plus or minus with keyboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14 14 4M5 20 20 5M12 20l8-8"/></svg></button>
+      </aside>
+      <div id="map-scrim" hidden></div>
+      <style>
+    #npc-order .npc-colony-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+    #npc-order .npc-colony-tabs button{min-height:32px;padding:4px;font-size:.82rem}
+    #npc-order .npc-colony-panel:not([hidden]){display:grid;gap:7px}
+    #npc-order .npc-colony-panel[hidden],#npc-order .npc-colony-tabs [hidden],#npc-order .npc-colony-panel label[hidden],#npc-order .npc-colony-panel .npc-order-actions[hidden]{display:none}
+    #npc-order .npc-colony-bag{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px}
+    #npc-order .npc-colony-bag button{min-height:34px;min-width:0;font-size:8px;overflow:hidden;text-overflow:ellipsis;padding:1px;line-height:1.05}
+    #npc-order .npc-colony-bag button{display:grid;place-items:center;position:relative}
+    #npc-order .npc-colony-bag img{width:21px;height:21px;image-rendering:pixelated}
+    #npc-order .npc-colony-bag span{position:absolute;bottom:2px;right:3px;font-weight:800;text-shadow:1px 1px #000;font-size:.68rem}
+    #npc-order .npc-colony-bag button:nth-child(-n+9){border-bottom-color:var(--menu-accent)}
+    .stockpile-item-list:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:4px 10px;max-height:105px;overflow:auto;padding:5px 2px;color:inherit}
+    .stockpile-item-list label{display:flex;align-items:center;gap:5px;overflow-wrap:anywhere;font-size:.76rem;line-height:1.2}
+    .stockpile-item-list input{margin:0;flex:0 0 auto}
+    [data-stock-list-count]{font-size:.72rem}
+    [data-stock-settings-open]{margin-inline-start:auto;white-space:nowrap}
+    .chest-stock-dialog{box-sizing:border-box;width:min(480px,calc(100vw - 22px));max-height:88dvh;overflow:auto;padding:12px;border:1px solid var(--menu-line);border-radius:4px;background:var(--menu-frame);color:var(--menu-text)}
+    .chest-stock-dialog header{display:flex;gap:8px;align-items:center;justify-content:space-between}
+    .chest-stock-dialog h2{margin:0;font-size:1rem;overflow-wrap:anywhere}
+    .chest-stock-dialog .chest-actions,.chest-stock-dialog .stock-filter-modes{margin:6px 0}
+    .chest-stock-dialog .stock-grid-items{max-height:min(220px,38dvh)}
+    .chest-stock-dialog [role=status]{display:block;min-height:1.2em;margin-top:5px}
+    .stock-grid-editor:not([hidden]){display:grid;gap:5px;padding:5px 0}
+    .stock-grid-toolbar,.stock-filter-modes:not([hidden]){display:flex;gap:4px;flex-wrap:wrap}
+    .stock-grid-toolbar input{flex:1 1 140px;min-width:0;padding:4px 6px;background:var(--menu-inset);color:var(--menu-text);border:1px solid var(--menu-line);border-radius:3px}
+    [data-stock-name]:not([hidden]){box-sizing:border-box;max-width:100%;padding:4px 7px;background:var(--menu-inset);color:var(--menu-text);border:1px solid var(--menu-line);border-radius:3px;font:inherit;font-size:.8rem}
+    [data-chest-stockpile] [data-stock-name]{margin:4px 0;width:min(100%,230px)}
+    [data-npc-goal-input]{box-sizing:border-box;min-width:0;width:116px;padding:4px 6px;background:var(--menu-inset);color:var(--menu-text);border:1px solid var(--menu-line);border-radius:3px}
+    #npc-order .npc-colony-panel small{font-size:.77rem;color:var(--npc-muted)}
+  </style>
+  <dialog id="npc-order" aria-labelledby="npc-order-title" aria-describedby="npc-order-status">
+        <div class="npc-order-shell">
+          <header>
+            <span class="npc-order-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 5h18v14H7zM10 22h12v6H10z"/><path d="M11 11h3m4 0h3" class="npc-order-eyes"/></svg></span>
+            <div><small data-npc-copy="field">FIELD ORDERS</small><h2 id="npc-order-title" data-npc-title>Companion</h2></div>
+            <span class="npc-order-status" id="npc-order-status" data-npc-status></span>
+          </header>
+          <div class="npc-order-actions">
+            <button type="button" data-npc-action="follow" data-npc-copy="follow">Follow me</button>
+            <button type="button" data-npc-action="wait" data-npc-copy="wait">Wait here</button>
+          </div>
+          <div class="npc-order-fetch">
+            <button type="button" data-npc-action="fetch" data-npc-copy="fetch">Fetch a loose item</button>
+            <label><span data-npc-copy="radius">Search radius</span><select data-npc-radius><option value="6">6</option><option value="10" selected>10</option><option value="14">14</option></select></label>
+          </div>
+          <label class="npc-order-lamp"><span data-npc-copy="lamp">Lantern</span><select data-npc-lamp>
+            <option value="auto" data-npc-copy="lampAuto">Auto</option>
+            <option value="on" data-npc-copy="lampOn">On</option>
+            <option value="off" data-npc-copy="lampOff">Off</option>
+          </select></label>
+          <div class="npc-order-watch"><span data-npc-copy="watch">Danger warnings</span><button type="button" data-npc-action="watch" aria-pressed="true">On</button></div>
+          <button type="button" data-npc-action="go" data-npc-copy="go">Send to a spot</button>
+          <button type="button" data-npc-action="track" aria-pressed="false">Track this helper</button>
+          <p class="npc-order-hint" data-npc-hint></p>
+          <details data-npc-advanced>
+            <summary data-npc-copy="options">Appearance and debug</summary>
+            <form class="npc-name-row" data-npc-name-form>
+              <label><span data-npc-copy="editName">Name</span><input type="text" data-npc-name maxlength="64" autocomplete="off" spellcheck="false"></label>
+              <div><button type="submit" data-npc-copy="saveName">Save name</button><button type="button" data-npc-name-reset data-npc-copy="resetName">Reset</button></div>
+            </form>
+            <div class="npc-order-actions">
+              <button type="button" data-npc-action="skin" data-npc-copy="skin">Choose PNG skin</button>
+              <button type="button" data-npc-action="model" data-npc-copy="model">Choose model</button>
+              <button type="button" data-npc-action="reset" data-npc-copy="reset">Reset model</button>
+              <button type="button" data-npc-action="debug" data-npc-copy="debug" aria-pressed="false">Debug path</button>
+            </div>
+          </details>
+          <footer><span data-npc-feedback role="status" hidden></span><button type="button" data-npc-done data-npc-copy="done">Back to game</button></footer>
+        </div>
+      </dialog>
+
+      <section id="world-map" role="dialog" aria-modal="true" aria-label="World map" hidden>
+        <header>
+          <div><span class="map-kicker">WTF / Survey</span><h2>World map</h2></div>
+          <button type="button" data-minus aria-label="Zoom out">−</button><button type="button" data-plus aria-label="Zoom in">+</button>
+          <button type="button" data-center title="Center on player (Home)">Center</button>
+          <label data-companion-picker hidden><span>Helpers</span><select data-companion-select aria-label="Track a helper"><option value="">Not tracking</option></select></label><button type="button" data-companion-center hidden>Center helper</button><span data-companion-status hidden></span><button type="button" data-companion-order hidden>Wait here</button><button type="button" data-companion-recall hidden>Recall helpers</button>
+          <button type="button" data-map-waypoints>Marks</button><button type="button" data-map-personal-home>Personal Return</button><button type="button" data-map-vehicle-home hidden>Vehicle Home</button><button type="button" data-map-expedition hidden>Journal</button><button type="button" data-marks-toggle aria-pressed="true">Hide marks</button>
+          <span class="map-layer-controls" role="group" aria-label="Map layer">
+            <button type="button" data-surface aria-pressed="true">Surface</button>
+            <button type="button" data-cave aria-pressed="false">Cave</button>
+          </span>
+          <span class="map-layer-controls" data-cave-controls hidden role="group" aria-label="Cave depth">
+            <button type="button" data-cave-down title="Lower the slice (Page Down)" aria-label="Lower cave slice">Y−</button>
+            <input data-cave-level type="number" min="0" max="1024" step="1" inputmode="numeric" aria-label="Cave Y level" title="Enter a Y level">
+            <button type="button" data-cave-up title="Raise the slice (Page Up)" aria-label="Raise cave slice">Y+</button>
+            <button type="button" data-cave-player title="Match the cave slice to your current height">My Y</button>
+            <select data-cave-band aria-label="Cave slice thickness"><option value="1">1 block</option><option value="3">3 blocks</option><option value="5" selected>5 blocks</option></select>
+          </span>
+          <select data-mini-corner aria-label="Minimap corner"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option></select>
+          <button type="button" data-layout>Arrange mini</button><button type="button" data-close aria-label="Close world map (Esc)">×</button>
+        </header>
+        <canvas tabindex="0" aria-label="North-up terrain map; drag to explore, right-click or Shift+F10 for map actions"></canvas>
+        <div class="map-actions" data-map-actions hidden>
+          <strong data-pin-coords></strong>
+          <form data-pin-form>
+            <label>Pin name <input maxlength="40" data-pin-name required></label>
+            <button type="submit" data-pin-save>Mark</button>
+          </form>
+          <button type="button" data-pin-route hidden>Guide me</button>
+          <button type="button" data-pin-tp>Teleport to surface</button><button type="button" data-pin-core-bring hidden>TP Core here</button>
+          <button type="button" data-pin-remove hidden>Remove pin</button>
+          <small data-pin-note aria-live="polite"></small>
+        </div>
+        <footer><strong data-coords></strong><span data-map-hint>Drag to pan · Wheel / pinch to zoom · Right-click / hold for actions</span><span data-span></span></footer>
+      </section>
+      <section id="map-layout" aria-label="Arrange minimap" hidden>
+        <strong>Minimap layout</strong>
+        <label class="mini-layer-picker">Layer <select data-mini-layer><option value="auto">Auto</option><option value="surface">Surface</option><option value="cave">Cave</option></select></label><p>Drag the header to dock or the corner grip to resize.</p>
+        <button type="button" data-back>Back to map</button> <button type="button" data-done>Done</button>
+      </section>
+      <section id="skills-panel" role="dialog" aria-modal="true" aria-labelledby="skill-heading" hidden>
+        <header><div><small>WTF / SURVIVAL</small><h2 id="skill-heading">Mastery Atlas</h2></div><button type="button" data-skill-close>Close · K</button></header>
+        <nav data-skill-tabs aria-label="Skill categories"></nav>
+        <div class="skill-work">
+          <div data-skill-view aria-label="Pan or zoom the skill map"><div data-skill-board></div></div>
+          <p data-skill-activity></p>
+          <div class="skill-zoom"><button type="button" data-skill-minus aria-label="Zoom out">−</button><button type="button" data-skill-fit>Fit</button><button type="button" data-skill-plus aria-label="Zoom in">+</button></div>
+        </div>
+        <footer class="skill-footer">
+          <div class="skill-rank"><h3 data-skill-title></h3><span data-skill-level></span><progress data-skill-meter max="1" aria-label="XP toward next level"></progress><span data-skill-slots></span></div>
+          <div data-skill-detail><span data-skill-icon></span><div><h3 data-skill-name></h3><small data-skill-unlock></small><ul class="skill-effect-list" data-skill-effect></ul></div><button type="button" data-skill-equip></button><span data-skill-note aria-live="polite"></span></div>
+        </footer>
+      </section>
+      <div id="waypoint-hud" aria-hidden="true" hidden></div>
+      <section id="expedition-journal" role="dialog" aria-modal="true" aria-labelledby="expedition-title" hidden>
+        <header><div><small>WTF / FIELD NOTES</small><h2 id="expedition-title">Expedition Journal</h2></div><button type="button" data-expedition-map>Map</button><button type="button" data-expedition-close>Close</button></header>
+        <div class="expedition-controls"><p data-expedition-total aria-live="polite"></p><label><input type="checkbox" data-expedition-open> Open only</label></div>
+        <div class="expedition-filters"><div data-expedition-filters role="group" aria-label="Filter discoveries"></div><span data-archive-tally hidden></span></div>
+        <aside data-expedition-camp aria-label="Camp checkpoint"></aside>
+        <ul data-expedition-list></ul>
+      </section>
+      <section id="waypoint-menu" role="dialog" aria-modal="true" aria-labelledby="waypoint-title" hidden>
+        <header><div><small>WTF / SURVEY</small><h2 id="waypoint-title">Waypoints</h2></div><button type="button" data-marks-toggle aria-pressed="true">Hide marks</button><button type="button" data-ping-map>Map</button><button type="button" data-ping-close>Close</button></header>
+        <div data-ping-list aria-label="Saved waypoints"></div>
+        <form hidden>
+          <label>Name <input name="label" maxlength="40" required></label>
+          <label>Color <input name="color" type="color" value="#ff955d"></label>
+          <label>Icon <select name="icon"><option value="diamond">Diamond</option><option value="flag">Flag</option><option value="star">Star</option><option value="camp">Camp</option><option value="danger">Danger</option></select></label>
+          <b data-ping-preview aria-hidden="true"></b>
+          <footer><button type="button" data-ping-stop hidden>Stop route</button><button type="button" data-ping-route>Guide me</button><button type="button" data-ping-core-go hidden>TP to Core</button><button type="button" data-ping-core-bring hidden>TP Core here</button><button type="button" data-ping-delete>Delete</button><button type="submit">Save</button></footer>
+        </form>
+        <small data-ping-note aria-live="polite"></small>
+      </section>
+      <output id="title-echo" hidden aria-label="Title message"></output>
+      <section id="game-chat" class="game-chat" aria-label="Game chat and commands" hidden>
+        <header><strong>Chat</strong><small>Local · only you</small><button type="button" data-chat-help>Commands</button><button type="button" data-chat-close>Close</button></header>
+        <div role="log" aria-live="polite" aria-label="Chat history" class="game-chat-log"></div>
+        <form><input aria-label="Message or command" maxlength="240" autocomplete="off" enterkeyhint="send" placeholder="Message or /help"><button type="submit">Send</button></form>
+      </section>
+      <div class="top-notices"><div class="notice-stack"><span class="target-name" id="target-name" hidden></span><div id="enemy-health" role="meter" aria-label="Target health percent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i></i></div><div id="npc-danger" role="status" aria-live="polite" hidden><i aria-hidden="true"></i><span></span></div><div class="toast" id="toast" role="status" aria-live="polite"></div></div><div id="route-guide" hidden><canvas id="route-compass" width="144" height="106" aria-hidden="true"></canvas><output id="route-status"></output></div></div>
+      <div class="shade" id="shade"></div>
+    </main>
+    <div id="wg-build-label" aria-label="Where the Fallen build and update date"></div>
+    <script src="./locales/i18n.js?v=4"></script>
+    <script>
+      window.wildgridLoading.start({source:"./src/app/main.js?v=variedcaves1-voicemesh1-combinations1-roomroutes2-driver1-resident1-roomskills1-roomchest1-chestlock1-bramble1-gear1-shiftbind2-noselect1-builddrag3d1-skybase1-sunaxis1-avatarsun1-walkcam1-rideheight1-docklift2-wheelclearance1-pausemenu1-pausemenu2-hostinfo1-returnfix1-widemenu1-roomrows1-joinonly1-worldcards1-worldcarddate1-worldeditor1-holddelete1-worldimport1-blockuv1-overworld1024-flat200-mountainranges2-flightopen1-skyposes1-dockmargin1-skywhale6-mobground1-publishedart1-foley13-footsteps1-walkcam2-optionsaudit1-medieval-sites1-place1-wheel1-creaturecalls1-mute1-norepeat1-art2-mobpath2-forge3-crosspose3-arrows1-3d-straightlimb1-action1-doll1-smoothsun1-halfdays1-decorloot1-frontier1-idleorbit2-fpsneck2-actiondefault1-meleeguard2-shotguard1-orbitneck3-exportdelete1-clouddefault1-clouddepth1-cloudlod1-groundmatch1-faractors1-pixelgrid1-astra-tiles2-anomaly4-wave3-portal-items1-hook1-portalclear1-pair1-three1-warptest1-random1-studiocatalog1-mobglow1-weather2-snowhorizon1-bakesky1-windfog1-tilemip1-zone2-treefall1-blob2-crown1-lean1-resume1-drop1-merge4-orbit-recenter1-fps-body-align1-weather-mist2-station-display4-inventory-mini2-repair2-shield1-food-preview1-craft-flow2-chest-hit1-fade-range3-chest-place4-inbound5-building1-preview2-zfix3-shapeao1-connected-glass1-lock-solo2-lava-wade1-amber-corners2-wash-seam1-lava-swim-pixel1-fall-streak2-lava-gen3-edge-depth2-fall-bottom1-lava-flow-save1-contact1-idle-gen1-vista-index1-raw-submit1-physical1-gl2a-nearindex1-facecache1-solidcull1-pcf1-chunkscan1-cavelight1-localflood1-skycols1-perf1080p1-meshassembly1-spawn14ms1-nearindexunroll1-shadowreuse1-lodfast1-camlead1-workload2-meshlightcode1-vertpages1-vertpool1-waterfinish1-watercorners1-waterindex1-waterclarity1-watersheen1-waterfolds2-blueswell2-ocean3-swim2-wake1-player-npc1-companion1-npc-portal1-npc-fetch1-npc-menu1-npc-save1-npc-lamp1-npc-watch1-npc-track1-npc-go1-npc-name1-npc-formation1-npc-safety1-npc-recall1-npc-status1-npc-map-labels1-npc-map-tap1-npc-map-order1-npc-door1-npc-door-group1-npc-map-path1-npc-behavior1-npc-colony1-npc-team1-npc-resume1-npc-queue1-npc-clearstock1-npc-workstatus1-npc-repair1-npc-stock-priority1-npc-stock-manager1-npc-ground-stock1-npc-chest-only1-npc-chest-area1-npc-stock-exact1-npc-stock-list1-npc-stock-name1-npc-ore-target1-npc-wood-target1-npc-work-area1-npc-resource-grid1-npc-chest-settings-panel1-npc-craft-stations1-npc-repair-site1-npc-work-detail1-npc-repair-stock1-npc-repair-setup1-npc-chest-detour1-npc-survey-retry1-npc-basic-blocks1-npc-full-orders1-npc-menu-theme1-npc-item-review1-npc-recipe-preview1-npc-batch-order1-npc-quota-scope1-menu-basics1-java-layout1-wardrobe1-less-copy1-creative-pack1-topbar1-fullinv1-slot45-flat1-wardrobe10-profile1-grid50-spin500-ready2-discovery1-skins2-look2-icons1-hints1-hud1-npc2-flight1-survey3-supply1-near1-mergefx1-groundwork1-treeclear1-visibleflight1-settle2-workpose1-stonecraft1-npcbag2-passivedecor1-autosapling1-paceguard1-stoneboot2-chestfx2-chestdelta1-anglelock1-delta1600-growjava1-woodfaces2-stackedcounts1-worldlabels5-saplingclear1-itemicon1-workerloot1-nearscan2-haul24-flow1-woodaim1-pileprogress1-stackroute1-pileid2-seam1-areatimber1-pileboundary1",bundle:"./assets/client/wildgrid.8ee53651772c.js",updated:"2026-12-21"});
+    </script>
+<div id="voice-hud" role="status" hidden></div>
+    <dialog id="room-players-dialog" aria-labelledby="wg-player-title">
+      <header><div><strong id="wg-player-title">Players</strong><small></small></div><button type="button" data-players-close>Close</button></header>
+      <ul aria-label="Players in the room"></ul>
+      <section data-party hidden aria-label="Expedition party">
+        <div class="wg-party-head"><strong>Expedition party</strong><div data-party-actions></div></div>
+        <small>Aim at a block and press Shift + G to send a 30s beacon to your party.</small>
+        <ol data-party-log aria-label="Party chat" aria-live="polite" hidden></ol>
+        <form hidden><input maxlength="180" autocomplete="off" aria-label="Party-only message" placeholder="Message only your party"><button>Send</button></form>
+      </section>
+      <section data-room-voice aria-label="Direct voice">
+        <header><strong>Proximity voice</strong><div><button type="button" data-voice-enable aria-pressed="false">Enable voice</button> <button type="button" data-voice-hold disabled aria-pressed="false">Hold to talk</button></div></header>
+        <small>Talk directly to nearby players within 32 blocks. Volume fades with distance. No recordings. Hold here or use your in-game voice key.</small>
+        <span data-voice-status role="status">Voice off. No microphone in use.</span>
+      </section>
+      <footer><button type="button" data-players-invite>Copy invite</button><output role="status"></output></footer>
+    </dialog>
+    <script type="module" src="./src/ui/title-menu.js?v=16"></script>
+    <script type="module" src="./src/ui/home-avatar.js?v=orbit4"></script>
+  </body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

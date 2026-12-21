@@ -1,0 +1,74 @@
+.room-fields {display:grid;gap:6px;margin:8px 0}
+.room-fields label {display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,2fr);align-items:center;gap:6px;font-size:12px}
+.room-fields input,.room-fields select {min-width:0;width:100%;padding:5px 7px;background:#1c171b;color:#f9f3f8;border:1px solid #756573;border-radius:5px;font:inherit}
+/* Room keys are cleared on submit and are not browser login credentials. */
+#room-password{-webkit-text-security:disc}
+.room-fields input[type=checkbox] {width:auto;justify-self:start}
+.room-actions,.room-list {display:flex;flex-wrap:wrap;gap:5px;margin-block:6px;align-items:center}
+.room-list {max-height:128px;overflow:auto;font-size:12px}
+#room-active {margin-block:8px;padding:8px;border:1px solid #756573;border-radius:6px;font-size:12px;overflow-wrap:anywhere}
+#room-status {display:block;font-size:12px;min-height:1em}.intro-panel:has(#room-lobby[open]) {max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+
+#room-nametags{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.room-nametag{position:absolute;transform:translate(-50%,-100%);padding:2px 6px;max-width:min(50vw,18rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #a4e2bc55;border-radius:4px;background:#102119db;color:#f1fff4;font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.02em}
+.room-nametag[hidden],html:not(.room-playing) .room-avatar-hint{display:none}
+@media(max-width:420px){.room-nametag{font-size:10px}}
+#host-room-password{-webkit-text-security:disc}
+.intro-dashboard,.intro-worlds,.intro-multiplayer{min-width:0}
+.intro-multiplayer{border:1px solid #c1a5bc55;border-radius:9px;background:#271e25c9;padding:clamp(10px,2vw,20px)}
+.intro-multiplayer #room-lobby{margin:0;padding:0;border:0}
+.intro-multiplayer .room-list{display:grid;grid-template-columns:minmax(0,1fr);max-height:min(35vh,24rem)}
+.intro-multiplayer .room-list button{text-align:left;overflow-wrap:anywhere}
+#room-exit-note{color:#efdaeb;margin:0 0 12px;font-size:13px}
+#host-room-status{display:block;min-height:1em}
+html.room-playing #host-room-panel,html.room-exited #game,html.room-exited #view-button{display:none}
+html.room-exited body{background:#261e24}
+@media(min-width:760px){
+ .intro-panel#intro-panel{left:50%;top:50%;width:min(1080px,calc(100vw - 72px));transform:translate(-50%,-50%);padding:clamp(18px,2.5vw,36px);max-height:calc(100dvh - 62px)}
+ .intro-dashboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,46px);align-items:start}
+ .intro-multiplayer{margin-top:4px}
+ .pause-panel#pause-panel{left:50%;top:50%;width:min(630px,calc(100vw - 72px));transform:translate(-50%,-50%);max-height:calc(100dvh - 62px)}
+ .pause-panel .world-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:759px){
+ /* Anchor both edges: don't combine a pixel left inset with the touch
+    layout's -50% X transform, which cuts the menu in half on phones. */
+ .intro-panel#intro-panel,.pause-panel#pause-panel,.help-panel#help-panel{
+   left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));
+   width:auto;max-width:500px;margin-inline:auto;top:50%;transform:translateY(-50%);
+   padding:12px;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+   overflow:auto;overscroll-behavior:contain;
+ }
+ .intro-dashboard{display:flex;flex-direction:column;gap:12px}
+ .intro-multiplayer{order:-1}
+}
+.room-station { padding: 8px; }
+.room-station h3 { margin: 5px 0; font-size: 13px; }
+.room-station-controls { display: flex; gap: 5px; flex-wrap: wrap; }
+.room-station-slots { display: grid; grid-template-columns: repeat(9,minmax(0,1fr)); gap: 2px; max-width: 540px; }
+.room-station-slots.room-cabinet-grid{--room-cabinet-size:clamp(24px,4vw,36px);--room-cabinet-rows:9;width:max-content;max-width:100%;grid-template-columns:repeat(9,var(--room-cabinet-size));max-height:calc(var(--room-cabinet-size)*var(--room-cabinet-rows) + (var(--room-cabinet-rows) - 1)*2px + 1px);overflow:hidden auto;scrollbar-width:thin;scrollbar-gutter:stable;scrollbar-color:#8b7764 #251f1b}
+.room-station-slots.room-cabinet-grid button{background:#2b2624;border-color:#51453d;aspect-ratio:1}
+.room-station-slots.room-cabinet-grid button:hover{background:#484039}
+.room-station-slots.room-cabinet-grid button[data-bank-start]{border-top:2px solid #a9957f}
+@media(max-height:710px){.room-station-slots.room-cabinet-grid{--room-cabinet-rows:6}}
+@media(max-height:560px){.room-station-slots.room-cabinet-grid{--room-cabinet-rows:3}}
+.room-station-slots button { position: relative; padding: 0; min-width: 0; aspect-ratio: 1.12; }
+.room-station-slots canvas { display: block; width: 95%; max-width: 38px; height: auto; margin: auto; image-rendering: pixelated; }
+.room-station-slots small { position: absolute; right: 0; bottom: 0; font-size: 10px; color: white; background: #181818; }
+.room-station-slots [aria-pressed=true] { outline: 2px solid #cfb2ca; z-index: 1; }
+#room-links { padding: 0; margin: 5px 0; list-style: none; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+#room-net-notice:not([hidden]) {position:absolute;z-index:6;top:clamp(46px,8vh,78px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:4px 9px;background:#271e12ed;border:1px solid #a98448;color:#ffe9bd;border-radius:4px;font:700 12px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none}
+html:not(.room-playing) #room-net-notice {display:none}
+#room-links li + li { margin-top: 3px; }
+#room-retry:not([hidden]) { margin-block: 4px; }
+.room-experimental {padding:6px 8px;border:1px solid #ad8348;border-radius:5px;background:#392919;color:#ffe2aa;font-size:12px;line-height:1.4}
+.room-experimental p{margin:0 0 4px}
+.room-fields .room-experimental label{display:flex;gap:6px;align-items:center}
+#host-room-capacity-note{font-size:11px;color:#e1d3df}
+
+#invite-password-dialog{box-sizing:border-box;width:min(360px,calc(100vw - 24px));padding:16px;background:#271e25;color:#f9f3f8;border:1px solid #998a97;border-radius:8px}
+#invite-password-dialog::backdrop{background:#130d12d9}
+#invite-password-dialog h2,#invite-password-dialog p{margin:0}
+#invite-password-dialog label{grid-template-columns:1fr;margin-top:5px}
+#invite-password-dialog button{min-height:40px}
+#invite-password-error:not(:empty){color:#ffb3a5;font-size:12px}

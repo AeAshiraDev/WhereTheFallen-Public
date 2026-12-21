@@ -1,0 +1,130 @@
+#npc-order{--npc-fg:var(--menu-text);--npc-muted:var(--menu-muted);--npc-edge:var(--menu-line);--npc-accent:var(--menu-accent);box-sizing:border-box;margin:auto;width:min(440px,calc(100% - 28px));max-height:calc(100dvh - 24px);padding:0;overflow:auto;color:var(--npc-fg);background:var(--menu-frame);border:1px solid var(--npc-edge);border-radius:4px;box-shadow:var(--menu-shadow);font:500 14px/1.4 system-ui,sans-serif}
+
+#npc-order .npc-order-shell{padding:18px;display:grid;gap:12px}
+#npc-order header{display:flex;align-items:center;gap:11px;padding-bottom:12px;border-bottom:1px solid var(--npc-edge)}
+#npc-order header small{display:block;color:var(--npc-accent);font-size:10px;letter-spacing:.14em}
+#npc-order h2{margin:2px 0 0;font-size:21px;line-height:1.2;color:var(--npc-fg)}
+#npc-order .npc-order-mark{width:39px;height:39px;display:grid;place-items:center;background:var(--menu-inset);border:1px solid var(--npc-edge);border-radius:9px;color:var(--npc-accent);flex-shrink:0}
+#npc-order .npc-order-mark svg{width:26px;height:26px;fill:currentColor}
+#npc-order .npc-order-eyes{stroke:var(--menu-inset);stroke-width:2}
+#npc-order .npc-order-status{margin-inline-start:auto;color:var(--npc-accent);padding:4px 7px;border:1px solid var(--npc-edge);border-radius:7px;font-size:12px;text-align:center}
+#npc-order .npc-order-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#npc-order .npc-order-fetch{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}
+#npc-order .npc-order-fetch label{color:var(--npc-muted);font-size:11px;display:flex;flex-direction:column;gap:2px}
+#npc-order button,#npc-order select{color:var(--npc-fg);background:var(--menu-button);border:1px solid var(--npc-edge);border-radius:3px;font:inherit;min-height:43px;padding:7px 10px;cursor:pointer}
+#npc-order select{min-height:23px;padding:3px 8px}
+#npc-order button:not(:disabled):hover,#npc-order button:focus-visible{border-color:var(--npc-accent);background:var(--menu-hover)}
+#npc-order button[data-active=true],#npc-order button[aria-pressed=true]{color:var(--npc-accent);border-color:var(--menu-accent);background:var(--menu-hover);box-shadow:inset 0 -2px var(--menu-accent)}
+#npc-order button:disabled,#npc-order select:disabled{opacity:.48;cursor:default}
+#npc-order details{padding:8px;border:1px solid var(--npc-edge);border-radius:8px}
+#npc-order summary{cursor:pointer;color:var(--npc-muted);min-height:25px;padding:3px}
+#npc-order details[open] summary{margin-bottom:7px}
+#npc-order .npc-order-hint{margin:-4px 0 0;color:var(--npc-muted);font-size:12px}
+#npc-order footer{min-width:0;display:flex;gap:10px;align-items:center;justify-content:flex-end}
+#npc-order footer [data-npc-feedback]{margin-inline-end:auto;font-size:12px;color:var(--npc-accent)}
+#npc-order footer [data-error=true]{color:#ffbbad}
+#npc-order [data-npc-done]{flex:none;background:var(--menu-button)}
+@media(max-width:390px){#npc-order .npc-order-shell{padding:12px;gap:9px}#npc-order button{padding-inline:6px}}
+
+#npc-order .npc-order-lamp{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--npc-fg);padding:6px 8px;border:1px solid var(--npc-edge);border-radius:8px}
+#npc-order .npc-order-lamp select{min-width:110px;min-height:32px}
+#npc-danger[hidden]{display:none}
+#npc-danger{display:flex;align-items:center;gap:6px;box-sizing:border-box;max-width:min(290px,66vw);width:max-content;padding:4px 9px;border:1px solid #a67547;border-radius:5px;background:#1d1814f3;color:#ffdda8;box-shadow:0 3px 12px #06050488;font:650 11px/1.3 system-ui,sans-serif;pointer-events:none}
+#npc-danger i{display:inline-grid;place-items:center;width:19px;height:19px;flex:none;border-radius:4px;background:#4b3425;color:#ffe0ad;font:700 14px/1 system-ui,sans-serif}
+#npc-order .npc-order-watch{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:6px 8px;border:1px solid var(--npc-edge);border-radius:8px}
+#npc-order .npc-order-watch button{min-width:110px;min-height:34px}
+#npc-tracker[hidden],[data-companion-picker][hidden],[data-companion-center][hidden],[data-companion-recall][hidden],[data-companion-status][hidden]{display:none}
+#npc-tracker{position:absolute;z-index:8;left:50%;top:calc(50% + 46px);transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:4px 8px;max-width:min(320px,78vw);border:1px solid #588b8c;background:#0b2428e8;border-radius:6px;color:#c2f4f0;font:650 12px/1.25 system-ui,sans-serif;box-shadow:0 3px 12px #0006;pointer-events:none}
+#npc-tracker i{width:19px;height:19px;display:grid;flex:none;place-items:center;background:#244c50;border-radius:50%;color:#aafafa;font:700 14px/1 system-ui,sans-serif;transform:rotate(var(--helper-turn,0deg))}
+#npc-tracker[data-stale=true]{border-style:dashed;color:#b8d1d1}
+#world-map [data-companion-picker]{display:flex;align-items:center;gap:4px;max-width:170px;color:#b7ece4;font:650 11px/1.2 system-ui,sans-serif}
+#world-map [data-companion-select]{min-width:0;max-width:116px}
+#world-map [data-companion-center],#world-map [data-companion-recall]{color:#b7ece4}
+#world-map [data-companion-recall]{min-height:34px;white-space:nowrap}
+@media(max-width:430px){#npc-tracker{top:calc(50% + 36px);font-size:11px}#world-map [data-companion-picker] span{display:none}}
+#npc-go[hidden]{display:none} #npc-go{position:absolute;top:calc(50% + 76px);left:50%;transform:translateX(-50%);z-index:8;width:max-content;max-width:86vw;padding:5px 9px;border-radius:5px;border:1px solid #81cdd4;color:#dffbff;background:#10282bea;font:650 12px system-ui;pointer-events:none}
+
+#npc-order [data-npc-title]{overflow-wrap:anywhere} #npc-order .npc-name-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:8px} #npc-order .npc-name-row label{min-width:0;display:grid;gap:2px;color:var(--npc-muted)} #npc-order .npc-name-row input{min-width:0;box-sizing:border-box;width:100%;padding:6px;background:var(--menu-inset);color:var(--npc-fg);border:1px solid var(--npc-edge);border-radius:3px} #npc-order .npc-name-row button{min-height:32px} #npc-order .npc-name-row div{display:flex;align-items:end;gap:4px}
+
+#world-map [data-companion-status]{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border:1px solid #749d99;border-radius:10px;background:#203738;color:#dbf9f3;font:650 11px/1.2 system-ui,sans-serif;white-space:nowrap}
+#world-map [data-companion-status][hidden]{display:none}
+#world-map [data-companion-status][data-state="wait"]{background:#3f3423;border-color:#9f7845;color:#ffe4bb}
+#world-map [data-companion-status][data-state="away"]{background:#2d3032;border-color:#828b92;color:#e1e8ec}
+#world-map [data-companion-status][data-state="portal"]{background:#32274b;border-color:#9980c9;color:#f1e4ff}
+
+#world-map [data-companion-order][hidden]{display:none}
+#world-map [data-companion-order]{min-height:34px;white-space:nowrap;color:#b7ece4}
+#world-map [data-companion-order]:disabled{opacity:.48;cursor:not-allowed}
+
+#npc-order .npc-work-layout,#npc-order .npc-work-controls,#npc-order .npc-work-picker:not([hidden]){display:grid;min-width:0;gap:8px;align-content:start}
+#npc-order .npc-work-picker[hidden]{display:none}
+#npc-order .npc-work-picker{border-top:1px solid var(--npc-edge);padding-top:8px}
+#npc-order .npc-work-picker strong{color:var(--npc-accent);font-size:.85rem}
+#npc-order .npc-work-picker .stock-grid-items{max-height:230px;overflow:auto}
+@media(min-width:740px){
+  #npc-order.npc-order-wide{width:min(780px,calc(100% - 32px))}
+  #npc-order.npc-order-wide .npc-work-layout{grid-template-columns:minmax(250px,1fr) minmax(290px,320px);gap:14px}
+  #npc-order .npc-work-picker{border-top:0;border-left:1px solid var(--npc-edge);padding:0 0 0 14px}
+}
+
+/* Both dialogs use the title / pause menu controls; recipe tiles keep their inventory style. */
+dialog.chest-stock-dialog :is(button,select):not(.stock-grid-tile){
+  min-height:29px;background:var(--menu-button);color:var(--menu-text);border:1px solid var(--menu-line);
+  border-radius:3px;box-shadow:inset 0 1px #ffffff20;
+}
+dialog.chest-stock-dialog :is(button,select):not(.stock-grid-tile):not(:disabled):hover{background:var(--menu-hover)}
+dialog.chest-stock-dialog button[aria-pressed=true]:not(.stock-grid-tile){
+  background:var(--menu-hover);border-color:var(--menu-accent);box-shadow:inset 0 -2px var(--menu-accent);
+}
+:is(#npc-order,dialog.chest-stock-dialog) .stock-grid-editor{min-width:0;width:min(100%,320px)}
+:is(#npc-order,dialog.chest-stock-dialog) .stock-grid-items{max-height:min(235px,35dvh)}
+:is(#npc-order,dialog.chest-stock-dialog) .stock-grid-toolbar :is(button,input){min-height:29px}
+:is(#npc-order,dialog.chest-stock-dialog) .stock-grid-toolbar button{padding:3px 8px}
+:is(#npc-order,dialog.chest-stock-dialog) .stock-grid-items .sv-book-entry{min-width:0}
+#npc-order .npc-colony-bag button.npc-inventory-cell{aspect-ratio:1;min-height:0}
+
+:is(#npc-order,dialog.chest-stock-dialog) .stock-grid-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:29px}
+:is(#npc-order,dialog.chest-stock-dialog) .stock-grid-meta button{min-height:28px;padding:3px 8px}
+:is(#npc-order,dialog.chest-stock-dialog) .stock-grid-meta button[hidden]{display:none}
+:is(#npc-order,dialog.chest-stock-dialog) .stock-grid-meta button[aria-pressed=true]{
+  border-color:var(--menu-accent);box-shadow:inset 0 -2px var(--menu-accent)
+}
+:is(#npc-order,dialog.chest-stock-dialog) .stock-grid-name{
+  min-height:1.15em;color:var(--menu-text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+:is(#npc-order,dialog.chest-stock-dialog) .stock-grid-empty{grid-column:1/-1;padding:.3em .5em;color:var(--menu-text)}
+
+#npc-order .npc-recipe-preview:not([hidden]){display:grid;gap:5px;padding:7px;border:1px solid var(--menu-line);background:var(--menu-inset);border-radius:3px}
+#npc-order .npc-recipe-preview[hidden],#npc-order .npc-recipe-preview button[hidden]{display:none}
+#npc-order .npc-recipe-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+#npc-order .npc-recipe-heading strong{font-size:.78rem;overflow-wrap:anywhere}
+#npc-order .npc-recipe-heading button{min-height:25px;white-space:nowrap;padding:2px 6px;font-size:.72rem}
+#npc-order .npc-recipe-materials{list-style:none;display:grid;gap:3px;margin:0;padding:0;font-size:.74rem}
+#npc-order .npc-recipe-materials li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:5px;align-items:center}
+#npc-order .npc-recipe-materials img{width:17px;height:17px;image-rendering:pixelated}
+#npc-order .npc-recipe-materials li span:last-child{color:var(--menu-muted);font-variant-numeric:tabular-nums}
+#npc-order .npc-recipe-materials li[data-missing=true] span:last-child{color:#ffbbad}
+
+/* Companion name and current activity, no filter or backdrop blur. */
+#npc-overhead{position:absolute;inset:0;overflow:hidden;z-index:3;pointer-events:none}
+#npc-overhead[hidden],.npc-overhead-tag[hidden]{display:none}
+.npc-overhead-tag{position:absolute;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;
+  max-width:min(44vw,240px);padding:3px 6px;background:#101a29dc;color:#f4f7ff;border:1px solid #6e88a66b;
+  border-radius:3px;font:650 12px/1.2 system-ui,"Leelawadee UI",sans-serif}
+.npc-overhead-tag :is(strong,small){display:block;overflow:hidden;text-overflow:ellipsis}
+.npc-overhead-tag small{font-size:10px;font-weight:600;color:#efc887;margin-top:2px}
+
+#npc-order .npc-colony-bag .npc-inventory-cell{position:relative}
+#npc-order .npc-colony-bag button.npc-inventory-cell.npc-item-broken{
+  border:2px solid #f46c72!important;background:#432d37!important;
+}
+#npc-order .npc-colony-bag button.npc-inventory-cell.npc-item-broken:hover{background:#573540!important}
+#npc-order .npc-tool-badge{
+  position:absolute;top:0;left:3px;color:#ff8288;font:bold 16px/1 system-ui,sans-serif;pointer-events:none;
+}
+#npc-order .npc-tool-meter{
+  position:absolute;left:4px;right:4px;bottom:3px;height:3px;background:#242a34;pointer-events:none;
+}
+#npc-order .npc-tool-meter:after{content:"";display:block;width:var(--npc-life);height:100%;background:#8fd5a5}
+#npc-order .npc-item-worn .npc-tool-meter:after{background:#ffc478}
+#npc-order .npc-item-broken .npc-tool-meter{background:#b4525a}

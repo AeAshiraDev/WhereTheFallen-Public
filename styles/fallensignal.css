@@ -1,0 +1,42 @@
+/* Where the Fallen: title, network lobby, pause, and loading only. */
+#intro-panel, #pause-panel, #load-screen {
+  --wtf-surface:#19141e; --wtf-control:#281e2e; --wtf-line:#685369;
+  --wtf-ink:#f8eef5; --wtf-muted:#cbb8cb; --wtf-accent:#ff9d87;
+  color-scheme:dark; color:var(--wtf-ink);
+}
+#intro-panel, #pause-panel {
+  border:1px solid #896073; border-top:3px solid #d98270;
+  background:radial-gradient(ellipse at 5% 0%,#42222b 0%,transparent 50%),linear-gradient(145deg,#201725,#130f19 76%);
+  box-shadow:0 20px 70px #0e080ddd,0 0 0 1px #261927;
+  scrollbar-color:#895b6c #211827;
+}
+#intro-panel #intro-title {color:#fff0f1;font-size:clamp(36px,5.3vw,74px);letter-spacing:-.065em;line-height:.96;margin-top:.27em;text-wrap:balance}
+#intro-panel #intro-title em {color:var(--wtf-accent);font-style:normal;text-shadow:2px 2px #59313f}
+#intro-panel #intro-subtitle {color:#f0c6cd;font-weight:650;letter-spacing:.05em}
+:is(#intro-panel,#pause-panel) :is(.panel-eyebrow,.source-status,.intro-controls,#room-status,.model-status,.touch-intro,.world-picker label,.world-create label,.world-create output,.room-fields label,.room-list small) {color:var(--wtf-muted)}
+#intro-panel .panel-eyebrow {color:var(--wtf-accent)}
+#intro-panel .eyebrow-line {background:var(--wtf-accent)}
+#intro-panel .intro-copy {color:#ead9e2;margin:8px 0 13px}
+#intro-panel .intro-multiplayer {border-color:#684757;background:#18131dcc;box-shadow:inset 0 3px #713e4e}
+:is(#intro-panel,#pause-panel) :is(.model-tools,.room-list button,.room-experimental) {border-color:var(--wtf-line)}
+:is(#intro-panel,#pause-panel) :is(summary,.crowd-link,.backup-file-label) {color:#f0cfdf}
+:is(#intro-panel,#pause-panel) :is(select,input:not([type=checkbox]):not([type=radio]),.secondary-button,.room-list button,kbd) {color:var(--wtf-ink);background:var(--wtf-control);border-color:var(--wtf-line)}
+:is(#intro-panel,#pause-panel) input::placeholder {color:#bca6bf;opacity:1}
+:is(#intro-panel,#pause-panel) .primary-button {background:#ed9a86;color:#26131d;border-color:#ffc0ac;box-shadow:inset 0 1px #ffd1bd88}
+:is(#intro-panel,#pause-panel) .primary-button:not(:disabled):hover {background:#ffb39f}
+:is(#intro-panel,#pause-panel) :is(.secondary-button,.room-list button):not(:disabled):hover {background:#493044;border-color:#d69aa8;color:#fff1f6}
+:is(#intro-panel,#pause-panel,#load-screen) :focus-visible {outline:2px solid #ffba9e;outline-offset:2px}
+:is(#world-delete-confirm,#invite-password-dialog) {color:var(--wtf-ink);background:var(--wtf-surface);border-color:#aa6b78}
+:is(#world-delete-confirm,#invite-password-dialog)::backdrop {background:#0d0813ba}
+#load-screen {background:radial-gradient(ellipse at 50% 29%,#39202d 0%,#1b1421 52%,#0d0a13 100%)}
+#load-screen .load-card {background:#191320;border-color:#795363;border-top-color:#de8978}
+#load-screen :is(.load-brand,.load-percent) {color:var(--wtf-accent)}
+#load-screen .load-brand::before {background:#ed9a86;box-shadow:inset -3px -3px #a05557}
+#load-screen :is(.load-caption,.load-detail) {color:var(--wtf-muted)}
+#load-screen .load-bar {background:#100b15;border-color:#876270}
+#load-screen .load-fill {background:repeating-linear-gradient(90deg,#e79783 0 11px,#cc786e 11px 13px)}
+#load-screen[data-phase=error] .load-fill {background:#ffad8c}
+#load-screen button {background:#ed9a86;color:#26131d;border-color:#ffc0ac}
+@media(max-width:719px) and (orientation:portrait) {
+  #intro-panel .intro-multiplayer {order:0;width:100%;box-sizing:border-box}
+}

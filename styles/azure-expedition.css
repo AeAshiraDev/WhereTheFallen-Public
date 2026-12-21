@@ -1,0 +1,95 @@
+
+/* Azure Expedition: original SVG surfaces inspired by the reference's blue steel and gilt inlay.
+   Loaded after Field Journal. Remove this link and the azure-ui class to restore that skin. */
+:is(.field-journal,.field-workbench).azure-ui{
+ --fj-bg:#142131;--fj-deep:#0f1a28;--fj-ink:#e5f0fb;--fj-dim:#a8bdd6;--fj-gold:#f2cc85;--fj-line:#536d8e;--fj-pine:#273e58;--fj-focus:#ffda92;--fj-paper-ink:#e5f0fb;
+ --fj-metal:url("../assets/ui-azure/contour.svg");--fj-paper-edge:var(--fj-metal);
+ --fj-button:url("../assets/ui-azure/button.svg");--fj-slot:url("../assets/ui-azure/slot.svg");
+ --fj-graphite:url("../assets/ui-azure/panel.svg");--fj-paper:var(--fj-graphite);
+ --fj-leather:url("../assets/ui-azure/bar.svg");--fj-inset:url("../assets/ui-azure/inset.svg");
+ --fj-wood:var(--fj-graphite);--menu-hover:#3a5678;
+ --touch-menu-fill:#263e5b;--touch-menu-border:#7395bb;
+}
+.azure-ui.field-journal dialog::backdrop{background:#070d18bd}
+.azure-ui.field-journal #inventory-panel{background:#070f1bc7}
+.azure-ui.field-journal #intro-panel:is(:not([data-title-page]),[data-title-page=home]):not([hidden]){
+ background:linear-gradient(90deg,#111d30ed 0%,#142136de 52%,#101c2d55 66%,#101c2d24 88%,#101c2d5c);
+ border:4px solid var(--fj-line);border-image:var(--fj-metal) 8 / 9px stretch;border-radius:0;
+ box-shadow:0 18px 52px #050c17ad;
+}
+.azure-ui.field-journal #intro-panel #intro-title{color:#f3f6fb;text-shadow:1px 2px #132039,0 4px #243c57,0 7px 16px #0a101d}
+.azure-ui.field-journal #intro-panel #intro-title em{color:var(--fj-gold)}
+.azure-ui.field-journal #intro-panel #intro-title::before{filter:drop-shadow(0 2px 0 #0a1420)}
+.azure-ui.field-journal #intro-panel #title-navigation button[data-title-view=single]{
+ background-image:url("../assets/ui-azure/primary.svg");background-size:100% 100%;background-color:#273e58;color:#fff5dc;border-color:#c8a468;
+ box-shadow:inset 0 0 0 1px #d0b1729c;
+}
+.azure-ui.field-journal #intro-panel .title-avatar button{margin-inline:auto;width:min(100%,13rem)}
+.azure-ui.field-journal #intro-panel .world-card-info :is(strong,small){color:inherit}
+.azure-ui.field-journal :is(#inventory-panel,#game-options-dialog,#avatar-dialog,#intro-panel) :is(input,textarea)::placeholder{color:#b0c2d8}
+.azure-ui.field-journal :is(input[type=checkbox],input[type=radio],input[type=range],progress){accent-color:var(--fj-gold)}
+.azure-ui.field-journal #inventory-panel .inventory-window,
+.azure-ui.field-journal #inventory-panel.creative-open > .inventory-window,
+.azure-ui.field-journal #inventory-panel > .inventory-window:has(:is(#survival-inventory,#chest-panel,#furnace-panel):not([hidden])){
+ background-color:var(--fj-bg);color:var(--fj-ink);border-color:var(--fj-line);color-scheme:dark;
+ box-shadow:0 6px #080f1aaa,0 24px 60px #050910ba;
+}
+.azure-ui.field-journal #inventory-panel .inventory-heading{border-color:var(--fj-line);padding-inline:.65rem}
+.azure-ui.field-journal #inventory-panel .inventory-window #inventory-title{color:var(--fj-ink);text-shadow:0 2px #0d1524}
+.azure-ui.field-journal #inventory-panel #survival-inventory .sv-craft-card,
+.azure-ui.field-journal #inventory-panel :is(.sv-armor,#sv-recipe-book,.sv-recipe-inspector,.sv-storage,.forge-work,.sv-chest,.room-station){
+ color:var(--fj-ink);background:var(--fj-graphite) 0 0/128px 128px var(--fj-bg);border:2px solid var(--fj-line);
+ border-image:var(--fj-metal) 8 / 5px stretch;border-radius:0;box-shadow:none;
+}
+.azure-ui.field-journal #inventory-panel :is(.sv-armor,.sv-craft-card,.sv-storage,.sv-recipe-card) :is(h3,h4){
+ color:var(--fj-ink);font-weight:800;letter-spacing:.025em;text-shadow:none;
+}
+.azure-ui.field-journal #inventory-panel :is(.sv-armor-label,.sv-craft-heading,.sv-book-heading,.sv-storage > h4){
+ background:var(--fj-leather) 0 0/128px 80px var(--fj-pine);border-bottom:1px solid var(--fj-line);
+ padding:4px 7px;min-width:0;
+}
+.azure-ui.field-journal #inventory-panel :is(.sv-muted,.sv-book-summary,.sv-book-empty,.sv-recipe-inspector b,.sv-cursor-note){color:var(--fj-dim)}
+.azure-ui.field-journal #inventory-panel :is(.sv-craft-card .sv-arrow,.sv-status,.forge-hint,#chest-status){color:var(--fj-gold)}
+.azure-ui.field-journal #inventory-panel :is(.sv-slot,.creative-slot,#creative-catalog .inventory-item,.forge-slot),
+.azure-ui.field-journal #inventory-panel .sv-chest #chest-storage > .sv-slot{
+ background-color:#1e3047;border-color:#435d7b;color:#f4f8ff;
+}
+.azure-ui.field-journal #inventory-panel .forge-slot{
+ background:var(--fj-slot) center/100% 100% no-repeat,var(--fj-inset) 0 0/80px 80px #1e3047;
+}
+.azure-ui.field-journal #inventory-panel #sv-recipe-book .sv-book-entry .sv-recipe{border:1px solid #4b5770}
+.azure-ui.field-journal #inventory-panel #sv-recipe-book .sv-book-entry .sv-recipe-ready{border-color:#69958a}
+.azure-ui.field-journal #inventory-panel #sv-recipe-book .sv-book-entry .sv-recipe:is(:hover,:focus-visible){border-color:var(--fj-gold)}
+.azure-ui.field-journal #inventory-panel .sv-slot.sv-output:not(:disabled){border-color:var(--fj-gold);box-shadow:inset 0 0 0 999px #bd97562a}
+.azure-ui.field-journal #inventory-panel :is(.sv-book,#inventory-items,#creative-hotbar,#creative-player-slots){border-color:#415979}
+.azure-ui.field-journal #inventory-panel .sv-storage{padding:6px;gap:4px}
+.azure-ui.field-journal :is(#life-hud,#food-hud,#armor-hud,#pace-meter){background-color:#142437eb}
+.azure-ui.field-journal :is(#topline,.touch-menu,.touch-buttons) button{border-color:#7291b2!important;color:var(--fj-ink)!important}
+.azure-ui.field-journal .touch-menu{--touch-menu-fill:#243b56;--touch-menu-border:#7395bb}
+.azure-ui.field-journal #hotbar :is(.slot,#offhand-hud){border-color:var(--fj-line);color:var(--fj-ink)}
+@media(min-width:880px) and (min-height:535px) and (pointer:fine){
+ .azure-ui.field-journal:not(.touch-mode) #inventory-panel #survival-inventory .sv-inventory{
+  display:grid;grid-template-columns:9rem max-content;grid-template-rows:auto max-content auto auto;gap:8px;align-items:start;
+ }
+ .azure-ui.field-journal:not(.touch-mode) #inventory-panel #survival-inventory[hidden]{display:none}
+ .azure-ui.field-journal:not(.touch-mode) #inventory-panel #survival-inventory .sv-inventory[data-recipes=true]{grid-template-columns:9rem max-content minmax(15rem,19rem)}
+ .azure-ui.field-journal:not(.touch-mode) #inventory-panel #survival-inventory :is(.sv-work,.sv-worktop){display:contents}
+ .azure-ui.field-journal:not(.touch-mode) #inventory-panel #survival-inventory .sv-header{grid-area:1/1/2/-1}
+ .azure-ui.field-journal:not(.touch-mode) #inventory-panel #survival-inventory .sv-armor{
+  grid-area:2/1/4/2;align-self:stretch;gap:8px;
+  background-image:url("../assets/ui-azure/equipment.svg"),var(--fj-graphite);
+  background-size:85px 134px,128px 128px;background-position:center 68%,0 0;background-repeat:no-repeat,repeat;
+ }
+ .azure-ui.field-journal:not(.touch-mode) #inventory-panel #survival-inventory .sv-gear{justify-content:space-between}
+ .azure-ui.field-journal:not(.touch-mode) #inventory-panel #survival-inventory .sv-craft-card{grid-area:2/2}
+ .azure-ui.field-journal:not(.touch-mode) #inventory-panel #survival-inventory .sv-storage{grid-area:3/2}
+ .azure-ui.field-journal:not(.touch-mode) #inventory-panel #sv-recipe-book{grid-area:2/3/4/4;order:0;width:auto;align-self:stretch}
+ .azure-ui.field-journal:not(.touch-mode) #inventory-panel #survival-inventory .sv-status{grid-column:2/-1}
+ .azure-ui.field-journal:not(.touch-mode) #inventory-panel #sv-recipe-book .sv-book{max-height:clamp(155px,calc(100dvh - 365px),286px)}
+}
+@media(forced-colors:active){
+ .azure-ui.field-journal #intro-panel:is(:not([data-title-page]),[data-title-page=home]):not([hidden]),
+ .azure-ui.field-journal #inventory-panel :is(.inventory-window,.sv-armor,.sv-craft-card,.sv-storage,#sv-recipe-book){
+  background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none
+ }
+}

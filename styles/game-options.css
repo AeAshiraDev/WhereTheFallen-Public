@@ -1,0 +1,43 @@
+.game-options {
+  box-sizing: border-box;
+  width: min(42rem, calc(100vw - 1rem));
+  max-width: none;
+  max-height: min(42rem, calc(100vh - 1rem));
+  max-height: min(42rem, calc(100dvh - 1rem));
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #857983;
+  border-radius: .625rem;
+  background: #251d23;
+  color: #f9f3f8;
+  font: 1rem/1.4 system-ui, sans-serif;
+  box-shadow: 0 1rem 4rem #000a;
+  color-scheme: dark;
+}
+.game-options[open] { display: flex; flex-direction: column; }
+.game-options::backdrop { background: #071012b8; }
+.game-options header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .65rem 1rem;
+  gap: .75rem;
+  border-bottom: 1px solid #857983;
+}
+.game-options h2 { margin: 0; font-size: 1.2rem; }
+.game-options-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: .75rem; touch-action: pan-y; }
+.game-options fieldset { margin: 0 0 .75rem; border: 1px solid #695d68; min-width: 0; padding: .5rem .75rem .75rem; border-radius: .375rem; }
+.game-options legend { padding-inline: .35rem; color: #f1d9ed; font-weight: 650; }
+.game-options label, .game-options-grid > div { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.4rem; }
+.game-options label > span { display: inline-flex; align-items: center; justify-content: end; gap: .35rem; }
+.game-options output { min-width: 3.25em; text-align: right; font-variant-numeric: tabular-nums; }
+.game-options input[type=range] { width: min(9rem, 27vw); }
+.game-options input[type=checkbox] { inline-size: 1.2em; block-size: 1.2em; }
+.game-options button, .game-options select { min-height: 2.25rem; background: #473a45; color: inherit; border: 1px solid #998997; border-radius: .25rem; padding: .2rem .6rem; font: inherit; }
+.game-options button:hover, .game-options select:hover { background: #5a4c58; }
+.game-options :focus-visible { outline: 2px solid #fcdff7; outline-offset: 2px; }
+.game-options button[aria-pressed=true] { background: #6c5468; }
+.game-options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .25rem 1rem; margin-block: .25rem .6rem; }
+.game-options-grid button { min-width: 4.4rem; }
+.game-options p { margin: .25rem 0; color: #d7cfd5; font-size: .9rem; }
+.game-options .game-options-status { min-height: 1.3em; color: #fcdff7; }

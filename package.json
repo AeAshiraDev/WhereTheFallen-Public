@@ -1,0 +1,6 @@
+{
+  "name": "where-the-fallen",
+  "private": true,
+  "scripts": { "build": "node build-client.mjs" },
+  "devDependencies": { "esbuild": "0.25.12" }
+}

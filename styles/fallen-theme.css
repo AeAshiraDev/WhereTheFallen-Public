@@ -1,0 +1,273 @@
+/* Shared fantasy menu surfaces */
+body.azure-ui.field-journal{
+ --fj-gold:#ffd58a;--fj-ink:#ecf6ff;--fj-line:#45617e;--fj-focus:#ffe1a0;
+ --depth:inset 0 1px #9ecaff44,inset 0 -3px #050e2180,0 2px 4px #02081670;
+ --frame:0 0 0 2px #091427,0 0 0 3px #7795ae88,inset 0 0 0 3px #12233a,0 16px 44px #03091699;
+ --panel:radial-gradient(ellipse at 50% 0%,#25456880,transparent 75%),linear-gradient(#15283f,#0b1729);
+ --bar:linear-gradient(100deg,#284c6c,#192f4b 85%);
+ --well:radial-gradient(ellipse at 50% 68%,#325577,#11253d 70%,#0b1627);
+ scrollbar-color:#527595 #0b192c;
+}
+.azure-ui.field-journal :is(#pause-panel,dialog.game-options,#avatar-dialog,#world-editor,#world-import-dialog,#pause-multiplayer-dialog,#intro-panel:is(:not([data-title-page]),[data-title-page=home])){
+ background:var(--panel)!important;border:1px solid #7494ae!important;border-radius:9px!important;box-shadow:var(--frame)!important;color:var(--fj-ink)
+}
+.azure-ui.field-journal #intro-panel:is(:not([data-title-page]),[data-title-page=home]){
+ background:linear-gradient(90deg,#0a192dfa,#172e49fa 53%,#10243b80 66%,#10243b18 76%,#10243b18 91%,#10243b60)!important;
+}
+.azure-ui.field-journal #intro-panel #intro-title,.azure-ui #pause-panel #pause-title{
+ font-family:Georgia,"Leelawadee UI",serif!important;letter-spacing:.015em!important;
+ color:#fff1cb!important;text-shadow:0 3px #573519,0 5px 8px #050d1c!important
+}
+.azure-ui #intro-panel #intro-title em{color:#ffc364!important;font-style:normal}
+.azure-ui #title-avatar-stage{background:radial-gradient(ellipse 46% 6% at 50% 89%,#78dfff52,#38789f30 72%,transparent 78%)}
+.azure-ui #pause-panel #pause-title{margin-bottom:16px}
+.azure-ui #pause-title::before,.azure-ui #pause-title::after{content:"◆";color:#d8a758;font:14px Georgia;margin:0 16px;vertical-align:middle}
+body.azure-ui.field-journal :is(#intro-panel,#pause-panel,#avatar-dialog,dialog.game-options,#world-editor,#world-import-dialog,#pause-multiplayer-dialog) :is(button,summary):not(.skin-card,.world-card):is(#intro-panel *,#pause-panel *,dialog *){
+ background:linear-gradient(#34587c,#233f61 54%,#1d3554)!important;
+ color:#edf7ff!important;border:1px solid #56799b!important;border-radius:5px!important;
+ box-shadow:var(--depth)!important;text-shadow:0 2px 2px #081527!important;
+ font-family:system-ui,"Leelawadee UI",sans-serif!important;font-weight:650;letter-spacing:.01em;
+ transition:filter .13s,transform .13s
+}
+body.azure-ui.field-journal :is(#intro-panel,#pause-panel,#avatar-dialog,dialog.game-options) :is(button.primary-button,#title-navigation button:first-child,#avatar-done,footer button,button[aria-selected=true],button[aria-pressed=true]):not(.skin-card,.world-card):is(#intro-panel *,#pause-panel *,dialog *){
+ background:linear-gradient(#317b99,#195379 58%,#144261)!important;
+ border-color:#e2b96e!important;color:#ffedbf!important;box-shadow:var(--depth),inset 0 0 0 2px #173857!important
+}
+.azure-ui :is(#intro-panel,#pause-panel,#avatar-dialog,dialog.game-options) button:enabled:is(:hover,:focus-visible){filter:brightness(1.28);outline:1px solid #ffdc92!important;outline-offset:-2px}
+.azure-ui :is(#intro-panel,#pause-panel,#avatar-dialog,dialog.game-options) button:enabled:active{transform:translateY(1px)}
+.azure-ui.field-journal :is(#intro-panel .title-view>h2,#avatar-dialog>header,dialog.game-options>header,#world-topbar:not([hidden]),#inventory-panel .inventory-heading){
+ background:var(--bar)!important;border:0!important;border-bottom:1px solid #bc995e!important;box-shadow:inset 0 1px #94c2eb42,0 2px 6px #0005!important;color:#ffe3a8!important
+}
+.azure-ui :is(#avatar-dialog>header,dialog.game-options>header){padding:9px 14px}
+.azure-ui :is(#avatar-dialog,dialog.game-options) :is(h2,legend){color:#ffe4ac!important;letter-spacing:.015em}
+.azure-ui :is(#intro-panel .title-pane-footer,dialog.game-options footer,#avatar-skins,dialog.game-options fieldset,dialog.game-options details){
+ background:#0c192cdb!important;border:1px solid #324e69!important;border-radius:5px!important
+}
+.azure-ui dialog.game-options fieldset:focus{outline:none}
+.azure-ui :is(dialog.game-options,#avatar-dialog,#intro-panel) :is(select,input:not([type=range],[type=checkbox],[type=radio])){
+ background:#09182a!important;color:#e1efff!important;border:1px solid #486987!important;border-radius:4px!important;box-shadow:inset 0 2px 5px #03081588
+}
+.azure-ui #intro-panel #title-world-list{background:#0a172ad9!important;border:1px solid #456482!important;border-radius:6px;padding:8px;gap:7px}
+.azure-ui #title-world-list .world-card-row .world-card,.azure-ui #avatar-skins #skin-presets button.skin-card{
+ background:var(--well)!important;border:1px solid #405f80!important;border-radius:5px!important;color:#e5f1ff!important;box-shadow:var(--depth)!important
+}
+.azure-ui #intro-panel #title-world-list .world-card-row[data-selected] .world-card,.azure-ui #avatar-skins #skin-presets button.skin-card[aria-pressed=true]{
+ background:linear-gradient(115deg,#305875,#1c3e61)!important;border-color:#ffd27f!important;box-shadow:inset 3px 0 #f3c16c,inset 0 0 18px #6acaff25!important;color:#ffe3a5!important;outline:none
+}
+.azure-ui #title-world-list .world-card-select img{display:block!important;width:21px!important;height:21px!important;margin:auto;opacity:1}
+.azure-ui #skin-turntable{background:var(--well)!important}
+.azure-ui #inventory-panel :is(.sv-storage,#sv-recipe-book,.sv-craft-card,.sv-chest,.forge-work,#inventory-stats){
+ background:var(--panel)!important;border:1px solid #476785!important;border-radius:6px!important;box-shadow:0 3px 9px #02091588!important
+}
+.azure-ui #inventory-panel :is(.sv-armor-label,.sv-craft-heading,.sv-book-heading,.sv-storage>h4,#inventory-avatar-panel h3,#inventory-stats h4){
+ background:var(--bar)!important;color:#ffdf9c!important;border-bottom:1px solid #577693!important;letter-spacing:.025em
+}
+.azure-ui #inventory-panel .sv-crafting{justify-content:center;align-items:center;gap:clamp(4px,1vw,16px)}
+.azure-ui #inventory-panel .sv-slot:not(:hover,:focus-visible,[aria-pressed=true]){
+ background-color:#10233b!important;border-color:#395574!important;border-radius:3px;box-shadow:inset 0 2px 5px #030c1a88
+}
+.azure-ui #inventory-panel #sv-recipe-book .sv-book-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-block:3px}
+.azure-ui #inventory-panel #sv-recipe-book button.sv-book-tab{
+ width:100%;min-width:0;height:34px;font-size:0;background:linear-gradient(#2a4868,#192f4a);border:1px solid #486687;border-radius:4px;color:#bdd5ed;box-shadow:var(--depth)
+}
+.azure-ui #inventory-panel #sv-recipe-book .sv-book-tab>*{display:none}
+.azure-ui #inventory-panel #sv-recipe-book .sv-book-tab::before{content:"";display:block;width:min(20px,84%);height:20px;background:currentColor;mask:var(--category) center/contain no-repeat}
+.azure-ui #inventory-panel #sv-recipe-book button.sv-book-tab:is(:hover,:focus-visible,[aria-pressed=true]){
+ background:linear-gradient(#3d6687,#224563);color:#ffdb8a;border-color:#e7b961;box-shadow:inset 0 -2px #efbf66
+}
+.azure-ui #inventory-panel #sv-recipe-book .sv-book-entry>.sv-recipe{border-radius:4px}
+.azure-ui #inventory-panel #sv-recipe-book .sv-book .sv-book-entry>.sv-recipe[data-craftable=false]{
+ background:#182b43!important;border:1px solid #354e6a!important
+}
+.azure-ui #inventory-panel #sv-recipe-book .sv-book .sv-book-entry>.sv-recipe.sv-recipe-unknown{background:#354c64!important}
+.azure-ui #inventory-panel #sv-recipe-book .sv-recipe-unavailable{color:#ec9e92!important;opacity:.8}
+.azure-ui #inventory-panel #sv-recipe-book .sv-book .sv-book-entry>.sv-recipe[data-craftable=true]{background:linear-gradient(#23515a,#153946);border-color:#56948a}
+.azure-ui #inventory-panel #sv-recipe-book .sv-book .sv-book-entry>.sv-recipe:is(:hover,:focus-visible){outline:2px solid #ffda8e;outline-offset:-2px}
+[data-recipe-tab="all"]{--category:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'><path d='M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'/></svg>")}
+[data-recipe-tab="favorites"]{--category:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'><path d='M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/></svg>")}
+[data-recipe-tab="building"]{--category:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'><path d='M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10'/></svg>")}
+[data-recipe-tab="gear"]{--category:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'><path d='M3 21L16 8M7 3q11 0 14 14l-5-6-4-4zM16 8l3-3'/></svg>")}
+[data-recipe-tab="materials"]{--category:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'><path d='M2 17l3-7 7-4h7l3 7-7 4zM5 10h8l2 7M13 10l6-4'/></svg>")}
+[data-recipe-tab="utility"]{--category:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'><path d='M3 8h18v13H3zM3 13h7m4 0h7M10 12h4v4h-4zM7 8V4h10v4'/></svg>")}
+[data-recipe-tab="farming"]{--category:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'><path d='M12 22v-9Q12 4 22 3q0 10-10 10zM12 17Q2 17 2 8q10 0 10 9'/></svg>")}
+
+
+
+
+/* Keep storage actions outside the scrolling slot grid. */
+#inventory-panel #chest-panel .cabinet-heading{justify-content:flex-start;gap:4px;flex-wrap:wrap}
+#chest-panel #chest-storage-title{flex:1;margin:0}
+#chest-panel .cabinet-tools{display:flex;align-items:center;gap:4px;order:1}
+#inventory-panel #chest-panel .cabinet-heading button:not([hidden]){
+ display:grid!important;place-items:center;min-width:29px;height:29px;padding:0;
+ border:1px solid #506f90;border-radius:4px;background:linear-gradient(#304f70,#172f4c);color:#d6ebff;font-size:17px
+}
+#inventory-panel #chest-panel .cabinet-heading button:is(:hover,:focus-visible){color:#ffdc91;border-color:#f3c778;background:#294d70}
+.cabinet-tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#inventory-panel #chest-panel #chest-storage.cabinet-scroll{
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#769fc1 #0c192a;align-content:start;touch-action:pan-y
+}
+@media(min-width:1050px) and (min-height:590px) and (pointer:fine){
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #survival-inventory .sv-storage{
+  display:flex;flex-direction:column;justify-content:flex-start
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #survival-inventory .sv-storage>h4:last-of-type{margin-top:auto}
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #chest-panel:not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-content:stretch;min-height:0
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #chest-panel .sv-work{
+  align-self:stretch;min-height:0;grid-template-rows:auto minmax(0,1fr) auto auto auto auto;align-content:stretch
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #chest-panel #chest-storage.sv-pack{
+  min-height:0;height:auto;max-height:none;align-self:stretch;align-content:start;overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:thin;scrollbar-gutter:stable;grid-auto-rows:max-content
+ }
+ #inventory-panel #chest-panel #chest-status:empty{display:none}
+}
+
+
+
+#inventory-avatar-panel>.avatar-turn{
+ position:absolute;inset:0;grid-row:2;z-index:1;cursor:grab;touch-action:none;user-select:none;pointer-events:auto
+}
+#inventory-avatar-panel>.avatar-turn:active{cursor:grabbing}
+#inventory-avatar-panel:has(>#inventory-avatar-stage[hidden])>.avatar-turn{display:none}
+@media(pointer:coarse){.touch-mode .sv-armor-integrated .avatar-turn{display:none}}
+#inventory-panel .sv-armor-integrated #inventory-avatar-panel>.avatar-turn{grid-row:auto;top:var(--profile-heading);height:var(--profile-stage);bottom:auto}
+#inventory-panel #inventory-avatar-panel .avatar-save-view{
+ position:absolute;top:1px;right:1px;display:grid;place-items:center;width:28px;height:28px;padding:0;
+ background:#172f4c;border:1px solid #56799b;border-radius:4px;color:#cde5ff;cursor:pointer
+}
+#inventory-panel #inventory-avatar-panel .avatar-save-view:is(:hover,:focus-visible){color:#ffdc91;border-color:#f3c778}
+.avatar-save-view svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;fill:none;pointer-events:none}
+.avatar-save-view[data-result] svg{display:none}
+.avatar-save-view[data-result]::after{content:attr(data-result);font-size:18px;color:#ffdc91}
+
+/* Fixed feedback space below the hotbar, independent of message length. */
+@media(pointer:fine){
+ #inventory-panel :is(#survival-inventory,#chest-panel){
+  --slot-help:"Click: pick up   ·   Right: half   ·   Shift + click: move   ·   Middle: sort";
+  --slot-held:"Click: place   ·   Left drag: split evenly   ·   Right drag: one per slot";
+  --slot-quick:"Hold Shift and drag across stacks to move them quickly";
+  --slot-split:"Release to divide evenly across highlighted slots";
+  --slot-one:"Release to place one item in each highlighted slot";
+ }
+ html:lang(th) #inventory-panel :is(#survival-inventory,#chest-panel){
+  --slot-help:"คลิกหยิบ  ·  คลิกขวาหยิบครึ่ง  ·  Shift + คลิกย้าย  ·  คลิกกลางจัดเรียง";
+  --slot-held:"คลิกวาง  ·  ลากซ้ายแบ่งเท่ากัน  ·  ลากขวาวางช่องละชิ้น";
+  --slot-quick:"กด Shift ค้างแล้วลากผ่านกองไอเทมเพื่อย้ายด่วน";
+  --slot-split:"ปล่อยเมาส์เพื่อแบ่งเท่า ๆ กันในช่องที่ไฮไลต์";
+  --slot-one:"ปล่อยเมาส์เพื่อวางช่องละ 1 ชิ้นในช่องที่ไฮไลต์";
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel :is(#survival-inventory .sv-storage>.sv-status,#chest-panel #chest-status){
+  position:static;display:grid;place-items:center;box-sizing:border-box;min-width:0;width:100%;max-width:none;
+  height:32px;flex:none;margin:0;padding:1px 3px;border-top:1px solid #385270;
+  text-align:center;color:#ffda92;font:600 11px/1.32 system-ui,"Leelawadee UI",sans-serif;
+  background:#0c1b2d;pointer-events:none
+ }
+ #inventory-panel :is(.sv-storage>.sv-status,#chest-status):empty::before{
+  content:var(--slot-help);white-space:normal;color:#c3d8ee;font-weight:500
+ }
+ #inventory-panel :is([data-slot-hint=held],[data-slot-hint=pick],[data-slot-hint=half]) :is(.sv-status,#chest-status):empty::before{content:var(--slot-held)}
+ #inventory-panel [data-slot-hint=quick] :is(.sv-status,#chest-status):empty::before{content:var(--slot-quick)}
+ #inventory-panel [data-slot-hint=split] :is(.sv-status,#chest-status):empty::before{content:var(--slot-split)}
+ #inventory-panel [data-slot-hint=one] :is(.sv-status,#chest-status):empty::before{content:var(--slot-one)}
+}
+@media(min-width:1050px) and (min-height:590px) and (pointer:fine){
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #survival-inventory .sv-storage{
+  min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto minmax(0,min(var(--fit-pack),20%)) 32px;align-content:stretch
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #survival-inventory .sv-storage .sv-pack{
+  min-height:0;max-height:100%;grid-auto-rows:minmax(0,1fr);align-self:start;margin:0
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #survival-inventory .sv-storage .sv-pack .sv-slot{
+  min-height:0;max-height:100%
+ }
+}
+@media(min-width:1050px) and (min-height:590px) and (pointer:fine){
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #survival-inventory .sv-storage{
+  grid-template-columns:minmax(0,1fr);
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #survival-inventory .sv-storage>.sv-status{
+  grid-area:5/1;position:static;overflow:auto;pointer-events:auto
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #survival-inventory .sv-craft-card{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 16px 16px;
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #survival-inventory .sv-craft-card>.sv-muted{
+  overflow:auto;white-space:nowrap;scrollbar-width:none;line-height:16px
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #sv-recipe-book .sv-book{
+  scrollbar-gutter:stable
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #furnace-panel :is(.forge-status,.forge-hint){
+  display:block;box-sizing:border-box;height:32px;line-height:15px;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin;margin:0
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #chest-panel #chest-status{
+  overflow:auto;pointer-events:auto;scrollbar-width:thin
+ }
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #creative-catalog #inventory-items{
+  height:min(62dvh,680px);scrollbar-gutter:stable;align-content:start
+ }
+}
+@media(min-width:1050px) and (min-height:590px) and (pointer:fine){
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel > .inventory-window:has(#survival-inventory:not([hidden])){
+  --fit-pack:clamp(25px,calc((100dvh - var(--world-bar-block) - 396px) / 5),58px)
+ }
+}
+/* Dock HUD elements relative to the visible navigation, including safe areas. */
+.game-shell{--hud-top:max(env(safe-area-inset-top),var(--bar-height,0px));--hud-mid:50%;--dock-gap:0px}
+.azure-ui .game-shell #mini-map[data-corner$=r]{right:env(safe-area-inset-right);left:auto}
+.azure-ui .game-shell #mini-map[data-corner$=l]{left:env(safe-area-inset-left);right:auto}
+.azure-ui .game-shell #mini-map[data-corner^=t]{top:var(--hud-top)!important;bottom:auto}
+.azure-ui:not(.touch-mode) .game-shell #mini-map[data-corner^=b],.azure-ui .game-shell #mini-map.map-arranging[data-corner^=b]{bottom:env(safe-area-inset-bottom);top:auto}
+.game-shell:has(#mini-map[data-corner^=t]:not([hidden])){--dock-gap:var(--dock-width,0px)}
+.game-shell:has(#mini-map[data-corner=tl]:not([hidden])){--hud-mid:calc(50% + var(--dock-gap)/2)}
+.game-shell:has(#mini-map[data-corner=tr]:not([hidden])){--hud-mid:calc(50% - var(--dock-gap)/2)}
+.azure-ui .game-shell #hud{
+ inset:calc(var(--hud-top) + 4px) auto auto var(--hud-mid)!important;
+ transform:translateX(-50%);width:max-content;max-width:calc(100% - var(--dock-gap) - 12px)
+}
+.azure-ui .game-shell #hud #world-clock{position:static;white-space:normal;text-align:center;max-width:100%;margin:0;transform:none}
+.azure-ui .game-shell>.top-notices{
+ top:calc(var(--hud-top) + var(--clock-height,0px) + 9px)!important;left:var(--hud-mid);
+ max-width:calc(100% - var(--dock-gap) - 12px)
+}
+.azure-ui .game-shell:has(#map-layout:not([hidden])) :is(#hud,.top-notices,#frame-graph,#debug-panel){visibility:hidden}
+.azure-ui .game-shell #map-layout:not([hidden]){
+ top:var(--hud-top)!important;left:var(--hud-mid);width:min(405px,calc(100% - var(--dock-gap) - 10px));
+ max-height:calc(100% - var(--hud-top));overflow:auto;box-sizing:border-box;background:#101f34fa
+}
+.azure-ui .game-shell #mini-map{border-radius:4px;background:#10223a;box-sizing:border-box}
+.azure-ui #mini-map header{background:linear-gradient(#284968,#192e49);gap:2px;padding:0 3px 0 5px;height:31px}
+.azure-ui #mini-map header span{min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.azure-ui #mini-map header button,.azure-ui #mini-map button[data-size]{
+ display:grid;place-items:center;flex:none;width:24px;height:24px;padding:0;border:1px solid #587899;
+ color:#e3f1ff;background:#142942;border-radius:4px
+}
+.azure-ui #mini-map button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.azure-ui #mini-map button[data-fold]{font:700 18px/1 system-ui}
+.azure-ui #mini-map button:is(:hover,:focus-visible){color:#ffda8e;border-color:#edbd67;background:#345574}
+.azure-ui #mini-map[data-folded=true] button[data-size]{display:none}
+.azure-ui #mini-map.map-arranging{outline-offset:-2px}
+.azure-ui #mini-map[data-corner$=r] [data-size]{left:-23px}
+.azure-ui #mini-map[data-corner$=l] [data-size]{right:-23px}
+.azure-ui #mini-map[data-corner^=t] [data-size]{bottom:0}
+.azure-ui #mini-map[data-corner^=b] [data-size]{top:0}
+.azure-ui #mini-map[data-corner=br] [data-size] svg,.azure-ui #mini-map[data-corner=tl] [data-size] svg{transform:scaleX(-1)}
+.azure-ui #mini-map #coordinates{
+ display:block;position:static;text-align:center;font:600 10px/1.4 Consolas,monospace;color:#dceeff;
+ background:#101f34;border:0;border-top:1px solid #486480;padding:3px 1px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere
+}
+@media(min-width:561px){
+ .game-shell :is(#frame-graph,#debug-panel){top:calc(var(--hud-top) + 5px)}
+ .game-shell:has(#mini-map[data-corner=tr]:not([hidden])) #frame-graph{right:calc(var(--dock-gap) + 7px)}
+ .game-shell:has(#mini-map[data-corner=tl]:not([hidden])) #debug-panel{left:calc(var(--dock-gap) + 7px)}
+}
+.azure-ui #armor-hud:not([hidden]){display:grid;grid-template-columns:1fr;gap:1px;width:94px;top:auto;bottom:-9px;transform:none;padding:3px 5px}
+#armor-hud .skill-meter{grid-template-columns:15px minmax(0,1fr) 4ch;font:10px monospace;gap:4px}
+#armor-hud img{width:15px;height:15px;image-rendering:pixelated}
+#armor-hud .skill-meter-track{height:4px;border-radius:2px}
+@media(max-width:730px){
+ .azure-ui #hotbar #armor-hud:not([hidden]){position:absolute;right:auto;left:0;bottom:calc(100% + 70px);width:88px}
+}

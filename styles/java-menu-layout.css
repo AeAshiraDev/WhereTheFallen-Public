@@ -1,0 +1,107 @@
+/* Where the Fallen: Java-style information hierarchy, original game art and type. */
+#intro-panel #title-navigation button{font-size:clamp(.86rem,2.6vw,1rem)}
+#intro-panel #title-single .title-pane-footer,#intro-panel #title-multi .title-pane-footer{width:min(100%,46rem);align-self:center;margin-inline:auto;gap:6px}
+#intro-panel #title-single .title-pane-footer{grid-template-columns:repeat(4,minmax(0,1fr))}
+#intro-panel #title-single .title-pane-footer #title-play,#intro-panel #title-single .title-pane-footer [data-title-view=create]{grid-column:span 2}
+#intro-panel #title-multi .title-pane-footer{grid-template-columns:repeat(2,minmax(0,1fr))}
+#intro-panel #title-create .title-pane-footer{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,40rem);align-self:center;margin-inline:auto}
+#title-create .java-create-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,40rem);gap:3px;margin:.3rem auto}
+#title-create .java-create-tabs button{min-width:0;min-height:44px;border-radius:2px 2px 0 0;color:#eee;background:#303030;border:1px solid #777}
+#title-create .java-create-tabs button[aria-selected=true]{color:#fff;background:#555;border-bottom:3px solid #f1ede5}
+#new-world-form{display:block;width:min(100%,36rem);margin-inline:auto}
+#new-world-form .java-setup-fields:not([hidden]){display:grid;gap:.65rem}
+#new-world-form .java-setup-fields[hidden]{display:none}
+#new-world-form label{display:grid;gap:.28rem}
+#new-world-form :is(input,select){width:100%;min-height:40px}
+#pause-panel .world-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:28rem;margin-inline:auto;gap:6px}
+#pause-panel .world-menu :is(#resume-button,#return-title){grid-column:1/-1}
+#pause-panel .world-menu button{min-height:42px;white-space:normal}
+#pause-panel #keyboard-mode{display:block;white-space:normal}
+dialog#game-options-dialog header{justify-content:center}
+.game-options .options-basic a:last-child:nth-child(odd){grid-column:1/-1}
+.game-options fieldset:not([hidden]){min-width:0}
+#options-keys .game-options-grid{gap:.25rem .65rem}
+#options-keys .game-options-grid > div{border-bottom:1px solid #ffffff23}
+#options-keys .game-options-grid button{min-height:36px}
+:is(#world-editor,#world-import-dialog,#world-delete-confirm,#room-direct,#invite-password-dialog,#pause-multiplayer-dialog,#avatar-dialog,#cpm-animation-menu,#npc-order,#vehicle-preview,#wheel-setup,#room-players-dialog,#skills-panel){
+  border-radius:3px;
+}
+:is(#world-editor,#world-import-dialog,#world-delete-confirm,#room-direct,#pause-multiplayer-dialog,#avatar-dialog,#cpm-animation-menu,#npc-order,#vehicle-preview,#wheel-setup,#room-players-dialog,#skills-panel) h2{text-wrap:balance}
+#inventory-panel .inventory-window{border-radius:4px;border-color:#969493;background:#242424ee}
+#inventory-panel .inventory-heading{border-radius:2px;background:#303030;border-color:#727272}
+#inventory-panel .inventory-heading .panel-eyebrow{display:none}
+#inventory-panel :is(.sv-armor,.sv-craft-card,.sv-recipe-card,.forge-work,.room-station){border-color:#777;background:#363636;border-radius:2px}
+#inventory-panel :is(.sv-inventory,.forge-panel,.room-station){--java-slot-edge:#9a9a9a;--java-slot-inset:#4b4b4b}
+#inventory-panel :is(.sv-slot,.forge-slot,.inventory-item),#inventory-panel .sv-chest #chest-storage>.sv-slot{
+ border-radius:0;border:1px solid var(--java-slot-edge,#898989);background:var(--java-slot-inset,#4b4b4b);
+ box-shadow:inset 1px 1px #252525,inset -1px -1px #6e6e6e;
+}
+#inventory-panel :is(.sv-slot,.forge-slot,.inventory-item):is(:hover,:focus-visible,.sv-over,.sv-tap-selected){
+ background:#636363;border-color:#f5f1e8;
+}
+#inventory-panel .sv-storage > .sv-pack:last-child,#inventory-panel :is(.sv-chest-bar,.forge-bar,#creative-hotbar){margin-top:5px}
+#inventory-panel .sv-recipe-card{order:-1}
+#inventory-panel :is(.sv-book-tabs,#creative-categories) button{border-radius:2px;min-height:30px}
+#inventory-panel .sv-armor h3,#inventory-panel .sv-craft-card h3,#inventory-panel .sv-storage h4{color:#f7f3ec}
+ @media(max-width:540px){
+ #intro-panel #title-single .title-pane-footer{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #intro-panel #title-single .title-pane-footer :is(#title-play,[data-title-view=create]){grid-column:auto}
+ #inventory-panel .sv-recipe-card{order:initial}
+}
+
+
+
+/* Bedrock-inspired home presentation: independent wardrobe, with live preview on the right. */
+#intro-panel:is(:not([data-title-page]),[data-title-page=home]):not([hidden]){
+ width:min(53rem,calc(100vw - 24px));display:grid;grid-template-columns:minmax(0,1fr) minmax(7rem,16rem);
+ column-gap:clamp(.5rem,4vw,3rem);align-items:center;overflow:visible;
+}
+#intro-panel :is(#intro-title,.intro-dashboard){grid-column:1/-1}
+#intro-panel .menu-info{grid-column:1/-1;justify-self:end}
+#intro-panel #title-navigation:not([hidden]){grid-column:1;width:100%;max-width:26rem;justify-self:center}
+#intro-panel .title-avatar{grid-column:2;display:grid;gap:.4rem;text-align:center;justify-items:stretch;min-width:0}
+#intro-panel[data-title-page]:not([data-title-page=home]) .title-avatar{display:none}
+#title-avatar-stage{height:clamp(8rem,29dvh,17rem);pointer-events:none}
+#intro-panel .title-avatar button{min-height:44px;white-space:normal;font-size:.92rem}
+#avatar-dialog{width:min(46rem,calc(100vw - 1.25rem));padding:1rem}
+#avatar-dialog .wardrobe-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:.65rem 0}
+#avatar-dialog .wardrobe-tabs button{min-height:42px}
+#avatar-dialog .wardrobe-tabs [aria-pressed=true]{border-bottom:3px solid #eee}
+#avatar-dialog :is(#avatar-cpm-panel,#avatar-skins)[hidden]{display:none!important}
+@media(max-width:540px){
+ #intro-panel:is(:not([data-title-page]),[data-title-page=home]):not([hidden]){grid-template-columns:minmax(0,1fr) minmax(6.4rem,37%);column-gap:.5rem}
+ #intro-panel #title-navigation:not([hidden]){grid-template-columns:1fr}
+ #intro-panel #title-navigation:not([hidden]) button{grid-column:1}
+ #intro-panel .title-avatar button{font-size:.82rem;padding:.3rem}
+ #title-avatar-stage{height:clamp(6.4rem,24dvh,12rem)}
+}
+
+
+/* Keep the carried stack at the cursor, not duplicated in Equipment. */
+#survival-inventory .sv-armor > :is(.sv-offhand,.sv-held){grid-area:3 / 1}
+#survival-inventory .sv-armor > .sv-offhand{justify-self:start}
+#survival-inventory .sv-armor > .sv-held{justify-self:end}
+body:has(.sv-mouse-cursor) #survival-inventory .sv-held{visibility:hidden;pointer-events:none}
+#inventory-panel .forge-hint:empty,#pause-panel #pause-description[hidden]{display:none}
+#pause-panel #pause-description{margin:.35rem auto .55rem;font-size:.85rem}
+#host-room-form .host-room-action{grid-template-columns:minmax(0,1fr)}
+
+
+#inventory-panel .sv-craft-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#inventory-panel .sv-craft-heading [data-sv-key=recipes]{white-space:normal;min-height:30px;min-width:64px}
+#inventory-panel .sv-inventory[data-recipes=false] .sv-recipe-card,#inventory-panel #creative-browser[hidden],#inventory-panel #creative-player-pack[hidden]{display:none!important}
+#inventory-panel #creative-inventory-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin:0 0 6px}
+#inventory-panel #creative-inventory-tabs button,#inventory-panel #creative-discard{min-height:34px}
+#inventory-panel #creative-inventory-tabs [aria-pressed=true]{box-shadow:inset 0 -2px #fff;background:#565656;color:#fff}
+#inventory-panel #creative-player-slots{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;width:calc(var(--creative-cell) * 9);max-width:100%;margin:0 auto}
+#inventory-panel #creative-player-slots .creative-slot{width:100%;aspect-ratio:1;height:auto;min-height:0}
+#inventory-panel #creative-player-pack:not([hidden]){display:grid;gap:7px}
+#inventory-panel #creative-discard{justify-self:end}
+#inventory-panel [data-creative-source]{box-shadow:inset 0 0 0 2px #e2c757}
+#inventory-panel #creative-hotbar{padding-right:0}
+
+
+/* Explicit contrast for the light inventory panel and its dark title strip. */
+#inventory-panel .inventory-window #inventory-title{color:#f5f4f0;text-shadow:none;padding-inline:.3rem}
+#inventory-panel .inventory-window :is(.sv-armor h3,.sv-craft-card h3,.sv-storage h4){color:#262626;text-shadow:none}
+@media(pointer:fine){body:not(.touch-mode) #inventory-panel [data-sv-key=split]{display:none}}

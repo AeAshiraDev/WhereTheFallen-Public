@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" class="field-workbench crowd-workbench azure-ui">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPM Crowd Lab • MinecraftOnWeb</title>
+<link rel="stylesheet" href="./styles/cpm-native.css">
+<link rel="stylesheet" href="./styles/crowd.css?v=1">
+<link rel="stylesheet" href="./styles/field-journal.css?v=field-journal3">
+    <link rel="stylesheet" href="./styles/azure-expedition.css?v=azure-expedition2">
+</head>
+<body>
+<canvas id="crowd-canvas" aria-label="3D scene of CPM models"></canvas>
+<header><a href="./">← MinecraftOnWeb</a><h1>CPM Crowd Lab</h1><p id="crowd-status" role="status">Preparing the model library…</p></header>
+<aside>
+<label>Population <select id="crowd-count"><option>25</option><option>50</option><option selected>100</option></select></label>
+<label>Models <select id="crowd-mix"><option value="">Mixed</option></select></label>
+<label>Pose <select id="crowd-motion"><option value="walk">Walk cycle</option><option value="idle">Still</option></select></label>
+<label>Renderer <select id="crowd-renderer"><option value="batched">Batched</option><option value="baseline">One at a time</option></select></label>
+<button id="crowd-reset" type="button">Reset camera</button>
+<output id="crowd-stats" aria-label="Frame statistics"></output>
+<small>Drag to orbit · Scroll or use +/− to zoom · Models step in place</small>
+</aside>
+<script type="module" src="./src/app/crowd.js?v=orbitAim1"></script>
+</body></html>

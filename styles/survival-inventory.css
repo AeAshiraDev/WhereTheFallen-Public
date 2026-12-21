@@ -1,0 +1,251 @@
+
+.inventory-window:has(:is(#survival-inventory,#chest-panel):not([hidden])){width:max-content;max-width:calc(100vw - 24px);background:#1e2037;border:2px solid #8378a6;border-radius:9px;padding:14px 17px;box-shadow:0 4px 0 #141323,0 20px 85px #08071bc7;color:#f3eafb}
+.inventory-window:has(:is(#survival-inventory,#chest-panel):not([hidden])) .inventory-heading{margin-bottom:9px}
+.inventory-window:has(:is(#survival-inventory,#chest-panel):not([hidden])) h2{margin:2px 0 0;font-size:23px}
+.inventory-window:has(:is(#survival-inventory,#chest-panel):not([hidden])) .panel-eyebrow{color:#c6b0ef}
+.sv-inventory{--sv-gap:3px;--sv-cell:clamp(22px,calc((100vw - 82px)/9),40px);color:#f5effb;display:flex;align-items:flex-start;justify-content:center;gap:12px;text-align:left}
+.sv-inventory h3,.sv-inventory h4{margin:0;color:#f0e2fc;font-size:13px;font-weight:750}
+.sv-work{display:grid;gap:6px;min-width:0}
+.sv-header,.sv-crafting,.sv-held{display:flex;align-items:center;gap:7px}
+.sv-header{justify-content:space-between;flex-wrap:wrap}
+.sv-worktop{display:flex;gap:8px;justify-content:space-between;align-items:stretch}
+.sv-armor,.sv-craft-card,.sv-recipe-card{background:#2a2944;border:1px solid #575370;border-radius:5px;padding:8px;display:grid;gap:5px;align-content:start}
+.sv-craft-card{flex:1}
+.sv-gear{display:grid;grid-template-columns:repeat(2,var(--sv-cell));gap:var(--sv-gap)}
+.sv-grid,.sv-pack{display:grid;gap:var(--sv-gap);grid-template-columns:repeat(var(--sv-grid-cols,9),var(--sv-cell))}
+.sv-result{display:grid;gap:4px;justify-items:center}
+.sv-inventory .sv-slot{touch-action:none;user-select:none;width:var(--sv-cell);height:var(--sv-cell);min-width:0;padding:2px;display:grid;place-items:center;position:relative;border:1px solid #777398;border-radius:3px;background:#16182d;box-shadow:inset 1px 1px #0d0e23,inset -1px -1px #514967;color:#fff}
+.sv-inventory .sv-slot[data-sv-filled=true]{cursor:grab}
+.sv-inventory button.sv-slot:hover,.sv-inventory button.sv-slot:focus-visible,.sv-inventory .sv-slot.sv-over{background:#41405c;border-color:#dfbeff}
+.sv-inventory .sv-slot.sv-source{opacity:.45}
+.sv-inventory .sv-output:not(:disabled),.sv-inventory .sv-armor-ready{background:#25484d;border-color:#e7cbe3}
+.sv-inventory .sv-output:disabled{opacity:.5}
+.sv-slot :is(canvas,img),.sv-drag-ghost :is(canvas,img){width:16px;height:16px;image-rendering:pixelated;pointer-events:none}
+.sv-slot .sv-count,.sv-drag-ghost .sv-count{color:#fff;position:absolute;bottom:1px;right:2px;font-size:11px;font-weight:800;text-shadow:1px 1px #000,-1px -1px #000;pointer-events:none}
+.sv-slot .sv-fallback,.sv-drag-ghost .sv-fallback{overflow-wrap:anywhere;font-size:9px;line-height:1;pointer-events:none}
+.sv-slot .sv-condition{bottom:2px;pointer-events:none}
+.sv-drag-ghost{pointer-events:none;position:fixed;left:0;top:0;z-index:9999;width:36px;height:36px;display:grid;place-items:center;background:#2c2542e8;border:1px solid #d0aff5;border-radius:5px;box-shadow:0 4px 14px #0d091eaa}
+.sv-inventory .sv-control,.sv-recipe{touch-action:manipulation;font:inherit;font-size:11px;min-height:27px;padding:3px 7px;border:1px solid #77739c;border-radius:4px;color:#f5edff;background:#38344f}
+.sv-control[aria-pressed=true],.sv-control[aria-expanded=true]{border-color:#b599e3;background:#4e3c6a}
+.sv-inventory .sv-control:disabled{opacity:.4}
+.sv-arrow{font-size:1.2em;color:#c7a8ed}
+.sv-held,.sv-muted,.sv-status{font-size:11px;color:#c9c5df}
+.sv-status{color:#ffd59e}
+.sv-status:empty{display:none}
+.sv-armor-empty{font-size:9px;color:#c9b5df}
+.sv-recipe-card{width:clamp(230px,calc(100vw - 470px),380px);min-width:0;flex:none;gap:8px}
+.sv-search{width:100%;min-width:0;padding:5px 6px;border:1px solid #746c97;border-radius:4px;color:#fff;background:#18182b;font:inherit;font-size:12px}
+.sv-book{max-height:clamp(240px,calc(100dvh - 243px),475px);overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;grid-auto-rows:minmax(56px,auto);gap:5px;padding:2px;scrollbar-width:thin}
+.sv-recipe{display:grid;position:relative;justify-items:center;align-content:center;min-width:0;cursor:pointer;padding:4px;font-size:10px;line-height:1.12;overflow-wrap:anywhere;text-align:center}
+.sv-recipe :is(canvas,img){width:16px;height:16px;image-rendering:pixelated}
+.sv-recipe:hover,.sv-recipe:focus-visible{background:#504267;border-color:#d6b3ef}
+@media(max-width:720px){.sv-inventory{flex-direction:column-reverse;align-items:center}.sv-recipe-card{width:100%;max-width:calc(9 * var(--sv-cell) + 8 * var(--sv-gap))}.sv-book{max-height:clamp(168px,32dvh,280px)}.sv-worktop{gap:5px}.sv-armor,.sv-craft-card{padding:5px}}
+@media(max-height:510px) and (min-width:721px){.inventory-window:has(:is(#survival-inventory,#chest-panel):not([hidden])){padding:6px 12px}.inventory-window:has(:is(#survival-inventory,#chest-panel):not([hidden])) .inventory-heading{margin-bottom:4px}.inventory-window:has(:is(#survival-inventory,#chest-panel):not([hidden])) h2{font-size:18px}.sv-inventory{--sv-cell:26px;--sv-gap:2px;gap:7px}.sv-book{max-height:160px}.sv-work{gap:2px}.sv-inventory h3,.sv-inventory h4{font-size:11px}.sv-inventory .sv-control{min-height:22px}.sv-armor,.sv-craft-card{padding:4px}.sv-tips{display:none}}
+@media(max-width:345px){.sv-inventory{--sv-cell:22px}.sv-armor,.sv-craft-card{padding:3px}.sv-crafting{gap:3px}.sv-result .sv-control{padding:2px 3px}}
+.sv-touch-tips{display:none}
+@media(pointer:coarse){.sv-tips{display:none}.sv-touch-tips{display:block}}
+@media(max-height:510px) and (min-width:721px){.sv-touch-tips{display:none}.sv-tap-instruction{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+.sv-inventory .sv-slot.sv-tap-selected{border-color:#ffe393;outline:2px solid #ffe393;outline-offset:-2px;z-index:1;animation:sv-select-pulse 1.05s ease-in-out infinite alternate}
+@keyframes sv-select-pulse{from{outline-color:#f0b34c;box-shadow:inset 0 0 0 2px #1e2037}to{outline-color:#fff2ba;box-shadow:inset 0 0 0 2px #1e2037,0 0 8px #ffc960b0}}
+@media(prefers-reduced-motion:reduce){.sv-inventory .sv-slot.sv-tap-selected{animation:none}}
+
+
+.sv-inventory .sv-offhand{border-color:#b79ae9;background:#292544}.sv-cursor-note{color:#d9c7fb}
+
+/* Keep four digits legible without enlarging slots or receiving pointer events. */
+.sv-slot .sv-count,.sv-drag-ghost .sv-count{font-variant-numeric:tabular-nums;line-height:1.08;max-width:100%;border-radius:2px;background:#100f22c4;padding:0 1px;font-size:clamp(8px,calc(var(--sv-cell, 36px)*.29),11px)}
+
+/* UI labels must not turn into a browser text drag. Keep search and text fields editable. */
+#inventory-panel .inventory-window,#inventory-panel .inventory-window *{-webkit-user-select:none;user-select:none}
+#inventory-panel .inventory-window :is(input,textarea,[contenteditable=true]){-webkit-user-select:text;user-select:text}
+.sv-chest .sv-work{gap:5px}
+.sv-chest #chest-pack+.sv-chest-bar,.sv-chest #chest-storage+h3{margin-top:5px}
+#chest-status{margin:0;min-width:0;max-width:calc(var(--sv-cell)*9 + var(--sv-gap)*8);line-height:1.3}
+#inventory-panel .sv-slot .sv-count,.sv-drag-ghost .sv-count{font-size:clamp(10px,calc(var(--sv-cell,36px)*.29),11px)}
+
+.sv-book-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.sv-book-summary,.sv-book-empty,.sv-book-tip{font-size:11px;color:#d1cbe7}
+.sv-book-summary{font-variant-numeric:tabular-nums;color:#e9d2e5}
+.sv-book-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.sv-inventory .sv-book-tab{padding:3px 6px;min-height:25px}
+.sv-book-tip summary{cursor:pointer}
+.sv-book-tip p{margin:4px 0 0}
+.sv-recipe:not(.sv-recipe-ready){background:#25243b;color:#cdc5dd;border-color:#56516c}
+.sv-recipe.sv-recipe-ready{border-color:#cdb1c9;background:#473945;color:#faf3f9}
+.sv-recipe.sv-recipe-ready:hover,.sv-recipe.sv-recipe-ready:focus-visible{border-color:#f8dcf4;background:#624e5f}
+.sv-recipe:focus-visible{outline:2px solid #ead2ff;outline-offset:-2px}
+.sv-recipe-name{max-width:100%;overflow-wrap:anywhere}
+.sv-armor-empty,.sv-slot .sv-fallback,.sv-drag-ghost .sv-fallback{font-size:10px}
+@media (max-width:780px) and (min-width:721px){.sv-book{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:360px){.sv-book{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+@media (min-width:721px) and (min-height:511px) and (max-height:610px){.sv-inventory{--sv-cell:38px}}
+
+#inventory-panel .sv-chest #chest-storage>.sv-slot{background:#2b2624;border-color:#51453d}
+#inventory-panel .sv-chest #chest-storage>.sv-slot:is(:hover,:focus-visible,.sv-over,.sv-spread-target){background:#484039}
+#chest-storage.cabinet-scroll{--cabinet-rows:9;grid-template-columns:repeat(9,var(--sv-cell));max-height:calc(var(--cabinet-rows)*var(--sv-cell) + (var(--cabinet-rows) - 1)*var(--sv-gap) + 1px);overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8b7764 #251f1b;scrollbar-gutter:stable}
+#inventory-panel .sv-chest #chest-storage.cabinet-scroll>.sv-slot[data-bank-start]{border-top:2px solid #a9957f}
+@media(max-height:710px){#chest-storage.cabinet-scroll{--cabinet-rows:6}}
+@media(max-height:560px){#chest-storage.cabinet-scroll{--cabinet-rows:3}}
+
+.cabinet-heading{display:flex;justify-content:space-between;align-items:center;gap:5px}
+#cabinet-nav:not([hidden]){display:flex;gap:3px}
+#cabinet-nav button{min-width:26px;min-height:24px;padding:0 5px}
+
+.chest-actions{display:flex;gap:4px;flex-wrap:wrap}
+.chest-actions .sv-control{font-size:11px;min-height:24px;padding:2px 7px}
+
+#throw-meter{position:absolute;left:50%;top:calc(100% + 8px);width:40px;height:5px;transform:translateX(-50%);border:1px solid #211d26;background:#241d30c9;border-radius:3px;overflow:hidden}
+#throw-meter::after{content:"";display:block;width:100%;height:100%;transform:scaleX(var(--throw-charge,0));transform-origin:left;background:#e8b470}
+.sv-drag-ghost.sv-throw{outline:2px solid #dc9976;box-shadow:0 0 8px #eb906e7a}
+
+.sv-quantity{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.sv-quantity .sv-control{min-width:30px;min-height:26px;padding:2px 6px;font-size:11px}
+@media(pointer:coarse){.sv-quantity .sv-control{min-height:32px}}
+
+.sv-book-entry{position:relative;display:grid;min-width:0}
+.sv-book-entry[hidden]{display:none}
+.sv-book-entry .sv-recipe{width:100%;min-height:62px;padding-top:23px}
+.sv-book-entry .sv-recipe-star{position:absolute;z-index:1;top:2px;left:2px;width:27px;height:25px;display:grid;place-items:center;padding:0;border:1px solid transparent;border-radius:4px;background:#23213af5;color:#b7afcd;font:700 17px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.sv-book-entry .sv-recipe-star:is(:focus-visible,:hover){border-color:#f0d68c;color:#ffdf85}
+.sv-book-entry .sv-recipe-star[aria-pressed=true]{color:#ffe397;background:#534329;border-color:#a4884e}
+@media(pointer:coarse){.sv-book-entry .sv-recipe-star{width:32px;height:29px}.sv-book-entry .sv-recipe{padding-top:29px}}
+
+.sv-inventory .sv-inspect-toggle{margin-left:auto}
+.sv-inspect-toggle[aria-pressed=true]{border-color:#e9c77e;background:#504124;color:#ffe6a6}
+.sv-book-entry .sv-recipe[aria-pressed=true]{border-color:#e9c77e;box-shadow:inset 0 0 0 1px #e9c77e}
+.sv-recipe-inspector{border:1px solid #8e774d;border-radius:6px;background:#302a35;color:#f1e6f3;padding:7px;min-width:0;font:12px system-ui}
+.sv-recipe-inspector[hidden]{display:none}
+.sv-recipe-inspector p{margin:2px 0;color:#cfc1d7;font-size:11px}
+.sv-inspector-head,.sv-recipe-inspector li{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sv-inspector-head select{min-height:26px;background:#211d30;color:#fff;border:1px solid #827498;border-radius:4px}
+.sv-recipe-inspector ul{list-style:none;padding:0;margin:4px 0 0;max-height:108px;overflow:auto}
+.sv-recipe-inspector li{border-top:1px solid #5a4b62;padding:3px 0}
+.sv-recipe-inspector b{color:#e8cce4;flex:none;font-variant-numeric:tabular-nums}
+.sv-recipe-inspector [data-missing=true] b{color:#ffc2a6}
+
+#field-controls{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin:4px 0 8px}
+#field-controls small{font-size:10px;opacity:.8}
+:is(#field-controls,#storage-search,#line-guide-hud) .sv-control{border:1px solid #8a82a3;border-radius:4px;padding:4px 8px;background:#34304c;color:#f2eaff;font:600 11px/1.2 system-ui;cursor:pointer}
+:is(#field-controls,#storage-search,#line-guide-hud) .sv-control:hover{background:#504669}
+#storage-search button[aria-pressed],#field-controls [aria-expanded=true]{border-color:#d8bcd4}
+#field-controls button[aria-pressed=true]{outline:2px solid #f6c971;background:#463c44}
+#storage-search{display:grid;gap:5px;padding:8px;margin-bottom:8px;border:1px solid #746671;background:#2b2129;border-radius:6px;font-size:11px}
+#storage-search input{min-width:0;width:100%;box-sizing:border-box;border:1px solid #968793;background:#1c161b;color:#fff;padding:5px 7px;font-size:12px}
+#storage-search p,#storage-search ol{margin:0}
+#storage-search ol{list-style:none;padding:0;max-height:132px;overflow:auto}
+#storage-search li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px;padding:4px 0;border-top:1px solid #85788355}
+#storage-search li small{grid-column:1/-1;font-size:10px;overflow-wrap:anywhere}
+[data-pack-locked="true"]{outline:1px solid #efbd66;outline-offset:-2px}
+[data-pack-locked="true"]::after{content:'L';position:absolute;right:2px;top:1px;font:bold 10px/1 monospace;color:#ffd786;text-shadow:0 1px 3px #000;pointer-events:none}
+.sv-planner{margin-top:5px;border-top:1px solid #cabbc855;padding-top:4px}
+.sv-planner summary{cursor:pointer}
+.sv-planner input{width:5em;margin-left:4px}
+.sv-plan-report p{overflow-wrap:anywhere}
+#line-guide-hud{position:absolute;z-index:10;bottom:max(184px,23%);left:50%;transform:translateX(-50%);max-width:86%;display:flex;align-items:center;gap:5px;padding:5px 7px;border-radius:6px;background:#112a23ee;color:#d8ffee;font:11px/1.25 system-ui}
+/* Neutral, beveled panels over the live world. Item art keeps its original palette. */
+#inventory-panel .inventory-window{
+  color:#212121;background:#d0d0d0;border:2px solid #292929;border-radius:3px;
+  box-shadow:inset 2px 2px #fff,inset -2px -2px #8b8b8b,0 4px 0 #191919; 
+}
+#inventory-panel .inventory-heading .panel-eyebrow{color:#474747}
+#inventory-panel .close-help{background:#aaa;color:#222;border:1px solid #535353;box-shadow:inset 1px 1px #efefef;border-radius:0}
+#inventory-panel :is(.sv-inventory,.sv-inventory h3,.sv-inventory h4,.sv-muted,.sv-held,.sv-arrow,.forge-status,.forge-hint,.sv-book-summary,.sv-book-empty,.sv-book-tip){color:#252525}
+#inventory-panel .sv-status{color:#752918}
+#inventory-panel :is(.sv-armor,.sv-craft-card,.sv-recipe-card,.sv-recipe-inspector){color:#222;background:#d8d8d8;border:1px solid #868686;border-radius:0;box-shadow:inset 1px 1px #f3f3f3}
+#inventory-panel :is(.sv-recipe-inspector p,.sv-recipe-inspector li){color:#333}
+#inventory-panel .sv-recipe-inspector b{color:#574053}
+#inventory-panel .sv-recipe-inspector [data-missing=true] b{color:#8b3030}
+#inventory-panel :is(.sv-grid,.sv-pack,.sv-gear,#creative-hotbar,#inventory-items){gap:0}
+:is(#inventory-panel,#npc-order,dialog.chest-stock-dialog) :is(.sv-slot,.creative-slot,#creative-catalog .inventory-item,.sv-recipe){
+  margin:0;padding:0;position:relative;color:#fff;border-radius:0;box-sizing:border-box;
+  background:#8e8e8e;border:var(--recipe-cell-border,1px solid);border-color:var(--recipe-cell-edges,#515151 #f3f3f3 #f3f3f3 #515151);
+  box-shadow:none;transform:none;display:grid;place-items:center;
+}
+:is(#inventory-panel,#npc-order,dialog.chest-stock-dialog) :is(.sv-slot,.creative-slot,#creative-catalog .inventory-item,.sv-recipe):is(:hover,:focus-visible,.sv-over,.sv-spread-target){
+  background:#b0b0b0;outline:1px solid #fff;outline-offset:-2px;z-index:1;
+}
+#inventory-panel .sv-spread-target{box-shadow:inset 0 0 0 2px #fbf2d4}
+:is(#inventory-panel,#npc-order,dialog.chest-stock-dialog) :is(.sv-slot,.creative-slot,#creative-catalog .inventory-item,.sv-recipe)>:is(canvas,img){
+  width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;
+  position:absolute;inset:0;object-fit:contain;image-rendering:pixelated;pointer-events:none;
+}
+#inventory-panel .sv-slot .sv-count,.sv-mouse-cursor .sv-count{bottom:0;right:0;padding:0;margin:0;background:none;border-radius:0;text-shadow:1px 1px #111,-1px 1px #111}
+#inventory-panel .sv-slot:has(.sv-condition) .sv-count{bottom:3px}
+#inventory-panel .sv-slot .sv-condition{bottom:0;left:0;right:0;height:3px;padding:0;margin:0;border-radius:0;z-index:1}
+#inventory-panel .sv-armor-empty{color:#eee;opacity:.85}
+#inventory-panel .sv-output:not(:disabled){background:#aaa3a9}
+#inventory-panel :is(.sv-control,.sv-inspector-head select){color:#222;background:#e4e4e4;border-color:#858585;border-radius:0;box-shadow:inset 1px 1px #fff}
+#inventory-panel .sv-control:is([aria-expanded=true],[aria-pressed=true]){background:#a9a9a9;box-shadow:inset 1px 1px #686868}
+#inventory-panel .sv-search,#inventory-panel #creative-search{color:#111;background:#fafafa;border-color:#777;border-radius:0}
+:is(#inventory-panel,#npc-order,dialog.chest-stock-dialog) .sv-book{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:auto;gap:2px;padding:0;background:#555;border:2px solid #555}
+:is(#inventory-panel,#npc-order,dialog.chest-stock-dialog) .sv-book-entry .sv-recipe{min-height:0;aspect-ratio:1;width:100%;height:100%;padding:0}
+#inventory-panel #sv-recipe-book .sv-book-entry .sv-recipe{border:2px solid #b94747;box-shadow:none}
+#inventory-panel #sv-recipe-book .sv-book-entry .sv-recipe-ready{border-color:#a0849c;box-shadow:none}
+:is(#npc-order,dialog.chest-stock-dialog) .sv-book-entry .stock-grid-tile{--recipe-cell-border:2px solid #a0849c;--recipe-cell-edges:#a0849c;box-shadow:none}
+:is(#inventory-panel,#npc-order,dialog.chest-stock-dialog) .sv-recipe[aria-pressed=true]{outline:1px solid #fff;outline-offset:-4px}
+.sv-recipe-pin{position:absolute;z-index:2;top:2px;right:2px;width:8px;height:8px;border:1px solid #fff;background:#ef3535;box-shadow:0 0 0 1px #6a1720;border-radius:50%;pointer-events:none}
+#inventory-panel .sv-recipe-star{top:0;left:0;width:15px;height:15px;font-size:10px;opacity:0;border-radius:0}
+#inventory-panel .sv-book-entry:hover .sv-recipe-star,#inventory-panel .sv-recipe-star:is(:focus-visible,[aria-pressed=true]){opacity:1}
+#inventory-panel .sv-book-tab{width:30px;height:29px;min-height:0;padding:0;display:grid;place-items:center;font-size:15px}
+#inventory-panel .sv-book-tab :is(canvas,img){width:20px;height:20px;image-rendering:pixelated;pointer-events:none}
+#creative-categories{margin:5px 0}
+#creative-catalog #inventory-items,#creative-hotbar{background:#727272;border-color:#555}
+#inventory-panel #creative-catalog .inventory-item[hidden]{display:none}
+#creative-tooltip{background:#222;color:#fff;border:1px solid #bcbcbc;padding:4px 8px;border-radius:0;white-space:nowrap}
+.sv-mouse-cursor{width:36px;height:36px;background:transparent;border:0;box-shadow:none}
+.sv-mouse-cursor :is(canvas,img){width:100%;height:100%;margin:0;padding:0;object-fit:contain}
+#recipe-track-hud{position:absolute;left:max(12px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:10;max-width:min(290px,42vw);padding:6px 8px;color:#eee;background:#262626ed;border:1px solid #bcbcbc;font:12px/1.3 system-ui;pointer-events:none}
+.recipe-track-rows{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.recipe-track-rows span{display:flex;align-items:center;gap:2px;color:#ffae9e}
+.recipe-track-rows span[data-ready=true]{color:#eacde5}
+.recipe-track-rows :is(canvas,img){width:17px;height:17px;image-rendering:pixelated}
+@media(pointer:coarse){#inventory-panel .sv-recipe-star[aria-pressed=true]{opacity:1}#inventory-panel .sv-book-tab{width:32px;height:32px}}
+#inventory-panel > .inventory-window:has(:is(#survival-inventory,#chest-panel,#furnace-panel):not([hidden])),
+#inventory-panel.creative-open > .inventory-window{
+  color:#212121;background:#d0d0d0;border:2px solid #292929;border-radius:3px;
+  box-shadow:inset 2px 2px #fff,inset -2px -2px #8b8b8b,0 4px 0 #191919;
+}
+#inventory-panel .inventory-heading{align-items:center}
+#inventory-panel .inventory-heading .panel-eyebrow{color:#404040}
+#inventory-panel .inventory-heading .close-help{position:static;flex:none}
+#inventory-panel #field-controls small{color:#303030}
+@media(min-width:721px){#inventory-panel .sv-recipe-card{width:clamp(245px,calc(100vw - 475px),300px)}}
+#inventory-panel #inventory-title,#inventory-panel .inventory-heading .panel-eyebrow{color:#222;text-shadow:none}
+
+/* Display the same 16px artwork edge to edge in the HUD. */
+#hotbar .slot{padding:0;margin:0}
+#hotbar :is(.slot,.offhand-hud)>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;filter:none;pointer-events:none}
+#hotbar :is(.slot-num,.slot-count,.tool-condition,.offhand-hud>span,.offhand-hud>small){z-index:1}
+#hotbar .tool-condition{left:0;right:0;bottom:0;border-radius:0}
+#hotbar .slot-count{right:0;bottom:0;margin:0;padding:0}
+#hotbar .slot:has(.tool-condition) .slot-count{bottom:3px}
+#inventory-panel :is(.sv-slot,.sv-recipe,.sv-book-tab,.creative-slot,.inventory-item) > :is(img,canvas){image-rendering:pixelated;image-rendering:crisp-edges;filter:none}
+.sv-recipe-tooltip{
+  position:fixed;z-index:30;box-sizing:border-box;max-width:min(285px,calc(100vw - 12px));width:max-content;
+  padding:7px 9px;background:#212121;color:#f7f7f7;border:1px solid #bdbdbd;box-shadow:2px 2px #161616;
+  text-align:left;font:12px/1.25 system-ui,sans-serif;pointer-events:none
+}
+.sv-recipe-tooltip[hidden]{display:none}
+.sv-recipe-tooltip p{margin:4px 0}
+.sv-recipe-tooltip small{color:#ddd;font-size:10px}
+.sv-recipe-tooltip ul{list-style:none;margin:3px 0 4px;padding:0}
+.sv-recipe-tooltip li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #555;padding:2px 0}
+.sv-recipe-tooltip li b{flex:none;color:#e6c9e1;font-variant-numeric:tabular-nums}
+.sv-recipe-tooltip li[data-missing=true] b{color:#ffa4a4}
+.sv-ingredient-name{display:flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
+.sv-ingredient-icon{display:inline-flex;flex:0 0 16px;width:16px;height:16px}
+.sv-ingredient-icon > :is(img,canvas){width:16px;height:16px;image-rendering:pixelated;image-rendering:crisp-edges}
+.sv-craftable-quantity{font-weight:700}
+
+/* Speculative split values never change the underlying slot or intercept input. */
+#inventory-panel .sv-previewing > :is(canvas,img,.sv-count,.sv-condition,.sv-fallback){visibility:hidden}
+#inventory-panel .sv-spread-preview{position:absolute;inset:0;display:block;pointer-events:none}
+#inventory-panel .sv-spread-preview :is(canvas,img){width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#inventory-panel .sv-spread-preview :is(.sv-preview-count,.sv-preview-delta){position:absolute;padding:0 2px;color:#fff;background:#161219d9;font-size:10px;line-height:1.15;text-shadow:1px 1px #141414;font-variant-numeric:tabular-nums}
+#inventory-panel .sv-spread-preview .sv-preview-count{right:0;bottom:0}
+#inventory-panel .sv-spread-preview .sv-preview-delta{left:0;top:0;color:#f6e2a0;font-size:9px}
+
+.tool-repair-dialog .vehicle-recovery-list{max-height:min(52dvh,440px);overflow:auto}
+.tool-repair-dialog .vehicle-recovery-list button{display:flex;align-items:center;gap:8px;text-align:left}
+.tool-repair-dialog img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated}

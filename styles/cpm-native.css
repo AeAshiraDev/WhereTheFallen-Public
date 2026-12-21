@@ -1,0 +1,4 @@
+.native-model-runtime { position: fixed; left: -320px; top: 0; width: 128px; height: 128px; opacity: 0; pointer-events: none; border: 0; }
+.cpm-animation-status { display: grid; gap: .35rem; margin: .65rem 0; font-size: .8rem; color: #d5cfd4; }
+.cpm-animation-status[hidden] { display: none; }
+.cpm-animation-status select { max-width: 100%; padding: .4rem; color: #f1edf1; background: #221d21; border: 1px solid #6c606a; border-radius: 4px; }

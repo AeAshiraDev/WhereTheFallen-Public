@@ -1,0 +1,16 @@
+#rig-pick[hidden]{display:none}
+#rig-pick{position:fixed;z-index:8;inset:auto 0 max(84px,13vh);margin:auto;width:fit-content;max-width:calc(100vw - 14px);box-sizing:border-box;padding:7px 9px;background:#10212af5;border:1px solid #78e0ee;border-radius:5px;color:#e5fbff;font:600 13px system-ui;text-align:center}
+#rig-pick output{display:block;margin-bottom:5px}#rig-pick button{background:#193746;border:1px solid #6aa8ba;color:#f2fbff;border-radius:3px;font:inherit;padding:4px 6px;cursor:pointer}#rig-pick button:hover{background:#29536a}
+#rig-pick [data-rig-pick=save]{background:#644960}
+@media(pointer:coarse){#rig-pick{bottom:auto;top:54px;font-size:12px}#rig-pick button{min-height:33px}}
+
+#vehicle-preview{box-sizing:border-box;width:min(700px,calc(100vw - 22px));max-height:calc(100dvh - 20px);overflow:auto;padding:14px;color:#e8f5ff;background:#101c27;border:1px solid #54778b;border-radius:10px;font:500 14px system-ui;box-shadow:0 20px 75px #0009}
+#vehicle-preview::backdrop{background:#08131ca8}
+#vehicle-preview header,#vehicle-preview footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#vehicle-preview h2{font-size:20px;margin:0}
+#vehicle-preview label{display:flex;align-items:center;gap:8px;margin:10px 0}
+#vehicle-preview select,#vehicle-preview button{color:#eef8ff;background:#243f50;border:1px solid #618396;border-radius:5px;padding:5px 9px;font:inherit;cursor:pointer}
+#vehicle-preview button:hover{background:#365a70}
+#vehicle-preview canvas{display:block;width:100%;height:clamp(120px,49dvh,430px);background:#142532;border-radius:5px;touch-action:none;cursor:grab}
+#vehicle-preview canvas:active{cursor:grabbing}
+#vehicle-preview footer{margin-top:8px}#vehicle-preview output,#vehicle-preview p{color:#bdd0dd}#vehicle-preview p{margin:6px 0 0;font-size:12px}

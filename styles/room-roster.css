@@ -1,0 +1,33 @@
+#room-players-dialog{width:min(35rem,calc(100vw - 1.5rem));max-height:85dvh;overflow:auto;border:1px solid #756272;border-radius:16px;background:#1f181e;color:#fff6ff;padding:0;box-shadow:0 18px 70px #000a;font:14px/1.4 system-ui,sans-serif}
+#room-players-dialog::backdrop{background:#110b10c2}
+#room-players-dialog header,#room-players-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 18px}
+#room-players-dialog header{border-bottom:1px solid #4e414c}#room-players-dialog footer{justify-content:flex-start;border-top:1px solid #4e414c}
+#room-players-dialog strong{font-size:27px}#room-players-dialog small{display:block;color:#c9b9c6}
+#room-players-dialog button{font:inherit;font-weight:700;background:#4d3b4a;color:#fff7ff;border:1px solid #967991;border-radius:7px;padding:7px 12px;cursor:pointer}
+#room-players-dialog button:focus-visible{outline:2px solid #ffe2fa;outline-offset:2px}
+#room-players-dialog ul{list-style:none;margin:0;padding:8px 14px;overflow:auto;max-height:57dvh}
+.wg-player-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:9px;padding:9px 6px;border-bottom:1px solid #443742}.wg-player-row:last-child{border:0}
+.wg-player-name{font-weight:700;overflow-wrap:anywhere;min-width:0}
+.wg-player-glyph{background:#60495d;color:#ffeeff;border-radius:8px;width:32px;height:32px;display:grid;place-items:center;font-weight:800}
+.wg-player-tag{display:inline-block;margin-left:6px;background:#634e24;color:#fff2b7;border-radius:4px;font-size:9px;padding:1px 4px;vertical-align:middle}.wg-player-tag.self{background:#294f73;color:#d9ecff}
+.wg-player-status{color:#d3c5d1;font-size:12px}.wg-player-ping{color:#dfc3db;text-align:right;min-width:3.5em;font-variant-numeric:tabular-nums}
+@media(max-width:520px){#room-players-dialog header,#room-players-dialog footer{padding:10px}.wg-player-row{gap:5px}.wg-player-status,.wg-player-ping{font-size:11px}.wg-player-glyph{width:24px;height:24px}}
+
+[data-party]{margin:0 16px 12px;padding:10px 12px;background:#342732;border:1px solid #6f5a6c;border-radius:8px}[data-party][hidden],[data-party] form[hidden],[data-party-log][hidden]{display:none}.wg-party-head,[data-party] form{display:flex;gap:6px;justify-content:space-between;align-items:center;flex-wrap:wrap}#room-players-dialog [data-party] strong{font-size:14px}.wg-player-tag.party{background:#5a3e56;color:#fee2fa}.wg-player-row:has(.wg-party-button){grid-template-columns:auto minmax(0,1fr) auto auto auto}#room-players-dialog .wg-party-button{font-size:11px;padding:3px 6px}[data-party-log]{padding-left:20px;max-height:5rem;overflow:auto;margin:6px 0;color:#ecd0e8;overflow-wrap:anywhere}[data-party] input{background:#231921;border:1px solid #8d7088;color:white;border-radius:5px;padding:6px;flex:1;min-width:100px;font:inherit}
+[data-room-voice]{margin:0 16px 12px;padding:10px 12px;background:#342732;border:1px solid #6f5a6c;border-radius:8px}
+[data-room-voice] header{padding:0!important;border:0!important;flex-wrap:wrap}
+#room-players-dialog [data-room-voice] strong{font-size:14px}
+[data-room-voice] [data-voice-hold]{touch-action:none;user-select:none}
+#room-players-dialog [data-room-voice] button:disabled{opacity:.45;cursor:default}
+#room-players-dialog [data-voice-hold][aria-pressed=true]{background:#ecb54e;color:#211306;border-color:#ffd385}
+#room-players-dialog [data-voice-enable][aria-pressed=true]{background:#74576f}
+[data-voice-status]{min-height:1.4em;display:block;color:#edd7e9;margin-top:5px}
+
+#voice-hud{position:fixed;top:120px;right:1rem;z-index:5;border-radius:6px;padding:.38rem .65rem;color:#bdedd5;background:#122622ef;border:1px solid #497063;font:600 12px system-ui;pointer-events:none}
+#voice-hud[hidden],body:has(.touch-controls:not([hidden])) #voice-hud{display:none}
+#voice-hud[data-state="live"]{color:#241806;background:#ffce67;border-color:#ffe398}
+#voice-hud[data-state="pending"]{color:#fff1c0}
+
+.wg-player-tag.wg-player-route{background:#233440;color:#d7e8f7;white-space:nowrap}
+.wg-player-tag.wg-player-route[data-route="lan"],.wg-player-tag.wg-player-route[data-route="p2p"]{background:#412d3e;color:#f7dbf3}
+.wg-player-tag.wg-player-route[data-route="turn"]{background:#4a351a;color:#ffe2a4}

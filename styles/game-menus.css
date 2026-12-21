@@ -1,0 +1,861 @@
+:root {
+  --menu-frame: #211923;
+  --menu-inset: #19131c;
+  --menu-button: #392b39;
+  --menu-hover: #523849;
+  --menu-line: #806371;
+  --menu-text: #fff0e8;
+  --menu-muted: #cfb8c4;
+  --menu-accent: #efa68d;
+  --menu-shadow: 0 3px #0f0a11, 0 18px 55px #0c080db0;
+}
+
+:is(#intro-panel,#pause-panel,#help-panel,.game-options,.inventory-window,#skills-panel,#expedition-journal,#waypoint-menu,#world-map,#map-layout,.game-chat,dialog[open]) {
+  background: var(--menu-frame);
+  border: 1px solid var(--menu-line);
+  border-radius: 4px;
+  color: var(--menu-text);
+  box-shadow: var(--menu-shadow);
+  color-scheme: dark;
+  scrollbar-color: var(--menu-line) var(--menu-inset);
+}
+
+:is(#pause-panel,#help-panel) {
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: clamp(14px, 3vw, 25px);
+  width: min(27rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+}
+
+:is(#intro-panel,#pause-panel,#help-panel)::after { background: var(--menu-accent); }
+:is(#pause-panel,#help-panel) h2 { margin: 0 0 .4rem; font-size: 1.55rem; }
+#pause-panel .panel-eyebrow, #pause-panel .pause-foot:last-child { display: none; }
+#pause-panel .pause-advanced[open] button { margin-block: 3px; }
+
+:is(#intro-panel,#pause-panel,#help-panel,.game-options,.inventory-window,#skills-panel,#expedition-journal,#waypoint-menu,#world-map,#map-layout,.game-chat,dialog[open])
+  :is(button,select,input:not([type=checkbox],[type=radio],[type=range]),a.secondary-button,summary):not([role=gridcell]) {
+  color: var(--menu-text);
+  border-color: var(--menu-line);
+  border-radius: 3px;
+  accent-color: var(--menu-accent);
+}
+
+:is(#intro-panel,#pause-panel,#help-panel,.game-options,.inventory-window,#skills-panel,#expedition-journal,#waypoint-menu,#world-map,#map-layout,.game-chat,dialog[open])
+  :is(.secondary-button,button:not([class]),summary) {
+  background: var(--menu-button);
+}
+
+:is(#intro-panel,#pause-panel,#help-panel,.game-options,.inventory-window,#skills-panel,#expedition-journal,#waypoint-menu,#world-map,#map-layout,.game-chat,dialog[open])
+  :is(button,a,summary,select,input):focus-visible {
+  outline: 2px solid var(--menu-accent);
+  outline-offset: 2px;
+}
+
+:is(#intro-panel,#pause-panel,#help-panel,.game-options,.inventory-window,#skills-panel,#expedition-journal,#waypoint-menu,#world-map,#map-layout,.game-chat,dialog[open])
+  :is(.secondary-button,button:not([class]),summary):not(:disabled):hover {
+  background: var(--menu-hover);
+}
+
+:is(#intro-panel,#pause-panel,.inventory-window,dialog) .primary-button {
+  background: var(--menu-accent);
+  border-color: var(--menu-accent);
+  color: var(--menu-inset);
+  font-weight: 700;
+}
+
+:is(#intro-panel,#pause-panel) summary { padding: .65rem; }
+:is(#intro-panel,#pause-panel) .model-tools { border-color: var(--menu-line); }
+#intro-panel .intro-multiplayer, #pause-panel #room-active,
+:is(#skills-panel,#world-map,#expedition-journal,#waypoint-menu,.game-options) header {
+  background: var(--menu-inset);
+  border-color: var(--menu-line);
+}
+#game-chat .game-chat-log, :is(.room-fields,.game-options) :is(select,input:not([type=checkbox],[type=range])) {
+  background: var(--menu-inset);
+}
+dialog::backdrop { background: #100a13b8; }
+.options-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  padding: .4rem .7rem;
+  background: var(--menu-inset);
+}
+.options-shortcuts a {
+  padding: .3rem .55rem;
+  border: 1px solid var(--menu-line);
+  border-radius: 3px;
+  color: var(--menu-text);
+  background: var(--menu-button);
+  text-decoration: none;
+}
+.options-shortcuts a:hover { background: var(--menu-hover); }
+.game-options-scroll fieldset { scroll-margin-top: .4rem; }
+@media (pointer: coarse) {
+  .options-shortcuts a { min-height: 36px; display: grid; place-items: center; }
+}
+#intro-panel :is(.secondary-button, .room-list button, select),
+#pause-panel :is(.secondary-button, select) {
+  background: var(--menu-button);
+  color: var(--menu-text);
+  border-color: var(--menu-line);
+}
+
+:is(#intro-panel,#pause-panel) .primary-button:not(:disabled):hover {
+  background: #ffc2ac;
+}
+:is(#intro-panel,#pause-panel) .secondary-button:not(:disabled):hover {
+  background: var(--menu-hover);
+}
+
+.inventory-overlay > .inventory-window:has(:is(#survival-inventory,#chest-panel):not([hidden])) {
+  background: var(--menu-frame);
+  color: var(--menu-text);
+  border-color: var(--menu-line);
+  box-shadow: var(--menu-shadow);
+  border-radius: 4px;
+}
+
+:is(#pause-panel,.game-options) :is(button,summary) { min-block-size: 40px; }
+/* Neutral controls over the live scene on the title and pause screens. */
+:root {
+  --menu-frame: #262626;
+  --menu-inset: #1c1c1c;
+  --menu-button: #414141;
+  --menu-hover: #575757;
+  --menu-line: #818181;
+  --menu-text: #fafafa;
+  --menu-muted: #d2d2d2;
+  --menu-accent: #f0f0f0;
+}
+
+#intro-panel.intro-panel, #pause-panel.pause-panel, #help-panel.help-panel {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: 0 2px 3px #000;
+}
+#intro-panel.intro-panel {
+  width: min(31rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 8px 12px;
+}
+:is(#intro-panel,#pause-panel,#help-panel)::after { content: none; }
+#intro-panel #intro-title {
+  text-align: center;
+  font-size: clamp(29px, 6vw, 52px);
+  letter-spacing: -.035em;
+  margin: 0 0 14px;
+  color: var(--menu-text);
+  text-shadow: 0 3px 0 #222, 0 6px 12px #000;
+}
+#intro-panel #intro-title em { color: inherit; text-shadow: inherit; }
+#intro-panel .intro-dashboard { display: grid; grid-template-columns: minmax(0,1fr); gap: 5px; }
+#intro-panel .intro-multiplayer { padding: 0; background: none; border: 0; box-shadow: none; }
+#intro-panel .intro-worlds { display: contents; }
+#intro-panel .intro-multiplayer { grid-row: 4; }
+#intro-panel .source-status { display: none; }
+#intro-panel .world-menu { margin-block: 4px; }
+#intro-panel .model-tools, #pause-panel .model-tools { margin-block: 4px; padding: 0; border: 0; }
+#intro-panel .model-tools > summary, #pause-panel .model-tools > summary {
+  background: var(--menu-button);
+  color: var(--menu-text);
+  border: 1px solid var(--menu-line);
+}
+:is(#intro-panel,#pause-panel) .world-menu :is(.primary-button,.secondary-button) {
+  background: var(--menu-button);
+  border: 1px solid var(--menu-line);
+  color: var(--menu-text);
+  box-shadow: inset 0 1px #ffffff30, 0 2px #151515;
+  text-shadow: 0 1px #111;
+}
+:is(#intro-panel,#pause-panel) .world-menu :is(button,a):not(:disabled):hover { background: var(--menu-hover); }
+#pause-panel h2 { text-align: center; }
+:is(#intro-panel,#pause-panel) .menu-info {
+  margin: 0 0 5px auto;
+  text-align: right;
+  color: var(--menu-text);
+}
+:is(#intro-panel,#pause-panel) .menu-info > summary {
+  list-style: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--menu-line);
+  color: var(--menu-text);
+}
+.menu-info > summary::-webkit-details-marker { display: none; }
+:is(#intro-panel,#pause-panel) .menu-info[open] > :not(summary) {
+  text-align: left;
+  background: var(--menu-inset);
+  margin: 4px 0;
+  padding: 6px;
+}
+#intro-panel .intro-worlds > .model-status:empty { display: none; }
+#intro-panel .intro-multiplayer { grid-row: auto; }
+#intro-panel .title-options { grid-row: 4; }
+#intro-panel.intro-panel :is(.secondary-button,select,input:not([type=checkbox],[type=radio])),
+#pause-panel.pause-panel :is(.secondary-button,select,input:not([type=checkbox],[type=radio])) {
+  background: var(--menu-button);
+  border-color: var(--menu-line);
+  color: var(--menu-text);
+}
+#intro-panel.intro-panel :is(.primary-button,.secondary-button):not(:disabled):hover,
+#pause-panel.pause-panel :is(.primary-button,.secondary-button):not(:disabled):hover {
+  background: var(--menu-hover);
+}
+#intro-panel.intro-panel :focus-visible, #pause-panel.pause-panel :focus-visible { outline-color: var(--menu-text); }
+#intro-panel.intro-panel :is(button,.secondary-button,summary), #pause-panel.pause-panel :is(button,.secondary-button,summary) {
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+#intro-panel .intro-dashboard { display: block; }
+#intro-panel .title-view:not([hidden]) { display: block; }
+#intro-panel :is(.title-view,.title-world-adapters,.world-menu)[hidden] { display: none; }
+#intro-panel .title-view h2 { text-align: center; margin: 4px 0 12px; font-size: 1.25rem; }
+#intro-panel #title-world-list {
+  display: block;
+  width: 100%;
+  padding: 4px;
+  border: 1px solid var(--menu-line);
+  background: var(--menu-inset);
+}
+#title-world-list option { padding: .42rem .55rem; }
+#intro-panel .title-world-actions { grid-template-columns: 2fr 1fr 1fr; }
+#room-lobby > summary[hidden] { display: none; }
+.game-options .options-shortcuts:not([hidden]) { display: grid; grid-template-columns: 1fr; }
+.game-options .options-shortcuts a { text-align: center; padding: .55rem; }
+.game-options :is([data-options-back], .options-shortcuts, fieldset)[hidden] { display: none; }
+.game-options [data-options-back] { align-self: start; margin: .45rem .75rem 0; }
+/* On phones use the viewport edges as anchors, including landscape safe areas. */
+@media (max-width: 759px), (pointer: coarse) and (max-height: 540px) {
+  :is(#intro-panel.intro-panel,#pause-panel.pause-panel,#help-panel.help-panel) {
+    box-sizing: border-box;
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    width: auto;
+    max-width: none;
+    margin-inline: 0;
+    transform: translateY(-50%);
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 8px 3px;
+    scrollbar-width: thin;
+    scrollbar-color: #999 transparent;
+    touch-action: pan-y;
+  }
+
+  #pause-panel.pause-panel .world-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  #pause-panel :is(#resume-button,#return-title) { grid-column: 1 / -1; }
+  #pause-panel .pause-foot { display: none; }
+  :is(#intro-panel,#pause-panel) .menu-info > summary { min-width: 44px; }
+  :is(#intro-panel,#pause-panel,.game-options) :is(.world-menu button, .model-tools > summary, .options-shortcuts a, [data-done], [data-options-back]) {
+    min-height: 44px;
+    font: 600 .9rem/1.2 system-ui, sans-serif;
+  }
+  #intro-panel :is(.room-fields,.world-create) label {
+    grid-template-columns: minmax(0,1fr);
+    gap: 3px;
+  }
+  #intro-panel :is(.room-fields,.world-create) :is(select,input:not([type=checkbox])) {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+  #intro-panel .title-world-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #intro-panel #title-play { grid-column: 1 / -1; }
+  #intro-panel #title-world-list { font: 16px/1.35 system-ui, sans-serif; }
+  .game-options { width: calc(100% - 16px); }
+  .game-options-scroll :is(select,input:not([type=checkbox],[type=range])) { font-size: 16px; max-width: 100%; }
+}
+.game-options .options-footer {
+  display: flex;
+  justify-content: center;
+  padding: .5rem .75rem;
+  background: var(--menu-inset);
+  border-top: 1px solid var(--menu-line);
+}
+.game-options .options-footer button { width: min(100%, 18rem); margin: 0; }
+.game-options .options-footer button[hidden] { display: none; }
+#intro-panel .title-world-actions { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 759px) {
+  #intro-panel #title-play { grid-column: auto; }
+}
+
+:is(#world-map,#map-layout,#skills-panel,#expedition-journal,#waypoint-menu,#room-players-dialog,#room-active,#game-chat,.game-options,.inventory-window)
+  :is(button,select):not(.skill-node,[role=gridcell],.sv-slot) {
+  background-color: var(--menu-button);
+  background-image: none;
+  color: var(--menu-text);
+  border-color: var(--menu-line);
+}
+:is(#world-map,#map-layout,#skills-panel,#expedition-journal,#waypoint-menu,#room-players-dialog,#room-active,#game-chat,.game-options,.inventory-window)
+  :is(button,select):not(.skill-node,[role=gridcell],.sv-slot):not(:disabled):hover {
+  background-color: var(--menu-hover);
+}
+:is(#world-map,#skills-panel,#expedition-journal,#waypoint-menu,.game-options) :is(header,footer,fieldset) {
+  border-color: var(--menu-line);
+}
+:is(#world-map,#skills-panel,#expedition-journal,#waypoint-menu,.game-options) footer,
+#pause-panel #room-active { background: var(--menu-inset); }
+#world-map, #map-layout { --map-line: var(--menu-line); --map-bg: var(--menu-frame); --map-ink: var(--menu-text); --map-gold: var(--menu-text); }
+.game-options :is(input,select) { accent-color: var(--menu-accent); }
+#intro-panel #title-world-list[hidden] { display: none; }
+#title-multi #room-list button { width: 100%; min-height: 44px; }
+#title-multi #room-direct { margin-top: .65rem; }
+.game-options [data-player-name] { min-width: 0; width: 100%; }
+/* The guide is a reading surface above the title or pause menu. */
+#help-panel.help-panel {
+  z-index: 35;
+  box-sizing: border-box;
+  background: var(--menu-frame);
+  color: var(--menu-text);
+  border: 1px solid var(--menu-line);
+  border-radius: 4px;
+  box-shadow: var(--menu-shadow);
+  text-shadow: none;
+  padding: 0 14px 14px;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  touch-action: pan-y;
+}
+.game-shell:has(> #help-panel:not([hidden])) > :is(#intro-panel,#pause-panel,.topline) {
+  visibility: hidden;
+}
+#help-panel .field-guide-heading {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  margin-bottom: 8px;
+  background: var(--menu-frame);
+  border-bottom: 1px solid var(--menu-line);
+}
+#help-panel .field-guide-heading h2 { margin: 0; }
+#help-panel #close-help {
+  position: static;
+  flex: 0 0 44px;
+  height: 44px;
+  background: var(--menu-button);
+}
+#help-panel :is(p,li,summary) { color: var(--menu-text); line-height: 1.5; }
+#help-panel .field-card {
+  background: var(--menu-inset);
+  border-color: var(--menu-line);
+}
+#help-panel :is(.field-card b,.control-list kbd,.touch-help,.fine-print) {
+  color: var(--menu-text);
+}
+#help-panel kbd {
+  background: var(--menu-button);
+  border-color: var(--menu-line);
+}
+/* Shared chrome. Colors that encode map terrain, item art, and status stay in their renderers. */
+#load-screen { background: #171717; }
+#load-screen .load-card { background: var(--menu-frame); border-color: var(--menu-line); border-top-color: var(--menu-accent); }
+#load-screen :is(.load-brand,.load-percent) { color: var(--menu-accent); }
+#load-screen .load-brand::before { background: var(--menu-accent); box-shadow: inset -3px -3px #777; }
+#load-screen :is(.load-caption,.load-detail) { color: var(--menu-muted); }
+#load-screen .load-bar { background: var(--menu-inset); border-color: var(--menu-line); }
+#load-screen .load-fill { background: var(--menu-accent); }
+#load-screen[data-phase=error] .load-fill { background: #bcbcbc; }
+#load-screen button { background: var(--menu-button); color: var(--menu-text); border-color: var(--menu-line); }
+
+:is(#world-delete-confirm,#invite-password-dialog,#vehicle-preview,#wheel-setup,#avatar-dialog,#cpm-animation-menu,#room-players-dialog,.vehicle-recovery,#rig-pick,#mini-map) {
+  background: var(--menu-frame);
+  border-color: var(--menu-line);
+  color: var(--menu-text);
+}
+:is(#world-delete-confirm,#invite-password-dialog,#vehicle-preview,#wheel-setup,#avatar-dialog,#cpm-animation-menu,#room-players-dialog,.vehicle-recovery)::backdrop {
+  background: #000a;
+}
+:is(#world-delete-confirm,#invite-password-dialog,#vehicle-preview,#wheel-setup,#avatar-dialog,#cpm-animation-menu,#room-players-dialog,.vehicle-recovery,#rig-pick,#mini-map)
+  :is(button,select):not([aria-pressed=true]) {
+  background: var(--menu-button);
+  border-color: var(--menu-line);
+  color: var(--menu-text);
+}
+:is(#mini-map,#world-map,#map-layout) {
+  --map-ink: var(--menu-text);
+  --map-gold: var(--menu-accent);
+  --map-line: var(--menu-line);
+  --map-bg: var(--menu-frame);
+}
+:is(#world-map,#map-layout,#skills-panel,.game-options) :is(button,select)[aria-pressed=true] {
+  background: var(--menu-hover);
+  border-color: var(--menu-accent);
+}
+#world-map :is([data-cave-level],canvas), #vehicle-preview canvas,
+#skills-panel [data-skill-view], #game-chat input {
+  background: var(--menu-inset);
+  color: var(--menu-text);
+  border-color: var(--menu-line);
+}
+:is(#intro-panel,#pause-panel) :is(.model-status,.backup-file-label,.crowd-link,.room-fields label,#room-status),
+#intro-panel #intro-subtitle { color: var(--menu-muted); }
+#intro-panel #wg-language-row select,
+:is(#intro-panel,#pause-panel) .primary-button {
+  background: var(--menu-button);
+  color: var(--menu-text);
+  border-color: var(--menu-line);
+  box-shadow: inset 0 1px #ffffff20;
+}
+:is(.game-options,.inventory-window,#world-map,#map-layout,#skills-panel,#expedition-journal,#waypoint-menu,#game-chat,#avatar-dialog,#room-players-dialog) {
+  accent-color: var(--menu-accent);
+}
+.inventory-window :is(input[type=search], input[type=text], .sv-slot, .room-station) {
+  background-color: var(--menu-inset);
+  color: var(--menu-text);
+  border-color: var(--menu-line);
+}
+/* Storage and crafting share the same light gray work surface. */
+#inventory-panel > .inventory-window {
+  background: #d0d0d0;
+  color: #252525;
+  border-color: #292929;
+  box-shadow: inset 2px 2px #fff, inset -2px -2px #8b8b8b, 0 4px #191919;
+}
+#inventory-panel :is(#storage-search,.room-station,.sv-craft-card,.sv-recipe-card,.sv-armor) {
+  background: #dedede;
+  border-color: #858585;
+  color: #252525;
+}
+#inventory-panel :is(#storage-search,.room-station,#field-controls,.forge-buttons)
+  :is(button,select) {
+  background: #ededed;
+  color: #252525;
+  border-color: #858585;
+}
+#inventory-panel #storage-search input { background: #fafafa; color: #252525; border-color: #777; }
+#inventory-panel :is(.sv-slot,.forge-slot,.creative-slot,.inventory-item) {
+  background-color: #777;
+  border-color: #4e4e4e #aaa #aaa #4e4e4e;
+}
+#inventory-panel :is(.sv-slot,.forge-slot,.creative-slot,.inventory-item):is(:hover,:focus-visible,.sv-over,.forge-selected) {
+  background-color: #969696;
+  outline-color: #fff;
+}
+:is(#inventory-panel,#npc-order,dialog.chest-stock-dialog) :is(.sv-recipe-ready,.sv-output:not(:disabled)) {
+  background: #a4a4a4;
+  border-color: #555;
+}
+#inventory-panel :is(.sv-cursor-note,.forge-panel h3,.sv-recipe-inspector b) { color: #252525; }
+#skills-panel :is(.skill-branch,.skill-branch-heading) {
+  background: var(--menu-inset);
+  border-color: var(--menu-line);
+  color: var(--menu-text);
+}
+/* Title, pause and top-bar controls use the same gray in every state. */
+:is(#intro-panel.intro-panel,#pause-panel.pause-panel,#topline)
+  :is(button,a.secondary-button,summary,.source-pill) {
+  color: var(--menu-text);
+  background: var(--menu-button);
+  border: 1px solid var(--menu-line);
+  box-shadow: inset 0 1px #ffffff20;
+}
+:is(#intro-panel.intro-panel,#pause-panel.pause-panel,#topline)
+  :is(button,a.secondary-button,summary):not(:disabled):hover {
+  color: var(--menu-text);
+  background: var(--menu-hover);
+  border-color: var(--menu-line);
+}
+:is(#intro-panel.intro-panel,#pause-panel.pause-panel,#topline)
+  :is(button,a.secondary-button,summary):focus-visible {
+  outline: 2px solid var(--menu-accent);
+  outline-offset: 2px;
+}
+#intro-panel #new-world-form .primary-button {
+  grid-column: 1 / -1;
+  justify-content: center;
+  margin: 0;
+  min-height: 44px;
+}
+:is(#intro-panel,#pause-panel) :is(input::placeholder,.world-create output,.room-list small) {
+  color: var(--menu-muted);
+}
+#topline .source-pill i { background: #a6a6a6; box-shadow: none; }
+#topline .source-pill.ready i { background: #ededed; }
+#topline .source-pill.error i { background: #a6a6a6; }
+/* Mobile menu controls share one palette across views and interaction states. */
+@media (pointer: coarse) {
+  :is(#intro-panel,#pause-panel,#help-panel,#topline,#inventory-panel,#death-panel,
+      #world-map,#mini-map,#map-layout,#skills-panel,#expedition-journal,#waypoint-menu,
+      #game-chat,#load-screen,#rig-pick,dialog)
+    :is(button,summary,select,a.secondary-button,.options-shortcuts a):not(.sv-recipe,.npc-inventory-cell) {
+    --touch-menu-fill: var(--menu-button);
+    --touch-menu-border: var(--menu-line);
+    background: var(--touch-menu-fill) !important;
+    color: var(--menu-text) !important;
+    border-color: var(--touch-menu-border) !important;
+    box-shadow: inset 0 1px #ffffff24 !important;
+    outline-color: var(--menu-accent) !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :is(#intro-panel,#pause-panel,#help-panel,#topline,#inventory-panel,#death-panel,
+      #world-map,#mini-map,#map-layout,#skills-panel,#expedition-journal,#waypoint-menu,
+      #game-chat,#load-screen,#rig-pick,dialog)
+    :is(button,summary,select,a.secondary-button,.options-shortcuts a):not(.sv-recipe,.npc-inventory-cell):is(
+      [aria-pressed=true],[aria-selected=true],[aria-expanded=true],[aria-current=true],
+      .forge-selected,.sv-tap-selected,.sv-over,details[open] > summary
+    ) {
+    --touch-menu-fill: #555;
+    --touch-menu-border: #ddd;
+    box-shadow: inset 0 -2px #ededed !important;
+  }
+
+  :is(#intro-panel,#pause-panel,#help-panel,#topline,#inventory-panel,#death-panel,
+      #world-map,#mini-map,#map-layout,#skills-panel,#expedition-journal,#waypoint-menu,
+      #game-chat,#load-screen,#rig-pick,dialog)
+    :is(button,summary,select,a.secondary-button,.options-shortcuts a):not(.sv-recipe,.npc-inventory-cell):active:not(:disabled) {
+    --touch-menu-fill: #505050;
+    --touch-menu-border: #bbb;
+  }
+
+  #cpm-menu-list .cpm-layer-toggle[aria-pressed=true]::after { background: #eee; }
+  #intro-panel #title-world-list option:checked { background: #555; color: #fff; }
+}
+#topline .top-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0;
+  max-width: 100%;
+}
+#topline .top-right > :is(.source-pill,.view-button,.icon-button) {
+  box-sizing: border-box;
+  border-radius: 0;
+  min-height: 34px;
+  white-space: nowrap;
+}
+#topline .top-right > :focus-visible {
+  position: relative;
+  z-index: 1;
+}
+/* The HUD launcher is shared by pointer and touch layouts. */
+#topline .top-right, #quick-menu-launch,
+.touch-mode #touch-controls :is(.touch-menu,[data-touch=inventory]) { display: none; }
+.game-shell:not(:has(#quick-wheel[open],#pause-panel:not([hidden]),#help-panel:not([hidden]),.inventory-overlay:not([hidden]),#world-map:not([hidden]),#skills-panel:not([hidden]),dialog[open])) #quick-menu-launch {
+  display: block;
+}
+#quick-menu-launch {
+  position: absolute;
+  z-index: 8;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  min-height: 44px;
+  padding: 0 .7rem;
+  background: var(--menu-button);
+  color: var(--menu-text);
+  border: 1px solid var(--menu-line);
+  font: 600 13px system-ui,sans-serif;
+}
+#quick-wheel {
+  width: min(430px, calc(100vw - 16px), calc(100dvh - 16px));
+  padding: 0;
+  border-radius: 50%;
+  color: var(--menu-text);
+  background: var(--menu-inset);
+  border: 1px solid var(--menu-line);
+  overflow: visible;
+}
+#quick-wheel::backdrop { background: #0008; }
+#quick-wheel h2 {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  margin: 0;
+  font: 700 clamp(12px,4vw,18px) system-ui,sans-serif;
+  white-space: nowrap;
+}
+#quick-wheel-items { aspect-ratio: 1; position: relative; }
+#quick-wheel-items button, #quick-wheel-close {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  border-radius: 0;
+  border: 1px solid var(--menu-line);
+  background: var(--menu-button);
+  color: var(--menu-text);
+  min-height: 44px;
+  padding: 4px;
+  font: 600 clamp(10px,3vw,13px)/1.15 system-ui,sans-serif;
+  cursor: pointer;
+}
+#quick-wheel-items button {
+  inset: 0; width: 100%; height: 100%; transform: none;
+  border: 0; padding: 0; background: var(--menu-button);
+}
+#quick-wheel-items button:nth-child(even) { background: color-mix(in srgb,var(--menu-button),white 7%); }
+#quick-wheel-items button:is(:hover,:active,:focus-visible) {
+  background: var(--menu-hover); color: white; outline: none;
+  box-shadow: inset 0 0 0 4px var(--menu-accent); border-radius: 50%;
+}
+.wheel-label {
+  position: absolute; left: var(--wheel-x); top: var(--wheel-y);
+  transform: translate(-50%,-50%); display: grid; justify-items: center;
+  gap: 3px; white-space: nowrap; pointer-events: none;
+}
+#quick-wheel h2 {top:44%;z-index:1;pointer-events:none;font-size:clamp(10px,3vw,16px)}
+#quick-wheel-close {top:55%;left:50%;min-height:30px;width:36px;border-radius:50%;font-size:18px}
+#quick-menu-launch kbd {padding:2px 5px;border:1px solid var(--menu-line);border-radius:3px}
+.touch-mode #quick-menu-launch kbd {display:none}
+.game-shell:has(#intro-panel:not([hidden]),#game-chat:not([hidden]),#waypoint-menu:not([hidden]),#expedition-journal:not([hidden]),#map-layout:not([hidden]),#death-panel:not([hidden])) #quick-menu-launch {display:none!important}
+#quick-wheel-items button svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+#avatar-dialog :is(.skin-wardrobe,.avatar-cpm-picker) {
+  background: var(--menu-inset);
+  color: var(--menu-text);
+  border-color: var(--menu-line);
+}
+#avatar-dialog :is(button,summary,select,input[type=search],input[type=text]) {
+  background: var(--menu-button);
+  color: var(--menu-text);
+  border-color: var(--menu-line);
+  outline-color: var(--menu-accent);
+}
+#avatar-dialog :is(button,summary):is(:hover,:active,[aria-pressed=true]) {
+  background: var(--menu-hover);
+  color: var(--menu-text);
+  outline-color: var(--menu-accent);
+}
+#avatar-dialog :is(.avatar-file-note,#avatar-status,.skin-wardrobe small,.model-status) {
+  color: var(--menu-muted);
+}
+#cpm-animation-menu :is(input,select,button) { accent-color: var(--menu-accent); }
+#cpm-animation-menu #cpm-menu-list button[aria-pressed=true] {
+  background: var(--menu-hover);
+  border-color: var(--menu-accent);
+  color: var(--menu-text);
+}
+@media (pointer: coarse), (max-width: 759px) {
+  :is(#load-screen,#intro-panel,#pause-panel,#help-panel,#quick-wheel,#quick-menu-launch,
+      #inventory-panel,#death-panel,#world-map,#mini-map,#map-layout,#skills-panel,
+      #expedition-journal,#waypoint-menu,#game-chat,#rig-pick,#frame-graph,#debug-panel,dialog),
+  :is(#load-screen,#intro-panel,#pause-panel,#help-panel,#quick-wheel,
+      #inventory-panel,#death-panel,#world-map,#mini-map,#map-layout,#skills-panel,
+      #expedition-journal,#waypoint-menu,#game-chat,#rig-pick,#frame-graph,#debug-panel,dialog) * {
+    font-size: 12px !important;
+  }
+
+  :is(#load-screen,#intro-panel,#pause-panel,#help-panel,#quick-wheel,
+      #inventory-panel,#death-panel,#world-map,#map-layout,#skills-panel,
+      #expedition-journal,#waypoint-menu,#game-chat,dialog)
+    :is(h1,h2,h3,h4,legend,#intro-title,.load-title) {
+    font-size: 14px !important;
+  }
+
+  :is(#load-screen,#intro-panel,#pause-panel,#help-panel,#quick-wheel,
+      #inventory-panel,#world-map,#mini-map,#map-layout,#skills-panel,#expedition-journal,
+      #waypoint-menu,#game-chat,#frame-graph,#debug-panel,dialog)
+    :is(small,kbd,.panel-eyebrow,.map-kicker,.fine-print,.sv-count) {
+    font-size: 10px !important;
+  }
+}
+
+#frame-graph, #debug-panel {
+  background: #1c1c1cf2;
+  color: var(--menu-text);
+  border-color: var(--menu-line);
+}
+#frame-graph small { color: var(--menu-muted); }
+/* These groups are visible immediately; headings are labels, not controls. */
+:is(#intro-panel,#pause-panel,#avatar-dialog,#help-panel,#cpm-animation-menu) section > h3 {
+  margin: .45rem 0;
+  color: var(--menu-text);
+  font-weight: 700;
+}
+:is(#intro-panel,#pause-panel) section.model-tools {
+  padding: .4rem 0;
+  border-top: 1px solid var(--menu-line);
+}
+#help-panel section.field-card h3 { margin-top: 0; }
+#title-echo {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 29;
+  max-width: calc(100% - 24px);
+  min-width: min(230px, calc(100% - 24px));
+  padding: 6px 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--menu-line);
+  background: var(--menu-inset);
+  color: var(--menu-text);
+  font: 600 12px/1.3 system-ui,sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+#title-echo[hidden] { display: none; }
+
+/* Form controls and nested menus share the theme without filtering the world. */
+:is(.game-options,#room-direct,#invite-password-dialog,#pause-multiplayer-dialog,#avatar-dialog,#cpm-animation-menu,#wheel-setup,#world-editor,#world-import-dialog,#world-delete-confirm,#room-players-dialog) :is(input[type=checkbox],input[type=radio],input[type=range]) { accent-color: var(--menu-accent); }
+
+/* Dim menus with solid color; no blur or compositor filters. */
+.game-shell:has(> #pause-panel:not([hidden])) > #shade {background:#0b080dbb}
+#pause-panel.pause-panel, dialog#game-options-dialog[open], dialog#pause-multiplayer-dialog {background:#18131d;color:#f5edf4;border:1px solid #69566b;border-radius:.7rem;box-shadow:0 .75rem 2.4rem #0009;text-shadow:none;filter:none;backdrop-filter:none}
+:is(dialog#game-options-dialog,dialog#pause-multiplayer-dialog)::backdrop {background:#0b080dc9;filter:none;backdrop-filter:none}
+#pause-panel.pause-panel {width:min(34rem,calc(100vw - 1.5rem));box-sizing:border-box;padding:1.15rem}
+#pause-panel .world-menu {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#pause-panel :is(#resume-button,#return-title) {grid-column:1/-1}
+#pause-multiplayer-dialog {box-sizing:border-box;width:min(34rem,calc(100vw - 1.5rem));max-width:none;max-height:calc(100dvh - 1.5rem);padding:1rem;overflow:auto;color-scheme:dark}
+#pause-multiplayer-dialog h2 {margin:0 0 .7rem}
+#pause-multiplayer-dialog #pause-multiplayer-back {width:100%;margin-top:.8rem;min-height:44px}
+#pause-multiplayer-dialog #room-links {padding-inline-start:1.3rem;overflow-wrap:anywhere}
+#pause-multiplayer-dialog input:not([type=checkbox]) {min-width:0;box-sizing:border-box}
+.game-options .options-game-actions {display:grid;gap:.35rem}
+.game-options .options-game-actions button {margin:0;width:100%}
+@media(max-width:460px){#pause-panel.pause-panel .world-menu {grid-template-columns:1fr}}
+
+#host-room-form .host-room-action{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:start;margin-top:6px}
+#host-room-form .host-room-action details{display:contents}
+#host-room-form .host-room-action summary{grid-column:2;grid-row:1;list-style:none;display:grid;place-items:center;width:44px;min-height:44px;border:1px solid #806375;border-radius:4px;background:#2c222f;color:#fff0f2;cursor:pointer}
+#host-room-form .host-room-action summary i{display:grid;place-items:center;width:16px;height:16px;border:1px solid currentColor;border-radius:50%;font:700 12px/1 system-ui}
+#host-room-form .host-room-action summary:focus-visible{outline:2px solid #ffbb9f;outline-offset:2px}
+#host-room-form .host-room-action p{grid-column:1/-1;margin:0;padding:.55rem .65rem;border:1px solid #5f5060;border-radius:4px;background:#221a25;color:#eedbe7;line-height:1.45}
+#host-room-form .host-room-action details:not([open]) p{display:none}
+#host-room-form #host-room-launch{grid-column:1;grid-row:1;width:100%;min-height:44px;margin:0;justify-content:center;background:#eaa18e;color:#25151d;border:1px solid #ffc2ad;opacity:1}
+#host-room-form #host-room-launch:disabled{background:#583e50;color:#fff4f8;border-color:#907284;cursor:wait}
+#host-room-status:empty{min-height:0;margin:0}
+
+/* Opaque title sub-pages. The home screen keeps its panorama. */
+#intro-panel.intro-panel[data-title-page]:not([data-title-page="home"]):not([hidden]) {
+  position:absolute;inset:0;transform:none;box-sizing:border-box;width:100%;max-width:none;height:100%;max-height:none;
+  padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));
+  overflow:hidden;background:#18131d;color:#f5edf4;border:0;text-shadow:none;filter:none;backdrop-filter:none;
+}
+#intro-panel[data-title-page]:not([data-title-page="home"]) > :is(#intro-title,.menu-info,.panel-eyebrow) {display:none}
+#intro-panel[data-title-page]:not([data-title-page="home"]) .intro-dashboard {display:block;width:min(100%,43rem);height:100%;margin:auto}
+#intro-panel .title-view:not([hidden]) {display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;margin:0;padding:0;border:0;background:none}
+#intro-panel .title-view > h2 {flex:none;margin:0;padding:calc(.7rem + env(safe-area-inset-top)) .5rem .7rem;border-bottom:1px solid #625363;outline:none}
+#intro-panel .title-pane-scroll {flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:.75rem .3rem}
+#intro-panel .title-pane-footer {flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:.65rem .3rem max(.65rem,env(safe-area-inset-bottom));border-top:1px solid #625363;background:#201822}
+#intro-panel .title-pane-footer button {min-height:42px;min-width:0;white-space:normal}
+#intro-panel .title-pane-footer #title-play {grid-column:span 2}
+#intro-panel #title-world-list,#intro-panel #title-multi #room-list {background:#100e15;border:1px solid #544654;width:100%;box-sizing:border-box}
+#intro-panel #title-multi #room-list {min-height:5rem}
+@media(max-width:460px){
+  #intro-panel .title-pane-footer {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #intro-panel .title-pane-footer #title-play {grid-column:auto}
+}
+
+/* Dim title scenery with alpha paint only; keep actions docked below the lists. */
+#intro-panel.intro-panel[data-title-page]:not([data-title-page="home"]):not([hidden]) {background:rgba(13,9,16,.77)}
+#intro-panel[data-title-page]:not([data-title-page="home"]) .intro-dashboard {width:min(100%,1024px)}
+#intro-panel .title-view > h2 {background:rgba(31,23,34,.78)}
+#intro-panel .title-pane-footer {background:rgba(33,24,36,.88)}
+#intro-panel #title-single .title-pane-scroll,#intro-panel #title-multi .title-pane-scroll {display:flex;flex-direction:column}
+#intro-panel #title-world-list:not([hidden]) {flex:1;min-height:6rem}
+#intro-panel #title-multi #room-lobby {flex:1;display:flex;flex-direction:column;min-height:0;margin:0;padding:0;border:0}
+#intro-panel #title-multi #room-list {flex:1;max-height:none;overflow:auto;align-content:start}
+#intro-panel :is(#title-world-list,#title-multi #room-list) {background:rgba(14,11,18,.77)}
+dialog#game-options-dialog[open] {width:min(1024px,calc(100vw - 1rem));background:rgba(24,19,29,.94)}
+dialog#room-direct {box-sizing:border-box;width:min(30rem,calc(100vw - 1rem));max-width:none;color:#f5edf4;background:#18131d;border:1px solid #69566b;border-radius:.7rem;padding:1rem;filter:none;backdrop-filter:none}
+dialog#room-direct::backdrop {background:rgba(11,8,13,.56);filter:none;backdrop-filter:none}
+#room-direct-status:empty {display:none}
+#title-multi .title-pane-footer {grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:540px){#title-multi .title-pane-footer {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#title-multi :is(.room-list-head,#room-list .room-list-row){display:grid;grid-template-columns:minmax(0,1fr) 4rem 5rem 10rem;gap:.45rem;align-items:center;text-align:left;padding:.4rem .55rem}
+#title-multi #room-list .room-list-row{width:100%;min-height:42px;margin:0}
+#title-multi .room-list-head{color:#d7c6d8;background:#231b28;border:1px solid #554658}
+#title-multi .room-list-row span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:540px){#title-multi :is(.room-list-head,#room-list .room-list-row){grid-template-columns:minmax(0,1fr) 2.2rem 3rem 6.8rem;gap:.25rem}}
+
+#title-multi #room-list .room-list-row[aria-pressed="true"]{background:#553b52;color:#fff6f8;border-color:#e4aaac;box-shadow:inset 3px 0 #ee9e8c}
+
+#intro-panel #title-world-list:not([hidden]){display:flex;flex-direction:column;align-items:stretch;gap:3px;overflow:auto;padding:4px;overscroll-behavior:contain}
+#title-world-list .world-card{display:grid;grid-template-columns:clamp(74px,17vw,128px) minmax(0,1fr);align-items:center;gap:clamp(8px,2vw,15px);width:100%;padding:.4rem;min-height:70px;text-align:left;background:#28202de8;color:#fbf1fa;border:1px solid #524858;border-radius:3px;cursor:pointer}
+#title-world-list .world-card[aria-pressed="true"]{background:#583e54;border-color:#e2a29f;box-shadow:inset 3px 0 #eda68e}
+#title-world-list .world-card:focus-visible{outline:2px solid #f5bca6;outline-offset:-3px}
+.world-card-preview{width:100%;aspect-ratio:16/9;min-width:0;object-fit:cover;background:linear-gradient(160deg,#392d40,#1a1521);border:1px solid #473a4d;border-radius:2px}
+.world-card-info{min-width:0;display:grid;gap:.16rem}.world-card-info>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.world-card-info small{color:#e0cde1}
+
+#title-world-list .world-card-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;flex:none}
+#title-world-list .world-card-row[data-selected] .world-card{background:#583e54;border-color:#e2a29f;box-shadow:inset 3px 0 #eda68e}
+#title-world-list .world-card-row[data-dragging]{opacity:.55}
+#title-world-list .world-card-row[data-drop-target]{outline:2px solid #ffbd9c;outline-offset:-2px;border-radius:4px}
+
+#title-world-list .world-card-row .world-card{cursor:grab;user-select:none;-webkit-touch-callout:none}
+#title-world-list .world-card-row .world-card-select{width:44px;min-height:44px;padding:0;color:#f1dce7;background:#332837;border:1px solid #68546b;border-radius:3px;cursor:pointer}
+.world-card-row.world-card-ghost{position:fixed;top:0;left:0;z-index:12000;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;pointer-events:none;opacity:.8;border-radius:5px;overflow:hidden;box-shadow:0 12px 30px #000c,0 0 0 1px #ffc2a799;background:#3b2a3e}
+.world-card-ghost .world-card{display:grid;grid-template-columns:clamp(74px,17vw,128px) minmax(0,1fr);align-items:center;gap:clamp(8px,2vw,15px);padding:.4rem;min-height:70px;text-align:left;background:#3b2a3e;color:#fff5f8;border:0}
+.world-card-ghost .world-card-select{border:0;background:#443047;color:#fff5f8}
+
+.world-card-select img {display:block;margin:auto;width:20px;height:20px;pointer-events:none}
+dialog#world-editor {box-sizing:border-box;width:min(560px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 22px);padding:0;overflow:auto;background:#18131d;color:#f5edf4;border:1px solid #69566b;border-radius:.7rem;filter:none;backdrop-filter:none}
+#world-editor::backdrop {background:#0b080db0;filter:none;backdrop-filter:none}
+#world-editor header,#world-editor footer,.world-editor-body {padding:.75rem 1rem}
+#world-editor h2 {margin:0}
+#world-editor header,#world-editor footer{background:#251d2a}
+#world-editor label {display:block;margin-block:.2rem;color:#e3cddd}
+#world-editor :is(p,small,output){color:#e4cfe2;overflow-wrap:anywhere}
+#world-editor .world-editor-inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35rem}
+#world-editor .world-editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.8rem 0 .45rem}
+#world-editor :is(input,button){box-sizing:border-box;min-width:0;min-height:40px;color:#fff4f7;background:#34283a;border:1px solid #806674;border-radius:4px;padding:.34rem .6rem;font:inherit}
+#world-editor button:disabled{opacity:.4;cursor:default}
+#world-editor button:not(:disabled):hover{background:#574154}
+#world-editor #world-editor-delete{border-color:#9c5260;color:#ffc4c7}
+#world-editor #world-editor-close{width:100%}
+#world-editor-status:not(:empty){display:block;margin:.5rem 0 0}
+
+#world-delete-confirm .world-delete-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;align-items:stretch}
+#world-delete-confirm .world-delete-actions>button{box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;padding:.55rem .45rem;text-align:center;justify-content:center;white-space:normal}
+#world-delete-confirm #world-delete-hold-note{color:#ddd0d9;font-size:.82em}
+#world-delete-confirm #world-delete-hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-touch-callout:none;color:#fff3f5;background:#492934;border:1px solid #c5717c}
+#world-delete-hold::before{content:"";position:absolute;inset:0;background:#a44053;transform:scaleX(var(--hold-fill,0));transform-origin:left;pointer-events:none}
+#world-delete-hold span{position:relative;pointer-events:none}
+#world-export-delete-status:not([hidden]){display:block;margin-bottom:.5rem;color:#f4ddd0;font-size:.82em}
+#world-delete-confirm .world-delete-actions>button:focus-visible{outline:2px solid #ffb3ac;outline-offset:2px}
+
+dialog#world-import-dialog{box-sizing:border-box;width:min(31rem,calc(100vw - 24px));max-width:none;padding:1rem;color:#f5edf4;background:#18131d;border:1px solid #69566b;border-radius:.6rem;filter:none;backdrop-filter:none}
+#world-import-dialog::backdrop{background:#0b080db0;filter:none;backdrop-filter:none}
+#world-import-dialog h2{margin:0;font-size:1.25em}
+#world-import-dialog .backup-file-label{display:block}
+#world-import-dialog #backup-file{display:block;box-sizing:border-box;max-width:100%;margin:.4rem 0}
+#world-import-dialog .world-import-actions{display:flex;justify-content:flex-end;gap:.55rem}
+#world-import-dialog .world-import-actions button{margin:0;min-height:44px}
+#world-import-dialog .world-import-actions button[hidden],#world-import-dialog #backup-status:empty{display:none}
+
+#quick-menu-launch[hidden] {display:none!important}
+
+/* Basic controls first; extra options stay one level away. */
+#intro-panel #title-navigation:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:28rem;margin-inline:auto;gap:.45rem}
+#intro-panel #title-navigation :is([data-title-view="single"],[data-title-view="multi"]){grid-column:1/-1}
+#intro-panel #title-navigation button{min-width:0;min-height:44px;white-space:normal}
+#intro-panel #title-single .title-pane-footer{grid-template-columns:repeat(2,minmax(0,1fr))}
+#intro-panel #title-single .title-pane-footer #title-play{grid-column:1/-1}
+#intro-panel #title-multi .title-pane-footer{grid-template-columns:repeat(3,minmax(0,1fr))}
+dialog#game-options-dialog[open]{width:min(38rem,calc(100vw - 1rem))}
+.game-options .options-shortcuts:not([hidden]){width:100%;box-sizing:border-box;margin:0;overflow:auto;min-height:0}
+.game-options .options-basic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.game-options .options-basic a{min-width:0;min-height:44px;box-sizing:border-box;overflow-wrap:anywhere}
+.game-options .options-addons{min-width:0;border:1px solid #665767;border-radius:.3rem;padding:.2rem .45rem}
+.game-options .options-addons > summary{display:list-item;cursor:pointer;min-height:44px;line-height:44px;padding-inline:.4rem}
+.game-options .options-addons[open] > .options-basic{padding-bottom:.45rem}
+.game-options :is(label, select){min-width:0}
+@media(max-width:390px){.game-options fieldset label select{max-width:52%}}
