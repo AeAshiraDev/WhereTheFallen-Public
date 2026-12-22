@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {BUILDING_MATERIALS,buildingDefinitions,buildingShape,buildingItem,buildingMesh,buildingHitboxes,slabPlacement,stairPlacement,resolveStair,mergeSlab,placementHalf,buildingRecipes} from '../src/survival/building-shapes.js';
+import {BUILDING_MATERIALS,buildingDefinitions,buildingShape,buildingItem,buildingMesh,buildingHitboxes,slabPlacement,stairPlacement,resolveStair,mergeSlab,mergePlacedSlab,placementHalf,buildingRecipes} from '../src/survival/building-shapes.js';
 import {BLOCK_BY_ID} from '../src/art/block-catalog.js';
 import {miningRule} from '../src/survival/survival-mining.js';
 import {RECIPES} from '../src/survival/crafting-recipes.js';
@@ -41,3 +41,18 @@ const adjacent=buildingPreviewFaces([[0,0,0,'stone_slab']],0,0,(x,y,z)=>x===0&&y
 assert.equal(adjacent.length, buildingPreviewFaces([[0,0,0,'stone_slab']]).length-4*6*3);
 assert.equal(buildingPreviewFaces([[0,0,0,'stone_slab']],0,0,()=>true).length,0);
 
+
+for(const [base] of BUILDING_MATERIALS){
+ const slab=base+'_slab';
+ assert.equal(mergePlacedSlab(slab,slab,'top'),slab+'_double');
+ assert.equal(mergePlacedSlab(slab,slab+'_top','bottom'),slab+'_double');
+ assert.equal(mergePlacedSlab(slab,slab,'bottom'),null);
+ assert.equal(mergePlacedSlab(slab,slab+'_double','top'),null);
+}
+import {planBuildDrag,CREATIVE_BUILD_LINE_LIMIT,CREATIVE_BUILD_DRAG_VOLUME_LIMIT} from './world/build-line.js';
+const limits={sideLimit:CREATIVE_BUILD_LINE_LIMIT,volumeLimit:CREATIVE_BUILD_DRAG_VOLUME_LIMIT};
+assert.equal(planBuildDrag([0,1,0],[31,1,0],()=>true,()=>false,limits).cells.length,32);
+assert.equal(planBuildDrag([0,1,0],[31,1,31],()=>true,()=>false,limits).cells.length,1024);
+assert.equal(planBuildDrag([0,1,0],[31,2,31],()=>true,()=>false,limits).cells.length,0);
+assert.equal(planBuildDrag([0,1,0],[14,1,0],()=>true,x=>x===5,limits).cells.length,14);
+console.log('Complementary slab placement and creative drag limits passed');

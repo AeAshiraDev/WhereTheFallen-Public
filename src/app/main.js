@@ -2,7 +2,7 @@ import {bindSkinGallery} from '../ui/skin-gallery-bridge.js?v=1';
 import {mineSteps} from '../mobs/npc-mine.js?v=2';
 import { bindWorldTopbar as wgBindWorldTopbar } from "../ui/world-topbar.js?v=topbar2";
 import {createCreativePack} from '../ui/creative-pack.js?v=slots45';
-import {buildingShape,buildingItem,buildingHitboxes,buildingPreviewEdges,buildingPreviewFaces,slabPlacement,stairPlacement,resolveStair,mergeSlab,placementHalf} from '../survival/building-shapes.js?v=3';
+import {buildingShape,buildingItem,buildingHitboxes,buildingPreviewEdges,buildingPreviewFaces,slabPlacement,stairPlacement,resolveStair,mergeSlab,mergePlacedSlab,placementHalf} from '../survival/building-shapes.js?v=4';
 import {appendBlob,makeBlobShadows} from '../render/blob-shadows.js?v=2';
 import {makeFall,advanceFall,fallPose,landing,planRest,timberPose,timberLocal,timberWorld,timberLineEnter,timberOverlap,releaseTimber} from '../world/tree-fall.js?v=5-woodaim1-seam1';
 import {columnZone,snowZone,weatherAt,WEATHER_PRESETS,SEASONS,SEASON_DAYS} from '../world/weather-climate.js?v=weather1-zone2-mist1';
@@ -45,7 +45,7 @@ import {createRoomStationPanel,createChestViewerLock,exchangeStation,stationStat
 import {createCoreAccess} from '../multiplayer/core-access.js?v=selector1';
 import {bindFurnaceMenu} from '../ui/furnace-menu.js?v=inventory-mini1-slots45';
 import {throwCharge,throwVelocity,throwSwingPose} from '../survival/item-throw.js?v=2';
-import {BUILD_LINE_LIMIT,planBuildDrag} from '../world/build-line.js?v=drag3d1';
+import {BUILD_LINE_LIMIT,BUILD_DRAG_VOLUME_LIMIT,CREATIVE_BUILD_LINE_LIMIT,CREATIVE_BUILD_DRAG_VOLUME_LIMIT,CREATIVE_BUILD_DRAG_REACH,planBuildDrag} from '../world/build-line.js?v=drag3d2';
 import {bindStorageSearch} from '../ui/storage-search.js?v=2';
 import {bindChestMenu} from '../ui/chest-menu.js?v=itemreview1-slots45-hints1-gear1';
 import {makeVehicleLeakRenderer} from '../render/vehicle-leaks.js?v=1';
@@ -9697,8 +9697,9 @@ function drawScene(cameraDt = 0) {
     daylight:Math.max(.20,Math.min(1,.32+visualSky.tint[1]*.65)),underwater:underwater||cabinView,mobile:!!touch?.enabled,roofAt:weatherSample.canSnow?snowPrecipitationRoof:precipitationRoof}):0;
   if(weatherParticles)vertexBindingsStale=true;
   drawOreSense(projection,view,originX,originZ);
-  drawBuildLineGuide(projection,view,originX,originZ);
-  drawBuildingPlacement(projection,view,originX,originZ);
+  const buildPlan=refreshBuildGuide();
+  drawBuildLineGuide(projection,view,originX,originZ,buildPlan);
+  drawBuildingPlacement(projection,view,originX,originZ,buildPlan);
   drawRigGuide(projection,view,originX,originZ);
   drawRigIssue(projection,view,originX,originZ);
   drawWheelPreview(projection,view,originX,originZ);
@@ -12541,11 +12542,13 @@ function paintEnemyHealth(target=null){
     enemyHealth.setAttribute('aria-valuenow',value);enemyFill.style.width=value+'%';
   }
 }
-function aimedBlock(){
-  const origin=targetEye(),direction=cameraDirection(),ground=castBlockRay(7,origin,direction);
+function aimedBlock(reach=7,ignoreCover=false){
+  const origin=targetEye(),direction=cameraDirection();
+  const read=ignoreCover?(x,y,z)=>{const b=getBlock(x,y,z);return isReplaceableCover(b?.type)?null:b;}:getBlock;
+  const ground=castBlockRay(reach,origin,direction,read);
   const v=platformDemo;
-  return (v?.assembled?rayVehicle(v,origin,direction,ground?.distance??7,rayBounds):
-    platformRay(v,origin,direction,ground?.distance??7,rayBounds))??ground;
+  return (v?.assembled?rayVehicle(v,origin,direction,ground?.distance??reach,rayBounds):
+    platformRay(v,origin,direction,ground?.distance??reach,rayBounds))??ground;
 }
 let marineHatchGate=null,lastHatchTransfer=-Infinity;
 function aimMarineHatch(v,source,dir,max,target){
@@ -13067,13 +13070,19 @@ function breakTarget() {
 }
 
 
+// Decorative ground cover is not a solid face: replacing it is equivalent
+// to placing on the ground below. Keep preview and placement identical.
+function buildContact(hit,read=world.getMeshType){
+  return hit&&isReplaceableCover(read(hit.x,hit.y,hit.z))?{...hit,normal:[0,1,0],hitY:0}:hit;
+}
 function placedBlockRows(x,y,z,item,yaw,sneaking,against=null,contact=currentTarget){
+  contact=buildContact(contact);
   const shape=buildingShape(item);
   if(shape){
     const normal=contact?.normal??(against?[x-against[0],y-against[1],z-against[2]]:[0,1,0]);
     const hitY=contact?.hitY??.5;
     const top=placementHalf(normal,hitY)==='top';
-    const id=shape.kind==='slab'?slabPlacement(item,top?'top':'bottom'):stairPlacement(item,yaw,top);
+    const id=shape.kind==='slab'?(mergePlacedSlab(item,world.getMeshType(x,y,z),top?'top':'bottom')??slabPlacement(item,top?'top':'bottom')):stairPlacement(item,yaw,top);
     return [[x,y,z,resolveStair(id,x,y,z,world.getMeshType)]];
   }
   if(item==='glass_block')return [[x,y,z,glassPlacement(sneaking)]];
@@ -13228,32 +13237,60 @@ function draggableBlock(item,x,y,z){
   const rows=placedBlockRows(x,y,z,item,player.yaw,player.sneaking);
   return rows.length===1&&rows[0][3]===item;
 }
-function buildDragCellAllowed(x,y,z,item){
-  if(!inBuildRange(y)||!world.loaded(x,z)||
-    !canRoomCoreEdit(x,y,z,item)||Math.hypot(x+.5-player.x,y+.5-player.y,z+.5-player.z)>12)return false;
+function mergeDestinationAllowed(x,y,z,id){
+  const existing=buildingShape(getBlock(x,y,z)?.type),result=buildingShape(id);
+  return result?.kind==='slab'&&result.half==='double'&&existing?.kind==='slab'&&existing.half!=='double'&&existing.base===result.base;
+}
+function buildDragCellAllowed(x,y,z,id){
+  if(!inBuildRange(y)||!world.loaded(x,z)||!canRoomCoreEdit(x,y,z,id)||
+    mode!=='creative'&&Math.hypot(x+.5-player.x,y+.5-player.y,z+.5-player.z)>12)return false;
   const block=getBlock(x,y,z);
-  if(block&&!isReplaceableCover(block.type)&&block.type!=='water')return false;
-  const box=[x,y,z,x+1,y+1,z+1];
+  if(block&&!isReplaceableCover(block.type)&&block.type!=='water'&&!mergeDestinationAllowed(x,y,z,id))return false;
+  const bounds=worldFurnitureBounds(id)??[0,0,0,1,1,1],box=bounds.map((v,i)=>v+[x,y,z][i%3]);
   return !platformDemo||!(platformDemo.assembled?vehicleCollides(platformDemo,box):platformBoxCollision(platformDemo,box));
 }
-function startBuildDrag(x,y,z,item){
-  if(!buildDragReady()||!draggableBlock(item,x,y,z)||!buildDragCellAllowed(x,y,z,item))return false;
-  stopMining();lineDrag={start:[x,y,z],item,slot:selectedSlot,heightOffset:0,yaw:player.yaw,contact:currentTarget};
-  refreshBuildGuide();return true;
+function dragBlockType(item,drag,x,y,z){
+  const shape=buildingShape(item);
+  if(!shape)return item;
+  const half=drag.half??placementHalf(drag.contact?.normal,drag.contact?.hitY??.5);
+  return shape.kind==='slab'?(mergePlacedSlab(item,getBlock(x,y,z)?.type,half)??slabPlacement(item,half)):stairPlacement(item,drag.yaw,half==='top');
+}
+function startBuildDrag(x,y,z,item,contact=currentTarget,half=null){
+  const creative=mode==='creative';
+  const drag={start:[x,y,z],item,slot:selectedSlot,heightOffset:0,yaw:player.yaw,contact:buildContact(contact),half,
+    sideLimit:creative?CREATIVE_BUILD_LINE_LIMIT:BUILD_LINE_LIMIT,volumeLimit:creative?CREATIVE_BUILD_DRAG_VOLUME_LIMIT:BUILD_DRAG_VOLUME_LIMIT,eye:targetEye(),direction:cameraDirection()};
+  if(!buildDragReady()||!draggableBlock(item,x,y,z)||!buildDragCellAllowed(x,y,z,dragBlockType(item,drag,x,y,z)))return false;
+  stopMining();lineDrag=drag;refreshBuildGuide();return true;
 }
 function currentLine(){
   if(!lineDrag||!buildDragReady()||lineDrag.slot!==selectedSlot||lineDrag.item!==selectedVisual())return null;
-  const {item,start}=lineDrag,hit=currentTarget;
-  let end=null;
-  if(hit&&!hit.platform){
-    const spot=isReplaceableCover(getBlock(hit.x,hit.y,hit.z)?.type)?hit:hit.previous;
+  const {item,start}=lineDrag,creative=mode==='creative';
+  // Starting click remains seven blocks; only an active offline Creative drag
+  // can aim farther. Don't target through a vehicle or linked portal.
+  const eye=targetEye(),direction=cameraDirection(),reach=creative?CREATIVE_BUILD_DRAG_REACH:7;
+  const moved=Math.hypot(...eye.map((v,i)=>v-lineDrag.eye[i]))>.15||direction.reduce((n,v,i)=>n+v*lineDrag.direction[i],0)<.99995;
+  // Once the drag actually moves, ignore grass/flowers/pebbles along the ray.
+  // A short click still places exactly at the originally selected cell.
+  const hit=moved?(aimedBlock(reach,true)??aimedBlock(reach)):null;
+  const portal=moved&&(currentTarget?.portal||linkedPortalRay(eye,direction,Math.min(reach,hit?.distance??reach)));
+  let end=!moved?[start[0],start[1]+lineDrag.heightOffset,start[2]]:null;
+  if(hit&&!hit.platform&&!hit.portal&&!portal){
+    const direct=mergeSlab(item,getBlock(hit.x,hit.y,hit.z)?.type,hit.normal);
+    const mergeHere=direct&&mergePlacedSlab(item,getBlock(hit.x,hit.y,hit.z)?.type,lineDrag.half??placementHalf(lineDrag.contact?.normal,lineDrag.contact?.hitY??.5));
+    const spot=isReplaceableCover(getBlock(hit.x,hit.y,hit.z)?.type)||mergeHere?hit:hit.previous;
     if(spot)end=[spot.x,spot.y+lineDrag.heightOffset,spot.z];
   }
-  const data=planBuildDrag(start,end,(x,y,z)=>buildDragCellAllowed(x,y,z,item),
-    (x,y,z)=>blockIntersectsPlayer(x,y,z,item));
-  const count=mode==='creative'?Infinity:survival.slots[selectedSlot]?.count??0;
-    const rows=buildingShape(item)?buildingDragRows(data.cells,item,lineDrag):null;
-  return {...data,item,count,rows,short:count<data.cells.length};
+  const idAt=(x,y,z)=>dragBlockType(item,lineDrag,x,y,z);
+  const data=planBuildDrag(start,end,(x,y,z)=>buildDragCellAllowed(x,y,z,idAt(x,y,z)),
+    (x,y,z)=>{
+      const id=idAt(x,y,z),old=getBlock(x,y,z);
+      // Preserve occupied construction and the player's space. A compatible
+      // opposite slab and replaceable ground cover remain valid destinations.
+      return blockIntersectsPlayer(x,y,z,id)||!!old&&!isReplaceableCover(old.type)&&old.type!=='water'&&!mergeDestinationAllowed(x,y,z,id);
+    },{sideLimit:lineDrag.sideLimit,volumeLimit:lineDrag.volumeLimit});
+  const count=creative?Infinity:survival.slots[selectedSlot]?.count??0;
+  const rows=buildingShape(item)?buildingDragRows(data.cells,item,lineDrag):null;
+  return {...data,item,count,rows,sideLimit:lineDrag.sideLimit,short:count<data.cells.length};
 }
 function refreshBuildGuide(){
   if(!lineDrag)return null;
@@ -13263,8 +13300,8 @@ function refreshBuildGuide(){
   const n=p.cells.length;
   const size=p.width?p.width+' × '+p.height+' × '+p.depth+' / ':'';
   const label=p.reason?size+p.reason:((p.volume>1?size:'')+n+' block'+(n===1?'':'s')+
-    (p.skipped?' / '+p.skipped+' left clear':'')+(Number.isFinite(p.count)?' / '+p.count+' in hand':'')+
-    (p.short?' / Need more blocks':p.limited?' / Limit '+BUILD_LINE_LIMIT+' per side':' / Scroll for height · Release to place'));
+    (p.skipped?' / '+p.skipped+' skipped':'')+(Number.isFinite(p.count)?' / '+p.count+' in hand':'')+
+    (p.short?' / Need more blocks':p.limited?' / Limit '+p.sideLimit+' per side':' / Scroll for height · Release to place'));
   if(lineHud.firstElementChild.textContent!==label)lineHud.firstElementChild.textContent=label;
   return hudVisible?p:null;
 }
@@ -13273,7 +13310,7 @@ function finishBuildDrag(){
   updateTarget();const p=currentLine();cancelBuildLine();
   if(!p)return true;
   if(p.reason||p.short){showToast(p.reason||'Not enough blocks in hand');return true;}
-  if(!p.cells.length){if(p.skipped)showToast('Your space was left clear');return true;}
+  if(!p.cells.length){if(p.skipped)showToast('No empty placement cells');return true;}
   if(mode==='survival'&&!spendFromHand(selectedSlot,p.item,p.cells.length))return true;
   for(const row of p.rows??p.cells.map(pos=>[...pos,p.item]))setEditedBlock(...row);
   handSwingStart=worldTime;handAction='place';offhandSwing=false;queuedSword=null;
@@ -13283,9 +13320,9 @@ function finishBuildDrag(){
 function buildingDragRows(cells,item,drag){
   const pending=new Map(),key=(x,y,z)=>[x,y,z].join(',');
   const read=(x,y,z)=>pending.get(key(x,y,z))??world.getMeshType(x,y,z);
-  const shape=buildingShape(item),top=placementHalf(drag.contact?.normal,drag.contact?.hitY??.5)==='top';
+  const shape=buildingShape(item);
   for(const [x,y,z] of cells){
-    const id=shape.kind==='slab'?slabPlacement(item,top?'top':'bottom'):stairPlacement(item,drag.yaw,top);
+    const id=dragBlockType(item,drag,x,y,z);
     pending.set(key(x,y,z),id);
   }
   if(shape.kind==='stairs'){
@@ -13339,22 +13376,21 @@ function drawBuildingGuide(rows,projection,view,ox,oz,invalid=false){
   gl.cullFace(oldCull);gl.frontFace(oldFront);if(cull)gl.enable(gl.CULL_FACE);
   gl.depthMask(depthWrite);if(!blend)gl.disable(gl.BLEND);
 }let buildingGuideCount=0;
-function drawBuildingPlacement(projection,view,ox,oz){
+function drawBuildingPlacement(projection,view,ox,oz,drag){
   if(!started||!playing||!hudVisible||debugFlight||liveWorldMenu())return;
-  const drag=refreshBuildGuide();
   if(drag?.rows){drawBuildingGuide(drag.rows,projection,view,ox,oz,!!drag.reason||drag.short);return;}
   if(lineDrag)return;
   const item=selectedVisual(),hit=currentTarget;
   if(!buildingShape(item)||!hit||hit.platform||hit.portal||currentMob||currentWild)return;
   const combined=mergeSlab(item,getBlock(hit.x,hit.y,hit.z)?.type,hit.normal);
-  if(combined){drawBuildingGuide([[hit.x,hit.y,hit.z,combined]],projection,view,ox,oz);return;}
+  if(combined){drawBuildingGuide([[hit.x,hit.y,hit.z,combined]],projection,view,ox,oz,!buildDragCellAllowed(hit.x,hit.y,hit.z,combined)||blockIntersectsPlayer(hit.x,hit.y,hit.z,combined));return;}
   const spot=isReplaceableCover(getBlock(hit.x,hit.y,hit.z)?.type)?hit:hit.previous;
   if(!spot||!inBuildRange(spot.y))return;
   const rows=placedBlockRows(spot.x,spot.y,spot.z,item,player.yaw,player.sneaking,[hit.x,hit.y,hit.z],hit);
-  drawBuildingGuide(rows,projection,view,ox,oz,!buildDragCellAllowed(spot.x,spot.y,spot.z,item));
+  drawBuildingGuide(rows,projection,view,ox,oz,!buildDragCellAllowed(spot.x,spot.y,spot.z,rows[0][3])||blockIntersectsPlayer(spot.x,spot.y,spot.z,rows[0][3]));
 }
-function drawBuildLineGuide(projection,view,ox,oz){
-  const p=refreshBuildGuide();if(!p?.cells.length||!lineGuideBuffer||p.rows)return;
+function drawBuildLineGuide(projection,view,ox,oz,p){
+  if(!p?.cells.length||!lineGuideBuffer||p.rows)return;
   gl.useProgram(lineProgram);gl.bindBuffer(gl.ARRAY_BUFFER,lineGuideBuffer);
   const key=p.cells.map(q=>q.join(',')).join('/')+'@'+ox+','+oz;
   if(lineDrawKey!==key){lineDrawKey=key;gl.bufferData(gl.ARRAY_BUFFER,oreWireVertices(p.cells,ox,oz),gl.DYNAMIC_DRAW);}
@@ -14260,6 +14296,9 @@ function placeSelected(drag=false) {
     const hit=getBlock(currentTarget.x,currentTarget.y,currentTarget.z);
     const combined=buildingShape(item)&&mergeSlab(item,hit?.type,currentTarget.normal);
     if(combined){
+      const {x,y,z}=currentTarget;
+      if((!remote&&!buildDragCellAllowed(x,y,z,combined))||!canRoomCoreEdit(x,y,z,combined)||blockIntersectsPlayer(x,y,z,combined))continue;
+      if(!remote&&drag&&hand===selectedSlot&&startBuildDrag(x,y,z,item,currentTarget,buildingShape(hit.type).half==='bottom'?'top':'bottom'))return;
       if(mode==='survival'&&!spendFromHand(hand,item))continue;
       if(setEditedBlock(currentTarget.x,currentTarget.y,currentTarget.z,combined)){
         swing();if(mode==='survival')queueSave(false);foley.play('place',item);return;
@@ -14297,12 +14336,13 @@ function placeSelected(drag=false) {
     }
     if(!remote&&drag&&hand===selectedSlot&&startBuildDrag(x,y,z,item))return;
     const stackAt=getBlock(x,y,z);
-    if(stackAt&&!isReplaceableCover(stackAt.type)&&(stackAt.type!=='water'||source&&!stackAt.strength)||!source&&!plant&&blockIntersectsPlayer(x,y,z))continue;
+    const rows=placedBlockRows(x,y,z,item,yaw,player.sneaking,[currentTarget.x,currentTarget.y,currentTarget.z]);
+    const placedId=rows[0]?.[3]??item;
+    if(stackAt&&!isReplaceableCover(stackAt.type)&&(stackAt.type!=='water'||source&&!stackAt.strength)&&!mergeDestinationAllowed(x,y,z,placedId)||!source&&!plant&&blockIntersectsPlayer(x,y,z,placedId))continue;
     if(Object.hasOwn(FORESTRY_SAPLINGS,item)&&!canPlantSapling(getBlock(x,y-1,z)?.type)){showToast('Plant saplings on soil');continue;}
     if(plant&&!solidBlock(getBlock(x,y-1,z))){showToast('Needs solid ground');continue;}
     if(item==='torch'&&!solidBlock(getBlock(x,y-1,z))){showToast('Place the torch on solid ground');continue;}
     if(mode==='survival'&&!spendFromHand(hand,item))continue;
-    const rows=placedBlockRows(x,y,z,item,yaw,player.sneaking,[currentTarget.x,currentTarget.y,currentTarget.z]);
     for(const row of rows)setEditedBlock(...row);
     swing();
     if(mode==='survival')queueSave(false);
@@ -15401,7 +15441,7 @@ function installControls() {
   window.addEventListener('wheel', (event) => {
     if(lineDrag&&buildDragReady()&&event.deltaY){
       event.preventDefault();
-      lineDrag.heightOffset=Math.max(1-BUILD_LINE_LIMIT,Math.min(BUILD_LINE_LIMIT-1,lineDrag.heightOffset-Math.sign(event.deltaY)));
+      lineDrag.heightOffset=Math.max(1-lineDrag.sideLimit,Math.min(lineDrag.sideLimit-1,lineDrag.heightOffset-Math.sign(event.deltaY)));
       updateTarget();refreshBuildGuide();return;
     }
     if (!started || worldMap?.isOpen || gameChat?.isOpen || isDead() || !ui.inventory.hidden || !ui.pause.hidden) return;
@@ -15880,7 +15920,7 @@ function applyVerifiedRoomEdit(peer,v,notice){
   if(!material||material.internal||item==='bedrock'||mode==='survival'&&!placeableBlock(item))return;
   const combined=mergeSlab(item,hit,struckContact?.normal);
   if(combined){
-    return setEditedBlock(x,y,z,combined)?{spent:true}:null;
+    return !occupied(x,y,z,combined)&&setEditedBlock(x,y,z,combined)?{spent:true}:null;
   }
   const overCover=isReplaceableCover(hit);
   if(!overCover&&(!Array.isArray(dest)||dest.length!==3||!validRoomCell(...dest)||Math.abs(dest[0]-x)+Math.abs(dest[1]-y)+Math.abs(dest[2]-z)!==1))return;
@@ -15896,7 +15936,9 @@ function applyVerifiedRoomEdit(peer,v,notice){
   }else{
     const yaw=rigPart(item)===RIG_WHEEL&&aim&&Math.hypot(aim[3],aim[5])>.0001?Math.atan2(aim[3],-aim[5]):peer.yaw;
     const rows=placedBlockRows(a,b,c,item,yaw,sneaking===true,[x,y,z],struckContact),block=rows[0]?.[3]??item;
-    const replaceable=!existing||existing==='water'||isReplaceableCover(existing);
+    const existingShape=buildingShape(existing),placedShape=buildingShape(block);
+    const merge=existingShape?.kind==='slab'&&existingShape.half!=='double'&&placedShape?.kind==='slab'&&placedShape.half==='double'&&existingShape.base===placedShape.base;
+    const replaceable=!existing||existing==='water'||isReplaceableCover(existing)||merge;
     if(replaceable&&(material.plant||item==='water'||!occupied(a,b,c,block))&&(!(material.plant||item==='torch')||ground(a,b,c))&&
       (!Object.hasOwn(FORESTRY_SAPLINGS,item)||canPlantSapling(get(a,b-1,c)))){
       if(rows.every(row=>canRoomCoreEdit(...row))&&rows.every(row=>setEditedBlock(...row))){

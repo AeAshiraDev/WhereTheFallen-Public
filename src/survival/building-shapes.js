@@ -50,7 +50,7 @@ function makeBoxes(id){
  }
  const cells=new Set();
  const forward=(x,z)=>s.dir===0?z===0:s.dir===1?x===1:s.dir===2?z===1:x===0;
- 
+
  const onLeft=(x,z)=>s.dir===0?x===0:s.dir===1?z===0:s.dir===2?x===1:z===1;
  for(let x=0;x<2;x++)for(let z=0;z<2;z++){
   const f=forward(x,z),l=onLeft(x,z);
@@ -91,6 +91,13 @@ export function mergeSlab(item,existing,normal){
  if(a?.kind!=='slab'||b?.kind!=='slab'||a.base!==b.base||b.half==='double')return null;
  if(b.half==='bottom'&&normal?.[1]!==1||b.half==='top'&&normal?.[1]!==-1)return null;
  return slabId(a.base,'double');
+}
+// The adjacent destination may already contain the opposite slab half.
+// This is distinct from clicking the exposed top/bottom face of a slab.
+export function mergePlacedSlab(item,existing,half){
+ const a=byId.get(item),b=byId.get(existing);
+ return a?.kind==='slab'&&b?.kind==='slab'&&a.base===b.base&&b.half!=='double'&&
+  (half==='top'&&b.half==='bottom'||half==='bottom'&&b.half==='top')?slabId(a.base,'double'):null;
 }
 export function placementHalf(normal,hitY){
  return normal?.[1]===-1||normal?.[1]!==1&&hitY>.5?'top':'bottom';

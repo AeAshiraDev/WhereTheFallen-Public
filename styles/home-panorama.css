@@ -89,3 +89,26 @@ body.azure-ui.field-journal #intro-panel:is(:not([data-title-page]),[data-title-
 #title-world-spin[data-dragging=true]{cursor:grabbing}
 #title-world-spin:focus-visible{outline:2px solid #efd18f; outline-offset:-2px; border-radius:.35rem}
 #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > :is(#title-navigation,.title-avatar,.title-patches){z-index:1}
+
+/* The supplied transparent wordmark replaces the text heading and compass.
+   Crop only the empty image margins in the layout, retaining the original PNG. */
+body.azure-ui.field-journal #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #intro-title{
+  width:min(42rem,calc(100% - 2 * var(--home-gutter)),70dvh);
+  max-width:100%; min-width:0; margin-bottom:0;
+  line-height:0; text-shadow:none!important; pointer-events:none;
+}
+#intro-panel #intro-title:has(.title-logo)::before{content:none}
+#intro-panel #intro-title > .title-logo{
+  display:block; width:100%; height:auto; aspect-ratio:2.65;
+  object-fit:cover; object-position:center; user-select:none;
+}
+@media(max-width:680px){
+  body.azure-ui.field-journal #intro-panel.intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #intro-title{
+    width:min(100%,30rem,90dvh); margin:0;
+  }
+}
+@media(max-height:460px) and (min-width:681px){
+  body.azure-ui.field-journal #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #intro-title{
+    width:min(100%,83dvh); margin-top:.5rem;
+  }
+}
