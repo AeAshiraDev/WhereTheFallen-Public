@@ -4,6 +4,21 @@ Explore, build, and survive in a voxel world that runs in your browser.
 
 The game is still a work in progress. The character models were made by hand, without AI, using Customizable Player Models (CPM), a Minecraft mod. The bundled CPM viewer includes its [MIT license](vendor/cpm-native/LICENSE.txt).
 
+## Features
+
+- **Open world** – Procedurally generated terrain, biomes, caves, floating islands, and ruins to explore.
+- **Survival & Creative** – Mining, crafting, farming, building, equipment, and skill progression.
+- **Combat & movement** – First- and third-person gameplay, dodging, parrying, wall climbing, and grappling hooks.
+- **Vehicles** – Build and drive your own cars, aircraft, and submarines using blocks and vehicle cores.
+- **Portals** – Build linked portals and see through them in real time.
+- **NPC workers** – Assign companions to gather resources, craft tools, and deliver items to storage.
+- **Living world** – Falling trees, wildlife, strange creatures, changing weather, and seasons.
+- **Character customization** – Minecraft skins and custom animated CPM models.
+- **Multiplayer** – WebRTC peer-to-peer rooms, text chat, and proximity voice chat.
+- **Graphics & controls** – WebGL rendering, distant terrain LOD, adjustable graphics, and touch controls for mobile.
+
+The game is still very much a work in progress. Combat, movement, and NPC behavior are especially buggy and need a lot more work. Don't expect too much from the game just yet. I'm still experimenting, fixing things, and playtesting as I go.
+
 ## Screenshots
 
 [![Title screen with the player character standing in the world](docs/screenshots/title-screen.png)](docs/screenshots/title-screen.png)
@@ -24,15 +39,21 @@ The game is still a work in progress. The character models were made by hand, wi
 
 </details>
 
-## Run it locally
+## Getting started
 
-The repo includes a browser build. From the project folder, run:
+You can run the game using any web server that supports PHP 8.x and PDO SQLite, such as XAMPP, UwAmp, Apache, or Nginx with PHP-FPM.
 
-```sh
-php -S 127.0.0.1:8000 -t .
-```
+1. Download or clone this repository.
+2. Place the project in your web server's document root (or a subdirectory).
+3. Make sure the `pdo_sqlite` extension is enabled.
+4. Start your web server and open the game in your browser.
 
-Open [localhost:8000](http://127.0.0.1:8000/). The multiplayer lobby needs PHP with SQLite support. If you edit the client code, run `npm install` and `npm run build`.
+The repository already includes a browser build, so Node.js and npm are not required to play. If you modify the client source, run `npm install` and `npm run build`.
+
+For multiplayer, the lobby needs a writable SQLite storage directory outside the web root. The public build uses STUN without TURN, so some network connections may not work. HTTPS is recommended for hosting and required for microphone access outside localhost.
+
+### Development tools
+
+Asset Studio and related editing tools are included for local development, not for public gameplay. Before deploying a public server, remove or block access to the development-only editing and publishing endpoints (`asset-studio.php`, `sound-studio.php`, and `mob-art-publish.php`) to avoid unauthorized changes to game assets. Hiding a menu button alone is not enough. If you use a server other than Apache, apply equivalent access restrictions instead of relying on the included `.htaccess`.
 
 [คู่มือภาษาไทย](README-TH.md)
-
