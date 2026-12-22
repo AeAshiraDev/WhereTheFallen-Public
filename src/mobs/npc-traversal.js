@@ -44,32 +44,35 @@ export function createPlayerNpcNavigation(world){
     }
     return true;
   }
-  function extras(a,visit,{range},allowClimb=true) {
-    const x=Math.floor(a.x),z=Math.floor(a.z),wetFrom=wet(a),wallFrom=wall(a);
+    function extras(a,visit,{range},allowClimb=true){
+    const isStand=stand,isWet=wet,findWall=wall,isClear=clear;
+    const x=Math.floor(a.x),z=Math.floor(a.z),wetFrom=isWet(a),wallFrom=allowClimb&&!wetFrom?findWall(a):null;
+    let standFrom;
     function add(dx,dy,dz,action,valid,cost){
       const q={x:dx?x+dx+.5:a.x,y:a.y+dy,z:dz?z+dz+.5:a.z,action};
-      if(!range(q)||!clear(q)||!valid(q)||!swept(a,q))return;
+      if(!range(q)||!isClear(q)||!valid(q)||!swept(a,q))return;
       visit(q,cost);
     }
     if(wetFrom){
-      for(const dy of [1,-1])add(0,dy,0,'swim',wet,1.7);
+      for(const dy of [1,-1])add(0,dy,0,'swim',isWet,1.7);
     }else if(wallFrom&&allowClimb){
-      for(const dy of [1,-1])add(0,dy,0,'climb',p=>stand(p)||!!wall(p),1.9);
+      for(const dy of [1,-1])add(0,dy,0,'climb',p=>isStand(p)||!!findWall(p),1.9);
     }
     for(const [dx,dz] of axes){
-      const q={x:x+dx+.5,y:a.y,z:z+dz+.5};
-      if(wetFrom||wet(q)){
-        add(dx,0,dz,'swim',p=>wet(p)||stand(p),1.45);
-        if(wetFrom)add(dx,1,dz,'swim',stand,2.1);
+      const q={x:x+dx+.5,y:a.y,z:z+dz+.5},wetTo=isWet(q);
+      if(wetFrom||wetTo){
+        add(dx,0,dz,'swim',p=>isWet(p)||isStand(p),1.45);
+        if(wetFrom)add(dx,1,dz,'swim',isStand,2.1);
       }
-      if(!wetFrom&&stand(a)&&!stand(q)&&clear(q)&&!wet(q))
-        add(2*dx,0,2*dz,'jump',p=>stand(p)&&!wet(p),2.5);
-      if(allowClimb&&wallFrom&&!wetFrom&&solid(x+dx,Math.floor(a.y+.22),z+dz))add(dx,1,dz,'mount',stand,2);
-      if(allowClimb&&wallFrom&&!stand(a)&&!wetFrom)
-        add(dx,0,dz,'climb',p=>stand(p)||!!wall(p),2);
+      if(!wetFrom&&(standFrom??=isStand(a))&&!isStand(q)&&isClear(q)&&!wetTo)
+        add(2*dx,0,2*dz,'jump',p=>isStand(p)&&!isWet(p),2.5);
+      if(allowClimb&&wallFrom&&!wetFrom&&solid(x+dx,Math.floor(a.y+.22),z+dz))add(dx,1,dz,'mount',isStand,2);
+      if(allowClimb&&wallFrom&&!(standFrom??=isStand(a))&&!wetFrom)
+        add(dx,0,dz,'climb',p=>isStand(p)||!!findWall(p),2);
     }
   }
-  function fallback(m,target){
+
+function fallback(m,target){
     if(!edit||!stand(m)||wet(m))return null;
     const x=Math.floor(m.x),y=Math.floor(m.y+.01),z=Math.floor(m.z),score=p=>distance(p,target)+Math.abs(p.y-target.y)*1.25;
     const candidates=[];

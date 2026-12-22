@@ -1,3 +1,4 @@
+import {bindSkinGallery} from '../ui/skin-gallery-bridge.js?v=1';
 import {mineSteps} from '../mobs/npc-mine.js?v=2';
 import { bindWorldTopbar as wgBindWorldTopbar } from "../ui/world-topbar.js?v=topbar2";
 import {createCreativePack} from '../ui/creative-pack.js?v=slots45';
@@ -58,9 +59,9 @@ import {WORLD_LIST_KEY,readSlots,newSlot,removeSlot,slotKey} from '../world/worl
 import {worldCardKeys,saveWorldCard,makeWorldCardImage} from '../world/world-card.js?v=2';
 import { makeNightMobs, MOB_HEIGHT, NIGHT_MOB_NAME, NIGHT_MOB_HP, DAY_MOB_NAME, DAY_MOB_HP } from '../mobs/night-mobs.js?v=bramble1-gear1-skyposes1-mobground1-mobpath2-daystrike1';
 import { createMobNavigation } from '../mobs/mob-navigation.js?v=player-npc1';
-import { createPlayerNpcNavigation,NPC_NAV_SPEC } from '../mobs/npc-traversal.js?v=clearstock1-escape1-groundwork1-anglelock1-flow1-stackroute1';
+import { createPlayerNpcNavigation,NPC_NAV_SPEC } from '../mobs/npc-traversal.js?v=clearstock1-escape1-groundwork1-anglelock1-flow1-stackroute1-navprobe1';
 import { createNpcFetch } from '../mobs/npc-fetch.js?v=npc-fetch1';
-import { bagAdd,acceptsStock,npcColony,createNpcColony,npcCargoFilter,validStockPriority,stockPriorityRank,exactStockId,listStockIds,validStockFilter,validOreTarget,validWoodTarget,validWorkRadius,inWorkArea,validDeliveryGoal,validGatherList,npcGatherProducts,npcCanGatherBlock,npcCraftProducts,validCraftProduct,npcWorkDetail,npcRecipePreview,npcBatchSize,npcCraftGoal,isNpcStationProduct } from '../mobs/npc-colony.js?v=batchscope1-logging5-survey3-supply1-near1-groundwork1-treeclear1-settle2-workpose1-stonecraft1-unblock2-stoneboot2-anglelock1-woodfaces2-loosetimber1-workerloot1-nearscan2-haul24-flow1-woodaim1-pileprogress1-stackroute1-pileid2';
+import { bagAdd,acceptsStock,npcColony,createNpcColony,npcCargoFilter,validStockPriority,stockPriorityRank,exactStockId,listStockIds,validStockFilter,validOreTarget,validWoodTarget,validWorkRadius,inWorkArea,validDeliveryGoal,validGatherList,npcGatherProducts,npcCanGatherBlock,npcCraftProducts,validCraftProduct,npcWorkDetail,npcRecipePreview,npcBatchSize,npcCraftGoal,isNpcStationProduct } from '../mobs/npc-colony.js?v=batchscope1-logging5-survey3-supply1-near1-groundwork1-treeclear1-settle2-workpose1-stonecraft1-unblock2-stoneboot2-anglelock1-woodfaces2-loosetimber1-workerloot1-nearscan2-haul24-flow1-woodaim1-pileprogress1-stackroute1-pileid2-angleprobe1';
 import { createNpcWork } from '../mobs/npc-work.js?v=2-treeclear1-settle2-settle2-workpose1-stonecraft1-unblock2-stoneboot2';
 import { createNpcMenu } from '../ui/npc-menu.js?v=batchscope4-survey3-supply1-npcbag2';
 import {companionName,parseCompanionName} from '../mobs/npc-name.js?v=1';
@@ -224,6 +225,7 @@ import {makeVisualRope} from '../render/visual-rope.js?v=1';
 
 const canvas = document.querySelector('#game');
 const glParams=new URLSearchParams(location.search);
+const meshQueueLegacy=glParams.get('meshQueue')==='legacy';
 const workloadProfile=glParams.get('perf');
 if(workloadProfile==='cpu'||workloadProfile==='workload'){
   // CPU-first keeps the faster assembly and exact shadow-cache paths.
@@ -444,7 +446,7 @@ function publishRigWorld(rows){
 }
 
 let remoteAvatars,roomNameLayer,sharedLibraryModel=null;
-function syncRoomAppearance(){roomWorld?.setAppearance(sharedLibraryModel,modelAnimation>=0?modelAnimation:modelPose,wornSkin?.ref??null); }
+function syncRoomAppearance(){roomWorld?.setAppearance(sharedLibraryModel,modelAnimation>=0?modelAnimation:modelPose,wornSkin?.ref?.startsWith('local:')?null:(wornSkin?.ref??null)); }
 let wornSkin=null,skinRenderer=null,skinApplyRevision=0,vanillaModelRenderer=null;
 const inRoomSave=()=>activeWorld?.id?.startsWith('room:')===true;
 const gameStorage={
@@ -951,14 +953,8 @@ function npcWoodSight(m,p){
   return (Math.abs(m.x-x-.5)>.5&&(test(f,.76,.25)||test(f,.76,.75)))||
     (Math.abs(m.z-z-.5)>.5&&(test(.25,.76,g)||test(.75,.76,g)))||(eyeY>y+1&&test(.5,.96,.5));
 }
-function npcCanHarvest(m,p,type,actor=m){
-  if(!actor||typeof actor!=='object')actor=m;
+function npcHarvestSurroundings(p,wood,settled,actor){
   const {x,y,z}=p;
-  // Never plan to stand on the same log that will be removed.
-  if(type.endsWith('_log')&&Math.floor(m.x)===x&&Math.floor(m.z)===z&&m.y>=y+.8)return false;
-  const wood=type.endsWith('_log'),settled=wood&&npcTimber(x,y,z),pose=settled?npcTimberWorkPose(p):null;
-  if(getBlock(x,y,z)?.type!==type||!pose&&(Math.hypot(x+.5-m.x,z+.5-m.z)>1.65||Math.abs(y-m.y)>1.1)||
-    [...playerNpcs,player].some(a=>a!==m&&Math.floor(a.x)===x&&Math.floor(a.z)===z&&a.y>=y+.95&&a.y<y+2.3))return false;
   for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(let dy=-1;dy<=2;dy++){
     const a=x+dx,b=y+dy,c=z+dz;
     if(!world.loaded(a,c))return false;
@@ -973,6 +969,22 @@ function npcCanHarvest(m,p,type,actor=m){
       if(!settled||dx===0&&dz===0&&dy>0&&solidBlock(neighbor)&&!saplingForLeaf(neighbor.type))return false;
     }
   }
+  return true;
+}
+function npcCanHarvest(m,p,type,actor=m,probe=null){
+  if(!actor||typeof actor!=='object')actor=m;
+  const {x,y,z}=p;
+  // Never plan to stand on the same log that will be removed.
+  if(type.endsWith('_log')&&Math.floor(m.x)===x&&Math.floor(m.z)===z&&m.y>=y+.8)return false;
+  const wood=type.endsWith('_log'),settled=wood&&npcTimber(x,y,z),pose=settled?npcTimberWorkPose(p):null;
+  if(getBlock(x,y,z)?.type!==type||!pose&&(Math.hypot(x+.5-m.x,z+.5-m.z)>1.65||Math.abs(y-m.y)>1.1)||
+    [...playerNpcs,player].some(a=>a!==m&&Math.floor(a.x)===x&&Math.floor(a.z)===z&&a.y>=y+.95&&a.y<y+2.3))return false;
+  // Candidates in a single synchronous angle search share target surroundings.
+  // Recheck on every later search and every real harvest action.
+  if(probe){
+    if(probe.clear===undefined)probe.clear=npcHarvestSurroundings(p,wood,settled,actor);
+    if(!probe.clear)return false;
+  }else if(!npcHarvestSurroundings(p,wood,settled,actor))return false;
   const hit=pose?npcTimberAim(m,p,pose):null;
   if(!(pose?hit:type.endsWith('_log')?npcWoodSight(m,p):mobSight(m.x,m.y+1.23,m.z,x+.5,y+.5,z+.5,p)))return false;
   if(actor===m)m.npcWoodHit=hit?{key:npcCellKey(p),hit}:null;
@@ -1431,7 +1443,8 @@ const colonyAI=createNpcColony({
     const hit=m.npcWoodHit;if(hit?.key!==npcCellKey(p))return false;
     m.yaw=Math.atan2(hit.hit[0]-m.x,m.z-hit.hit[2]);return true;
   },
-  canHarvest:npcCanHarvest,timberReady:npcTimberReady,
+  canHarvest:npcCanHarvest,
+  harvestProbe:(p,type,actor)=>{const probe={};return q=>npcCanHarvest(q,p,type,actor,probe);},timberReady:npcTimberReady,
   deferTimber(m,job,now){
     m.timberDeferred??=new Map();
     for(const [k,until] of m.timberDeferred)if(until<=now)m.timberDeferred.delete(k);
@@ -3941,7 +3954,7 @@ function clearChunks(){
   automaticDoors.reset();nextAutoDoorTick=0;autoPlayerSince.clear();
   clearStationDisplays();doorSwings.clear();chestLids.clear();activeChestLids=[];chestMenuSound=false;for(const buffer of movingDoorBuffers.values())releaseWorldBuffer(buffer);movingDoorBuffers.clear();
   for(const c of world.chunks.values())disposeChunk(c);
-  world.chunks.clear();
+  world.clearLoadedChunks();
   for(const c of retiringTerrain.values())disposeChunk(c);retiringTerrain.clear();
   terrainVista?.clear();
   lastChunkWindow='';nextWaterTick=nextLavaTick=nextLavaSave=nextHeatDamage=0;
@@ -4172,7 +4185,7 @@ function publishMeshEdits(){
     pendingMeshEdits.delete(group);
   }
 }
-function rebuildNearbyChunks(limit,candidates=world.chunks.values(),budgetMs=4){
+function rebuildNearbyChunks(limit,candidates=meshQueueLegacy?world.chunks.values():world.meshCandidates(),budgetMs=4){
   const deadline=performance.now()+budgetMs;
   const focus=rigPick?.camera??player,x=chunkCoord(focus.x),z=chunkCoord(focus.z);
   const distance=c=>(c.cx-x)**2+(c.cz-z)**2;
@@ -4236,7 +4249,7 @@ function queueIdleMeshes(backlog){
     if(budget<.65)return;
     const startedAt=measureFrame?performance.now():0;
     const uploadBefore=frameCosts.upload;
-    rebuildNearbyChunks(2,world.chunks.values(),budget);
+    rebuildNearbyChunks(2,undefined,budget);
     if(measureFrame)meshMs=Math.max(meshMs,performance.now()-startedAt-(frameCosts.upload-uploadBefore));
   });
 }
@@ -6089,7 +6102,7 @@ async function refreshArtOverrides(){
       await createAtlas();
       heldRenderer?.invalidate();vertexBindingsStale=true;
       terrainVista?.clear();
-      for(const chunk of world.chunks.values()){chunk.dirty=true;chunk.meshEpoch=(chunk.meshEpoch??0)+1;}
+      for(const chunk of world.chunks.values()){chunk.dirty=true;chunk.meshEpoch=(chunk.meshEpoch??0)+1;world.syncMeshDirty(chunk);}
     }while(artInstallAgain);
   }catch(err){console.warn('Local art could not be refreshed',err);}
   finally{artInstallBusy=false;}
@@ -7775,7 +7788,7 @@ function* rebuildChunkMesh(chunk) {
   const group=meshEditGroups.get(chunk);
   if(group)group.chunks.set(chunk,stage);
   else{installChunkGeometry(chunk,stage);meshUrgent.delete(chunk);}
-  chunk.dirty=false;
+  chunk.dirty=false;world.syncMeshDirty(chunk);
 }
 function installChunkGeometry(chunk,{treeRanges,baseCount,doorBands,bounds,data,nearVertices,nearIndices,terrainSections,singleTerrainPass,epoch}){
   chunk.singleTerrainPass=singleTerrainPass;
@@ -7800,6 +7813,7 @@ function installChunkGeometry(chunk,{treeRanges,baseCount,doorBands,bounds,data,
       chunk.liquidDirty=false;chunk.meshReady=true;meshRevision++;
     }else chunk.liquidDirty=true;
   }else meshRevision++;
+  world.syncMeshDirty(chunk);
 }
 
 // Shared indices for fixed-order water quads; 0xffff is reserved in WebGL2.
@@ -7888,7 +7902,7 @@ function* rebuildLiquidMesh(chunk){
   if(liquid.length){chunk.waterBuffer??=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,chunk.waterBuffer);
     const data=new Float32Array(liquid);uploadChunkData(indexed&&!chunk.waterIndex?expandWaterQuads(data):data);}
   else if(chunk.waterBuffer){releaseWorldBuffer(chunk.waterBuffer);chunk.waterBuffer=null;}
-  chunk.liquidDirty=false;
+  chunk.liquidDirty=false;world.syncMeshDirty(chunk);
   if(!chunk.meshReady&&!chunk.dirty){chunk.meshReady=true;meshRevision++;}
 }
 
@@ -10015,6 +10029,7 @@ async function wearVanillaModel(file,{remember=true,skin=wornSkin}={}){
   }catch(error){if(revision===skinApplyRevision)setVanillaModelStatus(error.message||'Could not load the model.',true);}
 }
 function bindAvatarMenu(){
+  bindSkinGallery({wearSkin,setStatus:setSkinStatus});
   const vanillaFile=document.querySelector('#vanilla-model-file');
   document.querySelector('#vanilla-model-import').addEventListener('click',()=>vanillaFile.click());
   vanillaFile.addEventListener('change',()=>{const file=vanillaFile.files[0];vanillaFile.value='';if(file)void wearVanillaModel(file);});

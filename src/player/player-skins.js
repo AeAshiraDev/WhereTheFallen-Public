@@ -1,3 +1,4 @@
+import {readLocalSkin} from './local-skin-store.js?v=1';
 export const SKIN_PRESETS=Object.freeze({
   "wg1209": "Lobo uniformao",
   "wg2233": "Skin girl",
@@ -506,13 +507,13 @@ export const MINECRAFT_USERNAME=/^[A-Za-z0-9_]{1,16}$/;
 const HASH=/^[a-f0-9]{64}$/;
 const endpoint=new URL('../../minecraft-skin.php',import.meta.url);
 export function skinReference(v){
-  if(typeof v!=='string'||v.length>70)return null;
+  if(typeof v!=='string'||v.length>72)return null;
   if(Object.hasOwn(SKIN_PRESETS,v))return v;
   const [kind,hash,fit,...extra]=v.split(':');
-  return !extra.length&&kind==='mc'&&HASH.test(hash)&&['3','4'].includes(fit)?v:null;
+  return !extra.length&&['mc','local'].includes(kind)&&HASH.test(hash)&&['3','4'].includes(fit)?v:null;
 }
-export const skinIsSlim=ref=>ref?.startsWith('mc:')&&ref.endsWith(':3');
-export const skinLabel=ref=>SKIN_PRESETS[ref]??'Minecraft Java skin';
+export const skinIsSlim=ref=>(ref?.startsWith('mc:')||ref?.startsWith('local:'))&&ref.endsWith(':3');
+export const skinLabel=ref=>SKIN_PRESETS[ref]??(ref?.startsWith('local:')?'My Skin':'Minecraft Java skin');
 export function skinAsset(ref){
   if(!skinReference(ref))throw Error('Unsupported skin.');
   if(Object.hasOwn(SKIN_PRESETS,ref))return new URL('../../assets/explorer-'+ref+'.png?v=collection2',import.meta.url);
@@ -540,6 +541,7 @@ export async function findMinecraftSkin(name,signal){
 }
 const skinCache=new Map();
 export function fetchSkin(ref,signal){
+  if(ref?.startsWith('local:'))return readLocalSkin(ref);
   const asset=String(skinAsset(ref));
   if(!signal&&skinCache.has(asset))return skinCache.get(asset);
   const load=async()=>{

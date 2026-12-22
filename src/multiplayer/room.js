@@ -18,7 +18,8 @@ export function sanitizeAppearance(value){
  const {model,index,revision}=value;
  if(model!==null&&!sharedUpload(model)&&(typeof model!=='string'||model.length<5||model.length>180||model.startsWith('.')||/[\\/\x00-\x1f\x7f]/.test(model)||!/\.(cpmproject|cpmmodel)$/i.test(model)))return null;
  if(!Number.isSafeInteger(index)||index< -1||index>4095||!Number.isSafeInteger(revision)||revision<0||revision>0x7fffffff)return null;
- const skin=model===null?skinReference(value.skin):null;
+ const candidate=model===null?skinReference(value.skin):null;
+ const skin=candidate?.startsWith('local:')?null:candidate;
  return {model,index:model===null?-1:index,revision,...(skin?{skin}:null)};
 }
 export function sanitizeEquipment(value,isKnownItem){

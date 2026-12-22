@@ -1,0 +1,82 @@
+/* Shared typography. Keep the cinematic title and technical/debug readouts separate. */
+body.azure-ui{
+  --ui-family:system-ui,"Leelawadee UI","Segoe UI",sans-serif;
+  --ui-control:14px;
+  --ui-body:13px;
+  --ui-caption:12px;
+  --ui-heading:20px;
+  --ui-section:15px;
+  --ui-hud:12px;
+  --ui-alert:13px;
+  --azure-menu-family:var(--ui-family);
+  --azure-menu-type:var(--ui-control);
+}
+@media (pointer:coarse),(max-width:759px){
+  body.azure-ui{--ui-control:13px;--ui-body:12px;--ui-caption:11px;--ui-heading:18px;--ui-section:14px;--ui-hud:11px;--ui-alert:12px}
+}
+/* Panels and forms: one UI font, semantic sizing. Preserve icon-only buttons,
+   slot counts, the skill diagram, and the inventory's compact cell geometry. */
+.azure-ui :is(#intro-panel,#pause-panel,#help-panel,#avatar-dialog,#game-options-dialog,#world-map,#map-layout,#skills-panel,#expedition-journal,#waypoint-menu,#game-chat,#npc-order,#npc-work-menu,#cpm-animation-menu,#vehicle-preview,#wheel-setup,#rig-pick,#quick-wheel,#inventory-panel,#room-direct,#room-players-dialog,#world-editor,#world-import-dialog,#world-delete-confirm,#pause-multiplayer-dialog,#death-panel){
+  font-family:var(--ui-family);font-size:var(--ui-body);line-height:1.35
+}
+.azure-ui :is(#intro-panel,#pause-panel,#help-panel,#avatar-dialog,#game-options-dialog,#world-map,#map-layout,#skills-panel,#expedition-journal,#waypoint-menu,#game-chat,#npc-order,#cpm-animation-menu,#vehicle-preview,#wheel-setup,#rig-pick,#quick-wheel,#inventory-panel,#room-direct,#room-players-dialog,#world-editor,#world-import-dialog,#world-delete-confirm,#pause-multiplayer-dialog,#death-panel)
+  :is(h2,h3,h4,legend,label,input,select,textarea,summary,button,p,small,output,strong){
+  font-family:var(--ui-family);
+}
+.azure-ui :is(#intro-panel,#pause-panel,#help-panel,#avatar-dialog,#game-options-dialog,#world-map,#map-layout,#skills-panel,#expedition-journal,#waypoint-menu,#game-chat,#npc-order,#vehicle-preview,#wheel-setup,#room-direct,#room-players-dialog,#world-editor,#world-import-dialog,#world-delete-confirm,#pause-multiplayer-dialog,#death-panel)
+  :is(h2):not(#pause-title){font-size:var(--ui-heading)!important;line-height:1.25;letter-spacing:0}
+.azure-ui #inventory-panel #inventory-title{font-size:var(--ui-heading)!important;line-height:1.2}
+.azure-ui :is(#avatar-dialog,#game-options-dialog,#world-map,#skills-panel,#npc-order,#vehicle-preview,#world-editor,#room-direct)
+  :is(h3,legend){font-size:var(--ui-section)!important;line-height:1.25;letter-spacing:0}
+.azure-ui :is(#intro-panel,#pause-panel,#help-panel,#avatar-dialog,#game-options-dialog,#world-map,#map-layout,#npc-order,#waypoint-menu,#expedition-journal,#game-chat,#vehicle-preview,#room-direct,#room-players-dialog,#world-editor,#world-import-dialog,#world-delete-confirm,#pause-multiplayer-dialog)
+  :is(label,select,input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,output,p,.model-status,.world-create output){
+  font-size:var(--ui-body);line-height:1.35;letter-spacing:normal;min-width:0
+}
+.azure-ui :is(#intro-panel,#pause-panel,#help-panel,#avatar-dialog,#game-options-dialog,#world-map,#skills-panel,#npc-order,#vehicle-preview,#inventory-panel,#room-direct,#room-players-dialog,#world-editor,#world-import-dialog,#world-delete-confirm,#pause-multiplayer-dialog,#death-panel)
+  :is(button.secondary-button,button.primary-button,.wardrobe-tabs>button,.title-pane-footer>button,.options-basic>button,.options-shortcuts>button,footer>button,summary){
+  font-family:var(--ui-family)!important;font-size:var(--ui-control)!important;font-weight:650;line-height:1.25;letter-spacing:0
+}
+.azure-ui #avatar-dialog .skin-card{font-family:var(--ui-family);font-size:var(--ui-caption)!important;line-height:1.25}
+.azure-ui :is(#intro-panel,#pause-panel,#help-panel,#avatar-dialog,#game-options-dialog,#world-map,#map-layout,#skills-panel,#npc-order,#game-chat,#vehicle-preview,#room-direct,#room-players-dialog,#world-editor,#world-import-dialog,#world-delete-confirm,#pause-multiplayer-dialog)
+  :is(small,.model-status,.avatar-file-note,.fine-print,.pause-foot,.source-status,.map-kicker){
+  font-family:var(--ui-family);font-size:var(--ui-caption)!important;line-height:1.35;letter-spacing:normal
+}
+.azure-ui #inventory-panel :is(.sv-armor-label,.sv-craft-heading,.sv-book-heading,.sv-storage>h4,#inventory-avatar-panel h3,#inventory-stats h4,.cabinet-heading h3,.forge-work h3){
+  font-family:var(--ui-family);font-size:var(--ui-body)!important;line-height:1.25;letter-spacing:normal
+}
+.azure-ui #inventory-panel :is(.sv-muted,.sv-status,.sv-book-tip,.sv-book-empty,.inventory-summary,.inventory-footer,.sv-fallback){
+  font-family:var(--ui-family);font-size:var(--ui-caption)!important;line-height:1.25;letter-spacing:normal
+}
+/* On-screen status, warnings, and notices share the menu family and type scale.
+   Keep semantic warning colors and avoid adding blur or visual filters. */
+.azure-ui .game-shell :is(.top-notices .target-name,.top-notices .toast,#title-echo,#npc-danger,#npc-tracker,#npc-go,#room-net-notice,.shade-status,.torch-ward,#route-status,#waypoint-hud,#recipe-track-hud){
+  font-family:var(--ui-family);font-size:var(--ui-alert)!important;font-weight:600;line-height:1.35;letter-spacing:0
+}
+.azure-ui .top-notices :is(.target-name,.toast){
+  color:var(--fj-ink,#edf5ff);background:var(--menu-inset,#0c192c);border-color:var(--fj-line,#45617e);text-shadow:0 1px 2px #000;
+  white-space:normal;overflow-wrap:anywhere;text-overflow:clip;text-align:center;padding:4px 9px
+}
+.azure-ui:not(.touch-mode) .game-shell>.top-notices{width:min(40vw,380px)}
+.azure-ui .game-shell :is(#hud #world-clock,.world-chip,.coordinates,#mini-map header span,#mini-map #coordinates,.selected-name,.action-hint,.source-pill,.source-status,#rig-road-speed,#helm-hologram,#pace-meter,.view-button,.touch-menu-primary button,.touch-menu-secondary button){
+  font-family:var(--ui-family);font-size:var(--ui-hud)!important;font-weight:600;line-height:1.25;letter-spacing:0;font-variant-numeric:tabular-nums
+}
+.azure-ui .game-shell :is(.room-nametag,.npc-overhead-tag,#drop-counts>span){
+  font-family:var(--ui-family);font-size:var(--ui-hud);font-weight:650;line-height:1.25
+}
+.azure-ui .npc-overhead-tag small{font-family:var(--ui-family);font-size:var(--ui-caption)!important;line-height:1.25}
+.azure-ui .game-shell :is(.life-hud,.skill-meter b,#armor-hud .skill-meter){
+  font-family:var(--ui-family);font-variant-numeric:tabular-nums
+}
+.azure-ui .game-shell :is(kbd,.slot-num,.slot-count,.offhand-hud>span,.offhand-hud>small){
+  font-family:var(--ui-family);font-variant-numeric:tabular-nums
+}
+.azure-ui .game-shell .action-hint{gap:12px}
+.azure-ui #world-map :is(.map-kicker,footer,.map-actions strong),.azure-ui #skills-panel :is(.skill-node small,.skill-branch-heading small,[data-skill-tabs] small,[data-skill-level],[data-skill-slots],[data-skill-unlock],[data-skill-note],.skill-tooltip small){
+  font-family:var(--ui-family);font-size:var(--ui-caption)!important;line-height:1.25;letter-spacing:0
+}
+.azure-ui .game-chat-log p[data-chat-kind=command],.azure-ui .chat-suggestions button{font-family:ui-monospace,monospace}
+.azure-ui #debug-panel,.azure-ui #frame-graph{font-family:ui-monospace,monospace}
+/* Menu navigation must use the same control scale on both input modes. */
+body.azure-ui.world-topbar-ready{--azure-menu-type:var(--ui-control);--azure-menu-family:var(--ui-family)}
+.azure-ui #world-topbar button,.azure-ui #game-options-dialog :is(.options-basic,.options-shortcuts,footer) button{font-size:var(--ui-control)!important;font-family:var(--ui-family)!important}
+.azure-ui #world-topbar kbd{font-size:var(--ui-caption);font-family:var(--ui-family)}

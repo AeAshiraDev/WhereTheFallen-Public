@@ -9,7 +9,7 @@ const host = '127.0.0.1', port = Number(process.env.PORT || 4173);
 const root = dirname(fileURLToPath(import.meta.url));
 const names = ['steve','stone',...Object.keys(JSON.parse(readFileSync(join(root,'assets/skin-credits.json'),'utf8')).skins).map(ref=>'explorer-'+ref)];
 const allowed = new Set([
-  "styles/home-panorama.css", "src/ui/home-patch-notes.js", "patch-notes.txt",
+  "styles/ui-typography.css", "styles/home-panorama.css", "src/ui/home-patch-notes.js", "patch-notes.txt",
   "styles/field-journal.css",
   "styles/azure-expedition.css",
   "styles/world-topbar.css",
@@ -47,6 +47,7 @@ const allowed = new Set([
   "assets/art-pilot/prism-mote.bbmodel",
   "crowd.html",
   "index.html",
+  "skins.html", "styles/skin-gallery.css", "src/ui/skin-gallery.js", "src/ui/skin-gallery-bridge.js", "src/player/local-skin-store.js",
   "src/app/asset-studio.js",
   "src/app/crowd.js",
   "src/app/main.js",

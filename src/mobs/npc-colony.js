@@ -257,20 +257,20 @@ export function createNpcColony(world){
     m.colonyTask=null;m.colonyTarget=null;m.colonyHarvestMiss=false;m.colonyProbe=null;m.colonyRetry={};m.woodIssue=null;m.upgradePick=false;m.surveyRoutes=null;m.surveyProgress=null;m.mineRoute=null;m.mineExit=null;m.toolWoodScan=null;m.nearSurvey=null;m.supplyAfter=0;m.craftNeed=null;m.stationToPlace=null;m.colonySearch=null;m.colonyChunkSearch=null;m.colonySurveyDelay=null;m.colonyBootstrapChecked=null;m.colonyIntent=null;m.colonyAfter=0;m.colonyAvoid=null;m.colonyRepairAfter=0;reset(m);
   }
   function harvestAngles(m,p,type,kind,tools,extended=false){
-    const wood=kind==='wood',out=[];
-    if(wood&&world.safe(m)&&world.canHarvest(m,p,type,m,tools))out.push({x:m.x,y:m.y,z:m.z});
+    const wood=kind==='wood',out=[],canHarvest=world.harvestProbe?.(p,type,m,tools)??(q=>world.canHarvest(q,p,type,m,tools));
+    if(wood&&world.safe(m)&&canHarvest(m))out.push({x:m.x,y:m.y,z:m.z});
     for(const [dx,dz] of directions)for(const h of [0,-1,1]){
       const q={x:p.x+.5+dx,y:p.y+h+.001,z:p.z+.5+dz};
-      if(world.safe(q)&&world.canHarvest(q,p,type,m,tools))out.push(q);
+      if(world.safe(q)&&canHarvest(q))out.push(q);
     }
     if(wood&&(extended||!out.length))for(const [dx,dz] of timberAngles.slice(4))for(const h of [0,-1,1]){
       const q={x:p.x+.5+dx,y:p.y+h+.001,z:p.z+.5+dz};
-      if(world.safe(q)&&world.canHarvest(q,p,type,m,tools))out.push(q);
+      if(world.safe(q)&&canHarvest(q))out.push(q);
     }
     const lean=wood&&!out.length&&world.timberPoint?.(p);
     if(lean)for(const [dx,dz] of timberAngles)for(const h of [-1,-2,0,1]){
       const q={x:lean.x+dx,y:Math.floor(lean.y)+h+.001,z:lean.z+dz};
-      if(world.safe(q)&&world.canHarvest(q,p,type,m,tools))out.push(q);
+      if(world.safe(q)&&canHarvest(q))out.push(q);
     }
     return out.sort((a,b)=>distance(m,a)+Math.abs(m.y-a.y)*1.6-distance(m,b)-Math.abs(m.y-b.y)*1.6);
   }

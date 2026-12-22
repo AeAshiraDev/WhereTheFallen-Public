@@ -695,10 +695,10 @@ dialog::backdrop { background: #100a13b8; }
 #help-panel section.field-card h3 { margin-top: 0; }
 #title-echo {
   position: absolute;
-  top: max(10px, env(safe-area-inset-top));
+  bottom: calc(50% + 32px);
   left: 50%;
   transform: translateX(-50%);
-  z-index: 29;
+  z-index: 6;
   max-width: calc(100% - 24px);
   min-width: min(230px, calc(100% - 24px));
   padding: 6px 10px;
@@ -711,6 +711,7 @@ dialog::backdrop { background: #100a13b8; }
   pointer-events: none;
 }
 #title-echo[hidden] { display: none; }
+.game-shell:has(> :is(#inventory-panel,#pause-panel,#world-map,#skills-panel):not([hidden])) > #title-echo { visibility: hidden; }
 
 /* Form controls and nested menus share the theme without filtering the world. */
 :is(.game-options,#room-direct,#invite-password-dialog,#pause-multiplayer-dialog,#avatar-dialog,#cpm-animation-menu,#wheel-setup,#world-editor,#world-import-dialog,#world-delete-confirm,#room-players-dialog) :is(input[type=checkbox],input[type=radio],input[type=range]) { accent-color: var(--menu-accent); }

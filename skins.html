@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Browse, save and download Minecraft-compatible character skins in Where the Fallen.">
+<title>Skin Gallery | Where the Fallen</title>
+<link rel="stylesheet" href="./styles/skin-gallery.css?v=2">
+<script type="module" src="./src/ui/skin-gallery.js?v=3"></script></head>
+<body>
+<header class="top"><a class="brand" href="./index.html"><span class="mark" aria-hidden="true">W</span><span>Where the Fallen<small>SKIN GALLERY</small></span></a><a class="back" id="gallery-back" href="./index.html">← Back to game</a></header>
+<main>
+<section class="hero"><div><p class="eyebrow">CHARACTER COLLECTION</p><h1>Find your next skin.</h1><p>Explore public collections, save your favorites, and take them with you.</p></div><div class="hero-icon" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none"><path d="M18 12h44v34H18z" fill="#3b5771" stroke="#96b6d0" stroke-width="2"/><path d="M25 20h30v18H25z" fill="#a3bdc6"/><path d="M29 25h6v6h-6zm15 0h6v6h-6z" fill="#19354c"/><path d="M24 46h32v23H24zM10 48h12v22H10zm48 0h12v22H58z" fill="#41687f" stroke="#96b6d0" stroke-width="2"/></svg></div></section>
+<nav class="sources" aria-label="Skin source">
+<button data-source="mcskinsfree" aria-pressed="true">MC Skins Free <span>Top</span></button>
+<button data-source="skinsdb" aria-pressed="false">SkinsDB <span>Browse</span></button>
+<button data-source="mosaicary" aria-pressed="false">Mosaicary <span>Popular</span></button>
+<button data-source="craftdex" aria-pressed="false">Craftdex <span>Trending</span></button>
+<button data-source="builtin" aria-pressed="false">Game collection</button>
+<button data-source="saved" aria-pressed="false" class="saved-tab">★ My Skins <span id="saved-count">0</span></button>
+</nav>
+<div class="controls">
+<form id="search-form" role="search"><label for="search" class="sr">Search skins</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m14 14 6 6" stroke="currentColor" stroke-width="2"/></svg><input id="search" autocomplete="off" maxlength="60" placeholder="Search name, creator, or tag"><button type="submit">Search</button></form>
+<label class="filter"><span>Arms</span><select id="model-filter"><option value="">All</option><option value="classic">Classic</option><option value="slim">Slim</option></select></label>
+<label class="import-button" for="import-file">+ Import PNG</label><input id="import-file" type="file" accept="image/png,.png" hidden>
+</div>
+<div class="list-head"><div><h2 id="section-title">Top rated</h2><p id="source-note"></p></div><span id="count" class="pill"></span></div>
+<div id="notice" role="status" aria-live="polite" class="notice"></div>
+<section id="grid" aria-label="Available skins" class="grid"></section>
+<div class="more"><button id="more" hidden>Load more</button></div>
+<aside id="sources-footer" class="footer">Skin authors retain their rights. Saved skins remain in this browser until you delete them or clear site data. <a href="./index.html">Return to Where the Fallen</a>.</aside>
+</main>
+<dialog id="detail"><div class="modal-head"><div><p class="eyebrow" id="detail-source"></p><h2 id="detail-name">Skin</h2></div><button id="detail-close" type="button" aria-label="Close">×</button></div>
+<div class="modal-body"><div id="detail-preview" class="large-preview"></div><div class="details"><p id="detail-author"></p><p id="detail-model"></p><p id="detail-license"></p><p id="detail-info"></p><a id="detail-link" target="_blank" rel="noopener noreferrer">Original page ↗</a><div class="actions"><button id="wear-game" hidden>Wear in game</button><button id="save">★ Save to My Skins</button><button id="download">Download PNG</button><button id="remove" hidden>Remove from My Skins</button></div><p id="detail-status" aria-live="polite"></p></div></div></dialog>
+</body></html>

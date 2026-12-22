@@ -235,6 +235,21 @@ const sideChunks=[[0,0],[-1,0],[1,0],[0,-1],[0,1]];
 export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',onEdit){
   const chunks=new Map(),saved=new Map(),emitters=new Map(),editHighs=new Map(),fractureScars=new Map();
   const seamCache=new Map(),seamLimit=32;
+  // Render jobs are tracked when edits happen, not rediscovered by scanning
+  // every loaded chunk each animation frame. Preserve Map insertion order
+  // for equal-priority mesh jobs; dense invalidations use the old iterator.
+  const meshDirty=new Set(), meshOrder=new WeakMap();
+  let meshSerial=0;
+  function syncMeshDirty(c){
+    if(chunks.get(c.id)===c&&(c.dirty||c.liquidDirty))meshDirty.add(c);
+    else meshDirty.delete(c);
+  }
+  function meshCandidates(){
+    if(meshDirty.size===0)return meshDirty.values();
+    if(meshDirty.size*4>=chunks.size)return chunks.values();
+    return [...meshDirty].sort((a,b)=>meshOrder.get(a)-meshOrder.get(b));
+  }
+  function clearLoadedChunks(){chunks.clear();meshDirty.clear();meshSerial=0;}
   let seamMode='',seamProfile='',wantedWindow=null;
   const pending=new Map(),pendingLava=new Map(),lavaRegions=new Map();
   let lavaDirty=false;
@@ -283,7 +298,7 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
     }
     return type;
   }
-  function mark(cx,cz){const c=chunks.get(chunkKey(cx,cz));if(c){c.dirty=true;c.meshEpoch=(c.meshEpoch??0)+1;}}
+  function mark(cx,cz){const c=chunks.get(chunkKey(cx,cz));if(c){c.dirty=true;c.meshEpoch=(c.meshEpoch??0)+1;syncMeshDirty(c);}}
   function ensure(cx,cz,pristine){
     const id=chunkKey(cx,cz);
     if(chunks.has(id))return chunks.get(id);
@@ -294,7 +309,7 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
     const c=seamCache.get(id)??warm??generateChunk(cx,cz,seamMode,seamProfile);
     seamCache.delete(id);
     for(const [k,e] of saved.get(id)??[])c.blocks.apply(k,e);
-    chunks.set(id,c);c.flow=new Map();c.lavaFlow=lavaRegions.get(id)??new Map();c.highestFlow=-1;
+    chunks.set(id,c);meshOrder.set(c,meshSerial++);syncMeshDirty(c);c.flow=new Map();c.lavaFlow=lavaRegions.get(id)??new Map();c.highestFlow=-1;
     for(const [k,b] of c.lavaFlow){
       if(c.blocks.typeAt(k&255,b.y))removeLava(id,k,c.lavaFlow);
       else c.highestFlow=Math.max(c.highestFlow,b.y);
@@ -409,7 +424,7 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
   function markLiquid(cx,cz,lx,lz,border=1){
     for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
       if(dx<0&&lx>=border||dx>0&&lx<16-border||dz<0&&lz>=border||dz>0&&lz<16-border)continue;
-      const c=chunks.get(chunkKey(cx+dx,cz+dz));if(c){c.liquidDirty=true;c.waterEpoch=(c.waterEpoch??0)+1;}
+      const c=chunks.get(chunkKey(cx+dx,cz+dz));if(c){c.liquidDirty=true;c.waterEpoch=(c.waterEpoch??0)+1;syncMeshDirty(c);}
     }
   }
   const moltenFlowAt=(x,y,z)=>{
@@ -941,7 +956,7 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
   }
   function stream(x,z,radius,budget=1,retain=null,prime=null){
     const cx=chunkCoord(x),cz=chunkCoord(z),unloaded=[];
-    for(const [id,c] of chunks)if(Math.max(Math.abs(cx-c.cx),Math.abs(cz-c.cz))>radius&&!retain?.has(id)){chunks.delete(id);unloaded.push(c);}
+    for(const [id,c] of chunks)if(Math.max(Math.abs(cx-c.cx),Math.abs(cz-c.cz))>radius&&!retain?.has(id)){chunks.delete(id);meshDirty.delete(c);unloaded.push(c);}
     for(const c of unloaded)for(const b of c.flow.values()){
       const lx=b.x-c.originX,lz=b.z-c.originZ;
       if(lx===0||lx===15||lz===0||lz===15){markLiquid(c.cx,c.cz,lx,lz);seed(b.x,b.y,b.z);}
@@ -1004,6 +1019,6 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
     return saved.get(chunkKey(cx,cz))?.get(key(x-cx*16,y,z-cz*16));
   }
   function clearEdits(){clearCraftPreview();fractureScars.clear();saved.clear();emitters.clear();seamCache.clear();editHighs.clear();pending.clear();pendingLava.clear();lavaRegions.clear();lavaDirty=false;for(const c of chunks.values()){c.flow.clear();c.lavaFlow.clear();}}
-  return {chunks,knownEmptyAbove,getBlock,getMeshBlock,getMeshType,meshReader,getTop,roofY:getTop,meshBlocks,liquidBlocks,dryLiquidChunk,stepWater,stepLava,lavaSurface,waterSurface,canRegenerateWater,getEdit,vistaEdits,vistaBuildChunks:()=>editHighs.keys(),edit,ensure,stream,serialize,serializeLava,restoreLava,get lavaDirty(){return lavaDirty;},lavaSaved:()=>{lavaDirty=false;},loaded,lightsNear,liminalLightsNear,caveSignsNear,fractureOresNear,fractureScarsNear,meshFractureReader,fractureStyleAt,nudgeFracture,craftingChestsNear,craftingTablesNear,repairBenchPartsNear,get craftingRangeRevision(){return craftRevision+':'+chunks.size;},clearEdits};
+  return {chunks,syncMeshDirty,meshCandidates,clearLoadedChunks,knownEmptyAbove,getBlock,getMeshBlock,getMeshType,meshReader,getTop,roofY:getTop,meshBlocks,liquidBlocks,dryLiquidChunk,stepWater,stepLava,lavaSurface,waterSurface,canRegenerateWater,getEdit,vistaEdits,vistaBuildChunks:()=>editHighs.keys(),edit,ensure,stream,serialize,serializeLava,restoreLava,get lavaDirty(){return lavaDirty;},lavaSaved:()=>{lavaDirty=false;},loaded,lightsNear,liminalLightsNear,caveSignsNear,fractureOresNear,fractureScarsNear,meshFractureReader,fractureStyleAt,nudgeFracture,craftingChestsNear,craftingTablesNear,repairBenchPartsNear,get craftingRangeRevision(){return craftRevision+':'+chunks.size;},clearEdits};
 }
 

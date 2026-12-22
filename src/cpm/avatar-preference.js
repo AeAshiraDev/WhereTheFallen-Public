@@ -38,7 +38,7 @@ export const rememberLibraryAvatar=name=>validName(name)?queue(()=>transaction('
 export const rememberLocalAvatar=file=>file instanceof File&&validName(file.name)&&file.size>0&&file.size<=SAVED_AVATAR_LIMIT
   ?queue(()=>transaction('readwrite',s=>s.put({kind:'file',name:file.name,blob:file},key))):Promise.reject(new Error('Local model cannot be remembered'));
 const validSkin=v=>skinReference(v?.ref)&&(
-  !v.ref.startsWith('mc:')||(v.blob instanceof Blob&&v.blob.type==='image/png'&&v.blob.size>0&&v.blob.size<=SKIN_BYTE_LIMIT&&typeof v.name==='string'&&MINECRAFT_USERNAME.test(v.name)));
+  (!v.ref.startsWith('mc:')&&!v.ref.startsWith('local:'))||(v.blob instanceof Blob&&v.blob.type==='image/png'&&v.blob.size>0&&v.blob.size<=SKIN_BYTE_LIMIT&&typeof v.name==='string'&&(v.ref.startsWith('local:')?v.name.length>0&&v.name.length<=120:MINECRAFT_USERNAME.test(v.name))));
 export const rememberSkinAvatar=value=>validSkin(value)?queue(()=>transaction('readwrite',s=>s.put({kind:'skin',ref:value.ref,name:value.name,blob:value.blob},key))):Promise.reject(new Error('Skin cannot be remembered'));
 const validVanilla=(name,blob)=>typeof name==='string'&&name.length<=255&&/^[^\\/\x00-\x1f]+\.bbmodel$/i.test(name)&&blob instanceof Blob&&blob.size>0&&blob.size<=4*1024*1024;
 export const rememberVanillaAvatar=(file,skin)=>validVanilla(file?.name,file)?queue(()=>transaction('readwrite',s=>s.put({kind:'vanilla',name:file.name,blob:file,skin:validSkin(skin)?skin:null},key))):Promise.reject(new Error('Vanilla model cannot be remembered'));
