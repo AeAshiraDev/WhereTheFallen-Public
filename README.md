@@ -19,6 +19,18 @@ The game is still a work in progress. The character models were made by hand, wi
 
 The game is still very much a work in progress. Combat, movement, and NPC behavior are especially buggy and need a lot more work. Don't expect too much from the game just yet. I'm still experimenting, fixing things, and playtesting as I go.
 
+## To-do
+
+- [ ] Tune performance and make the game run more smoothly.
+- [ ] Keep reworking the GUI until it feels right.
+- [ ] Rework the AI-generated textures by hand.
+- [ ] Replace or rework the AI-generated placeholder mob models.
+- [ ] Add music.
+- [ ] Redo all sound effects.
+- [ ] Get all the core gameplay systems working properly.
+- [ ] Find the right default settings for the game, such as mob spawn rates and world generation.
+- [ ] Add more tools to help with development and asset creation.
+
 ## Screenshots
 
 [![Title screen with the player character standing in the world](docs/screenshots/title-screen.png)](docs/screenshots/title-screen.png)
