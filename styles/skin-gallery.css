@@ -4,3 +4,4 @@
 .card-meta,.card-license,.card-source,.sources span{font-size:12px}
 .list-head p,.notice,.details p{font-size:13px}
 @media(max-width:660px){:root{font-size:13px}.card-meta,.card-license,.card-source,.sources span{font-size:11px}.list-head p,.notice,.details p{font-size:12px}}
+.rights-warning{margin:0 0 12px;padding:10px 12px;color:#f2d6a0;background:#2c291f;border:1px solid #78613b;border-radius:5px;font-size:13px;line-height:1.45}.rights-warning a{color:#ffe1a5;font-weight:650;white-space:normal}

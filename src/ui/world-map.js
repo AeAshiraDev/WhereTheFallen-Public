@@ -1,6 +1,6 @@
 import {visibleCompanionMarks,companionStatusText,layoutCompanionLabels} from '../mobs/npc-tracker.js?v=behavior1';
 
-import {makePingHud,makePinEditor,pingColor,pingIcon,PING_ICONS,pinIdentity,pinCenter,showWorldPing} from './waypoint-ping.js?v=livecore1';
+import {makePingHud,makePinEditor,pingColor,pingIcon,PING_ICONS,pinIdentity,pinCenter,showWorldPing} from './waypoint-ping.js?v=livecore2';
 import {makeExpeditionPanel} from './expedition-panel.js?v=threefold1';
 import {makeCaveMap} from './world-map-caves.js?v=3';
 import {WORLD_FLOOR,WORLD_CEILING} from '../world/world-height.js?v=overworld1024-flat200-mountainranges2-frontier1';

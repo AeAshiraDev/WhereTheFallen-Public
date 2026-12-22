@@ -143,7 +143,7 @@ import {SKILL_KEY,SKILL_LANES,makeSkills,craftSkillPlan,nearbyOre,skillCraftXP,s
 import {driverDeckPerks,driverHandling,driveExperience} from '../survival/driver-skills.js?v=driver1';
 import {makeSkillMeters} from '../ui/skill-meters.js?v=driver1';
 import {makeSkillPanel} from '../ui/skill-panel.js?v=roomskills1';
-import {makeWorldMap} from '../ui/world-map.js?v=overworld1024-flat200-mountainranges2-whale4-frontier1-npc-track1-recall1-status1-labels1-tap1-orders1-path1-behavior1';
+import {makeWorldMap} from '../ui/world-map.js?v=overworld1024-flat200-mountainranges2-whale4-frontier1-npc-track1-recall1-status1-labels1-tap1-orders1-path1-behavior1-marksfit1';
 import {pinCenter,showWorldPing} from '../ui/waypoint-ping.js?v=livecore1';
 import {EXPEDITION_KEY,makeExpedition} from '../world/expedition.js?v=overworld1024';
 import { makeSurvivalSky } from '../render/survival-sky.js?v=weather1-mist1-gl2a';
@@ -192,7 +192,7 @@ import { HIGHLAND_TEXTURE_NAMES, drawHighlandTile } from '../world/highlands-blo
 import { createTouchControls,touchVerticalFov } from '../ui/touch-controls.js?v=throw1-pocket1-gear1-action1-npc1';
 import { loadNativeWorldModel, prewarmNativeWorld } from '../cpm/cpm-native-world.js?v=avatar-sun1-physical1-gl2a-look2';
 import { readSavedAvatar, rememberLibraryAvatar, rememberLocalAvatar, rememberSkinAvatar, rememberVanillaAvatar, forgetAvatar } from '../cpm/avatar-preference.js?v=vanillabb1';
-import { DEFAULT_SKIN, SKIN_PRESETS, skinLabel, skinIsSlim, skinReference, normalizeSkin, fetchSkin, findMinecraftSkin, drawSkinPreview } from '../player/player-skins.js?v=collection2';
+import { DEFAULT_SKIN, SKIN_PRESETS, skinLabel, skinIsSlim, skinReference, normalizeSkin, fetchSkin, findMinecraftSkin, drawSkinPreview } from '../player/player-skins.js?v=collection3';
 import { prepareCpmFile, createModelParking } from '../cpm/cpm-model-cache.js?v=4';
 
 import { makeSunShadow, shadowUniforms, shadowShaderPrefix, shadowExtent, shadowFocus ,enableNativeShadowMaps} from '../render/sun-shadow.js?v=hullface2-physical1-gl2a-casterreuse1';

@@ -588,6 +588,8 @@ export async function drawSkinPreview(blob,ref){
     const preview=document.createElement('canvas');preview.width=96;preview.height=96;
     const ctx=preview.getContext('2d');ctx.imageSmoothingEnabled=false;
     const arm=skinIsSlim(ref)?3:4;
+    // The atlas figure is centered at x=8; the 96px canvas is centered at x=48.
+    ctx.translate(24,0);
     // Standard atlas front panels, with the transparent clothing/hat drawn over the base.
     for(const [sx,sy,sw,sh,x,y,ox,oy] of [
       [8,8,8,8,4,0,40,8],[20,20,8,12,4,8,20,36],

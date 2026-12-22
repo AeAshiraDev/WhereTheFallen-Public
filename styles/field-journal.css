@@ -206,9 +206,11 @@ html.crowd-workbench :is(body > header,body > aside){
 }
 
 /* World-facing instruments keep high-contrast type; position and HUD toggles are unchanged. */
-.field-journal :is(#recipe-track-hud,#route-status,#waypoint-hud,#npc-tracker,.toast,.coordinate-readout,.biome-tag,.clock-hud){
+.field-journal :is(#recipe-track-hud,#route-status,#npc-tracker,.toast,.coordinate-readout,.biome-tag,.clock-hud){
   background:var(--fj-graphite) 0 0/128px 128px var(--fj-bg);border-color:var(--fj-line);color:var(--fj-ink);border-radius:0;
 }
+/* Waypoints are a full-viewport positioning layer, never a panel surface. */
+.field-journal #waypoint-hud{background:none;border:0;box-shadow:none}
 .field-journal #hotbar :is(.slot,#offhand-hud){
   background:var(--fj-slot) center/100% 100% no-repeat,var(--fj-inset) 0 0/80px 80px var(--fj-deep);
   border-color:#6d7050;border-radius:0;color:#f8edce;

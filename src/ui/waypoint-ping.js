@@ -67,8 +67,10 @@ export function makePinEditor(root,{save,remove,close,guide,stop,hasRoute,visibi
   function fit(){
     if(root.hidden||!placed)return;
     const b=root.getBoundingClientRect(),bound=shell.getBoundingClientRect(),pad=8;
-    const clamp=(value,end)=>Math.round(Math.min(Math.max(pad,end-pad),Math.max(pad,value)));
-    placed={x:clamp(placed.x,bound.width-b.width),y:clamp(placed.y,bound.height-b.height)};
+    const bar=shell.querySelector('#world-topbar'),barStyle=bar&&getComputedStyle(bar);
+    const top=bar&&!bar.hidden&&barStyle.display!=='none'?Math.max(pad,bar.getBoundingClientRect().bottom-bound.top+pad):pad;
+    const clamp=(value,end,min=pad)=>Math.round(Math.min(Math.max(min,end-pad),Math.max(min,value)));
+    placed={x:clamp(placed.x,bound.width-b.width),y:clamp(placed.y,bound.height-b.height,top)};
     root.dataset.placed='true';root.style.setProperty('--waypoint-left',placed.x+'px');root.style.setProperty('--waypoint-top',placed.y+'px');
   }
   header.addEventListener('pointerdown',e=>{
@@ -100,6 +102,7 @@ export function makePinEditor(root,{save,remove,close,guide,stop,hasRoute,visibi
   const key=pinIdentity;
   const redrawPreview=()=>{preview.textContent=PING_ICONS[pingIcon(icon.value)];preview.style.color=pingColor(color.value);};
   function paint(pins,retain=selected&&key(selected)){
+    const scrollTop=list.scrollTop;
     selected=pins.find(p=>key(p)===retain)??pins.at(-1)??null;
     list.replaceChildren();
     for(const p of [...pins].reverse()){
@@ -109,7 +112,7 @@ export function makePinEditor(root,{save,remove,close,guide,stop,hasRoute,visibi
       const mark=document.createElement('b');mark.style.color=pingColor(p.color);mark.textContent=PING_ICONS[pingIcon(p.icon)];
       const title=document.createElement('span');title.textContent=p.owner?p.name+' / '+p.owner:p.name;
       const pos=document.createElement('small');pos.textContent=[p.x,Number.isInteger(p.y)?p.y:null,p.z].filter(v=>v!==null).join(' / ');
-      button.append(mark,title,pos);button.addEventListener('click',()=>{paint(pins,key(p));(p.remoteKey?guideButton:form.elements.label).focus();});
+      button.append(mark,title,pos);button.addEventListener('click',()=>{paint(pins,key(p));(p.remoteKey?guideButton:form.elements.label).focus({preventScroll:true});});
       const eye=document.createElement('button');eye.type='button';eye.className='waypoint-eye';eye.dataset.pinVisibility='';
       eye.textContent=p.hidden?'Show':'Hide';eye.setAttribute('aria-label',(p.hidden?'Show ':'Hide ')+p.name);
       eye.addEventListener('click',()=>{
@@ -128,6 +131,7 @@ export function makePinEditor(root,{save,remove,close,guide,stop,hasRoute,visibi
       list.append(row);
 
     }
+    list.scrollTop=scrollTop;
     form.hidden=!selected;stopButton.hidden=!hasRoute();
     note.textContent=selected?'':'No waypoints yet. Tap G while aiming at a block to add one.';
     for(const widget of [name,color,icon,root.querySelector('[data-ping-delete]'),form.querySelector('[type=submit]')])widget.disabled=!!selected?.remoteKey;

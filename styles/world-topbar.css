@@ -32,8 +32,24 @@
 #world-topbar kbd{border:1px solid #637b9a70;border-radius:2px;color:#b9cde5;background:#0d1a2b;padding:1px 4px;font:600 10px/1.25 ui-monospace,monospace}
 #world-topbar .world-bar-unlock{display:none;align-items:center;gap:5px;margin-inline-start:auto;color:#d5e2f2;white-space:nowrap;font:600 12px/1.2 var(--azure-menu-family)}
 #world-topbar[data-pointer-captured] .world-bar-unlock{display:flex}
-.azure-ui.world-topbar-ready .game-shell:has(> #world-topbar:not([hidden])) > :is(#world-map,#skills-panel,#waypoint-menu,#expedition-journal,#map-layout){
+.azure-ui.world-topbar-ready .game-shell:has(> #world-topbar:not([hidden])) > :is(#world-map,#skills-panel,#map-layout){
  top:calc(6px + var(--world-bar-block));
+}
+/* Floating centered windows must be centered in the space BELOW the bar.
+   Applying the docked top coordinate while retaining translateY(-50%) clips
+   their header and mark list above the viewport. */
+.azure-ui.world-topbar-ready .game-shell:has(> #world-topbar:not([hidden])) > :is(#waypoint-menu,#expedition-journal):not([hidden]){
+ --mark-safe-top:calc(var(--world-bar-block) + 8px);
+ --mark-safe-bottom:calc(8px + env(safe-area-inset-bottom,0px));
+ --mark-safe-height:calc(100% - var(--mark-safe-top) - var(--mark-safe-bottom));
+ top:calc((100% + var(--mark-safe-top) - var(--mark-safe-bottom)) / 2);
+ max-height:var(--mark-safe-height);
+}
+.azure-ui.world-topbar-ready .game-shell:has(> #world-topbar:not([hidden])) > #waypoint-menu:not([hidden]){
+ height:min(410px,var(--mark-safe-height));
+}
+.azure-ui.world-topbar-ready .game-shell:has(> #world-topbar:not([hidden])) > #waypoint-menu[data-placed="true"]:not([hidden]){
+ top:clamp(var(--mark-safe-top),var(--waypoint-top),max(var(--mark-safe-top),calc(100% - min(410px,var(--mark-safe-height)) - var(--mark-safe-bottom))));
 }
 .azure-ui.world-topbar-ready .game-shell:has(> #world-topbar:not([hidden])) > #inventory-panel{
  padding-top:var(--world-bar-block);
