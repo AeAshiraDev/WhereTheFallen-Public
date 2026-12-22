@@ -6,10 +6,11 @@ Copyright (c) 2026 AeAshiraDev.
 These models are a thank-you to everyone following the project. Enjoy them!
 
 Scope
-This license applies to the creator-owned original character model content in
-the model directory, including Max, Scarlet, Dog of Warmachine, and A1-Serena,
-and their original textures, geometry, rigs, and animations. It does not apply
-to the CPM software or to third-party material governed by other licenses.
+This license applies to all creator-owned content in the model directory and
+its subdirectories, including existing and future files, character models,
+textures, geometry, rigs, animations, and related assets, unless a different
+license is expressly specified. It does not apply to the CPM software or to
+third-party material governed by other licenses.
 
 You may download, use, copy, modify, convert, and share the covered models
 and modified versions free of charge. You may use them in gameplay, creative
