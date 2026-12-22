@@ -1,9 +1,14 @@
+import {WOOD_FAMILIES} from './wood-families.js?v=1';
+import {MASONRY} from './masonry.js?v=1';
+import {DYE_COLORS} from './dye-colors.js?v=1';
 import {pixelBox} from './furniture-pixel-art.js?v=allshape1';
 export const BUILDING_MATERIALS=Object.freeze([
- ['oak_planks','Oak'],['poplar_planks','Poplar'],['pine_planks','Pine'],
+ ...WOOD_FAMILIES.map(([key,name])=>[key+'_planks',name]),
  ['stone','Stone'],['cobble','Cobblestone'],['sandstone','Sandstone'],['shale','Shale'],
  ['slate','Slate'],['granite','Granite'],['limestone','Limestone'],['basalt','Basalt'],
- ['blackstone','Blackstone'],['terra_cotta','Terracotta']
+ ['blackstone','Blackstone'],['terra_cotta','Terracotta'],['glass_block','Clear Glass'],
+ ...DYE_COLORS.map(c=>[c.glass,c.name+' Stained Glass']),
+ ...DYE_COLORS.map(c=>['color_block_'+c.key,c.name+' Stone']),...MASONRY.map(([id,name])=>[id,name])
 ]);
 const byId=new Map(),materials=new Map(),dirs=[[0,-1],[1,0],[0,1],[-1,0]];
 export const SHAPES=['straight','inner_left','inner_right','outer_left','outer_right'];

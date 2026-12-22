@@ -1,3 +1,8 @@
+import {cutterRecipe,cutterInputs} from '../survival/stonecutter.js?v=1';
+import {PLANK_IDS,isPlank} from '../survival/wood-families.js?v=1';
+import {MASONRY_IDS,MASONRY_ITEMS} from '../survival/masonry.js?v=1';
+import {isBuildingFixture} from '../survival/building-fixtures.js?v=1';
+import {isDye,isStainedGlass} from '../survival/dye-colors.js?v=1';
 import {buildingShape} from '../survival/building-shapes.js?v=3';
 import {repairMaterial} from '../survival/tool-repair.js?v=1';
 import {bindItemCursor,cursorShares} from './item-cursor.js?v=inventory-mini2';
@@ -21,15 +26,16 @@ for(const recipe of RECIPES){
 }
 const bookTabs=[['all','All'],['favorites','Favorites'],['building','Building'],['gear','Gear'],['materials','Materials'],['utility','Utility'],['farming','Farming']];
 function recipeCategory(id){
-  if(buildingShape(id))return 'building';
+  if(MASONRY_IDS.has(id)||isBuildingFixture(id)||buildingShape(id)||isStainedGlass(id)||id.startsWith('stained_pane_'))return 'building';
+  if(isDye(id)||Object.hasOwn(MASONRY_ITEMS,id))return 'materials';
   if(id==='berry_seed'||id==='wooden_hoe')return 'farming';
   if(armorItem(id)||toolLife(id)||id==='bucket')return 'gear';
-  if(['stick','oak_planks','poplar_planks','pine_planks'].includes(id))return 'materials';
+  if(id==='stick'||isPlank(id))return 'materials';
   if(id==='glass_block'||id==='glass_pane'||id==='outpost_door'||id==='frostglass_window'||id==='sandstone'||id==='slate'||['door','window'].includes(fixtureStyle(id)?.kind))return 'building';
   return 'utility';
 }
 const fitsGrid=(recipe,size)=>recipe.rows.length<=size&&recipe.rows[0].length<=size;
-const planks=['oak_planks','poplar_planks','pine_planks'];
+const planks=PLANK_IDS;
 const countOf=n=>Number.isSafeInteger(n) && n>0 ? n : 0;
 const matches=(id,ingredient)=>ingredient==='plank' ? planks.includes(id) : id===ingredient;
 const copy=s=>s && {...s};
@@ -118,6 +124,14 @@ export function findRecipe(grid,size) {
     }
   }
   for (const recipe of RECIPES) {
+    if(recipe.shapeless){
+      const ingredients=recipe.rows.flat().filter(id=>id!=='.'),indices=grid.flatMap((slot,i)=>slot?[i]:[]);
+      if(indices.length!==ingredients.length)continue;
+      const remaining=ingredients.slice();
+      for(const i of indices){const j=remaining.findIndex(ingredient=>matches(grid[i].id,ingredient));if(j<0)break;remaining.splice(j,1);}
+      if(!remaining.length)return {recipe,indices};
+      continue;
+    }
     const h=recipe.rows.length,w=recipe.rows[0].length;
     for (let originY=0;originY<=size-h;originY++) for (let originX=0;originX<=size-w;originX++) {
       const indices=[];
@@ -895,6 +909,52 @@ export function createSurvivalInventory({
     finishCraft(size,order);render();onChange(slots);
     return true;
   }
+  function cutterStock(){
+    const counts=new Map();
+    for(let i=0;i<slots.length;i++){const s=slots[i];if(s&&!isLocked(i))counts.set(s.id,(counts.get(s.id)??0)+s.count);}
+    return cutterInputs.map(id=>({id,count:counts.get(id)??0})).filter(s=>s.count);
+  }
+  function cutMaterial(input,output,bulk=false){
+    const recipe=cutterRecipe(input,output);if(!recipe)return 0;
+    const available=cutterStock().find(s=>s.id===input)?.count??0;
+    if(!available)return 0;
+    // Stage both sides on a copy and commit once: no input loss on full pack/save failure.
+    function plan(n){
+      const pack=slots.map(copy);let left=n;
+      for(let i=0;i<pack.length&&left;i++){
+        const s=pack[i];if(!s||s.id!==input||isLocked(i))continue;
+        const used=Math.min(left,s.count);s.count-=used;left-=used;if(!s.count)pack[i]=null;
+      }
+      if(left)return null;
+      // Outputs may stack only in unlocked slots, or occupy freed unprotected cells.
+      const indices=pack.map((_,i)=>i).filter(i=>!isLocked(i));
+      if(insertIndexed(pack,indices,{id:output,count:n*recipe.count}))return null;
+      return pack;
+    }
+    let n=bulk?available:1,pack=plan(n);
+    if(!pack&&bulk){
+      // Capacity when partial consumption frees a stack is not strictly monotone.
+      // Use the largest feasible batch without mutating any live item.
+      // At each fully consumed input stack the available output capacity increases.
+      const limit=cap(output);let free=0,consumed=0,best=0;
+      const inputs=[];
+      for(let i=0;i<slots.length;i++)if(!isLocked(i)){
+        const s=slots[i];if(!s)free+=limit;
+        else if(s.id===output)free+=limit-s.count;
+        else if(s.id===input)inputs.push(s.count);
+      }
+      for(const count of [...inputs,0]){
+        const candidate=Math.min(available,consumed+Math.max(0,count-1),Math.floor(free/recipe.count));
+        if(candidate>=consumed)best=Math.max(best,candidate);
+        if(!count)break;
+        consumed+=count;free+=limit;
+      }
+      n=best;pack=n?plan(n):null;
+    }
+    if(!pack||!n||!write(pack))return 0;
+    slots.splice(0,slots.length,...pack);render();onChange(slots);
+    return n*recipe.count;
+  }
   function countCarried(){
     return [...slots,...grids[2],...grids[3],...equipment,held,offhand].reduce((total,s)=>total+(s?.count??0),0);
   }
@@ -1389,7 +1449,7 @@ export function createSurvivalInventory({
       if(priorSearch&&focused?.type==='search')focused.setSelectionRange(...priorSearch);
     }
   }
-  return {slots,npcPack,commitNpcPacks,npcChestPut,npcChestTake,npcDelivered,npcExchange,beginRoomTransfer,completeRoomTransfer,get roomTransfer(){return roomTransfer&&{...roomTransfer,stack:copy(roomTransfer.stack)};},pinRecipe,pinnedRecipe,cursorMove,cursorAccepts,spreadHeld,stationCursorExchange,stowHeld,isLocked,toggleSlotLock,add,addExact,consume,useTool,countCarried,clearCarried,transferDeathLoot,repairs,repairEquipment,chestSlots,roomChestWrite,roomChestQuickPut,takeBrokenChest,chestNonempty,relocateChests,transferChest,sortStorage,quickStackChest,mount,unmount,reset,save,transfer,moveStack,dropSlotStack,autofill,takeOutput,
+  return {slots,cutterStock,cutMaterial,npcPack,commitNpcPacks,npcChestPut,npcChestTake,npcDelivered,npcExchange,beginRoomTransfer,completeRoomTransfer,get roomTransfer(){return roomTransfer&&{...roomTransfer,stack:copy(roomTransfer.stack)};},pinRecipe,pinnedRecipe,cursorMove,cursorAccepts,spreadHeld,stationCursorExchange,stowHeld,isLocked,toggleSlotLock,add,addExact,consume,useTool,countCarried,clearCarried,transferDeathLoot,repairs,repairEquipment,chestSlots,roomChestWrite,roomChestQuickPut,takeBrokenChest,chestNonempty,relocateChests,transferChest,sortStorage,quickStackChest,mount,unmount,reset,save,transfer,moveStack,dropSlotStack,autofill,takeOutput,
     equip,wearArmor,swapOffhand,exchangeHand,refillHand,returnInputs,spend,withdraw,addStack,stationExchange,stationInsert,quickPack,swapPackHotbar,get offhand(){return copy(offhand);},get offhandId(){return offhand?.id;},get equipment(){return equipment.map(copy);},get armorMask(){return equipment.reduce((mask,item,i)=>item?mask|(1<<i):mask,0);},get guard(){return armorGuard(equipment);},
     get held(){return copy(held);},
     getGrid:(size=mountedSize)=>grids[size]?.map(copy),

@@ -112,3 +112,16 @@ body.azure-ui.field-journal #intro-panel:is(:not([data-title-page]),[data-title-
     width:min(100%,83dvh); margin-top:.5rem;
   }
 }
+/* The dense city façades must never compete with the wordmark. A localized
+   matte gradient uses one static CSS background, no blur or filter pass. */
+#intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #intro-title:has(.title-logo){
+ position:relative; isolation:isolate;
+}
+#intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #intro-title:has(.title-logo)::after{
+ content:""; position:absolute; z-index:-1; inset:-32% -15% -32%;
+ background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(5,9,15,.88) 0%,rgba(5,9,15,.84) 44%,rgba(5,9,15,.67) 63%,rgba(5,9,15,.28) 82%,transparent 100%);
+ pointer-events:none;
+}
+@media(max-width:680px){
+ #intro-panel:is(:not([data-title-page]),[data-title-page=home]) > #intro-title:has(.title-logo)::after{inset:-18% -3% -28%;}
+}

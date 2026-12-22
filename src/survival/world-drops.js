@@ -326,7 +326,7 @@ export function createWorldDrops({waterline=null,solid=()=>false,loaded=()=>true
         if(!lineClear(d.x,d.y,d.z,nx,ny,nz,RADIUS)){release(d,f);continue;}
         d.x=nx;d.y=ny;d.z=nz;d.grounded=false;
         if(u<1)continue;
-        const left=collect(stackOf(d));
+        const left=collect(stackOf(d),d);
         if(Number.isInteger(left)&&left>=0&&left<d.count){
           if(left===0){items.splice(i,1);flights.delete(d);}
           else {d.count=left;release(d,f);}

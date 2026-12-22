@@ -1,3 +1,4 @@
+import {CITY_TERRAIN,CITY_GROUND} from './abandoned-city.js?v=1';
 import {FRONTIER_TERRAIN,DEFAULT_TERRAIN,LEGACY_LOW_TERRAIN,LEGACY_TALL_TERRAIN,FLAT_TERRAIN,LEGACY_FLAT_TERRAIN} from './world-height.js?v=overworld1024-flat200-mountainranges2-frontier1';
 import {CAVERN_MOUTHS} from './cave-mouth.js?v=2';
 // Procedural biome selection for Wildgrid. Climate is coupled to real shapes;
@@ -156,6 +157,7 @@ export function protectOldChunks(rows){
  return [...set].sort();
 }
 export function overworldProfile(anchors=[],seed=null,generation=null){
+ if(generation===CITY_TERRAIN)return Object.freeze({name:'overworld',seed,generation,flat:true,flatY:CITY_GROUND,city:true,shape:()=>({height:CITY_GROUND,waterY:null}),weightAt:()=>1});
  if(generation===FLAT_TERRAIN||generation===LEGACY_FLAT_TERRAIN){
    const flatY=generation===FLAT_TERRAIN?200:4;
    return Object.freeze({name:'overworld',seed,generation,flat:true,flatY,

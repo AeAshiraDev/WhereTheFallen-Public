@@ -1,6 +1,8 @@
+import {EXTRA_WOODS} from '../survival/wood-families.js?v=1';
 // Wildgrid material set, all 16x16 artwork authored procedurally here.
 // Original woodland colors, carved stone, oiled timber and woven canvas.
 const tables={
+ ...Object.fromEntries(EXTRA_WOODS.map(([key,,s,m,l,e])=>[key+'_planks',['plank',s,m,l,e]])),
  grass_block_top:['turf','#4b6238','#6b8943','#819b4b','#a7af61'],
  dirt:['earth','#584133','#795740','#8e674a','#ac8260'],
  sand:['sand','#b69e79','#d4bd91','#e1cc9e','#f2dfba'],

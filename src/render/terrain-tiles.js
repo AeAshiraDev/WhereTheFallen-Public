@@ -1,3 +1,4 @@
+import {PLANK_IDS} from '../survival/wood-families.js?v=1';
 // Original terrain motifs derived from Wildgrid's canonical art, never used by icons.
 const GROUPS={
   turf:['grass_block_top','grass_block_side'],
@@ -6,7 +7,7 @@ const GROUPS={
   frost:['snow_block','packed_ice'],
   courses:['cobblestone','deep_rock','sandstone','shale','slate','basalt','cinnabar','dripstone_block'],
   bark:['oak_log','poplar_log','pine_log','birch_log','cherry_log','pale_oak_log','acacia_log','jungle_log','dark_oak_log','mangrove_log','mushroom_stem'],
-  boards:['oak_planks','poplar_planks','pine_planks'],
+  boards:PLANK_IDS,
   needles:['oak_leaves','red_poplar_leaves','orange_poplar_leaves','yellow_poplar_leaves','pine_leaves','birch_leaves','cherry_leaves','pale_oak_leaves','acacia_leaves','jungle_leaves','dark_oak_leaves','mangrove_leaves'],
 };
 const material=new Map(Object.entries(GROUPS).flatMap(([group,tiles])=>tiles.map(tile=>[tile,group])));

@@ -18,6 +18,7 @@ const decor={
   frost_tuft:['Frost Tuft',.31,'#667e8a','#9bacb4','#c1cbcd','#e6dbbb'],
   wetland_rush:['Copper Rush',.71,'#475c47','#687f54','#ad8057','#dbad74'],
   shelf_mushroom:['Lilac Shelf Mushrooms',.34,'#504260','#78546c','#ad7795','#e9acc6'],
+  brick_rubble:['Brick Rubble',.17,'#553d35','#815849','#aa7f66','#c79c7d','brick_rubble_surface'],
   field_pebbles:['Field Pebbles',.17,'#3f4750','#616869','#929994','#bbc1ad','field_pebble_surface'],
   ochre_pebbles:['Ochre Pebbles',.17,'#6f4837','#9e674b','#ca9370','#e6bb94','ochre_pebble_surface'],
   frost_pebbles:['Frost Pebbles',.17,'#485e72','#63778b','#8fa3ad','#cedbe0','frost_pebble_surface'],
@@ -27,8 +28,8 @@ export const BIOME_DECOR=Object.freeze(Object.fromEntries(Object.entries(decor).
  [id,Object.freeze({id,name,plant,rock,placeable:true,cutout:true,textures:{all:id}})])));
 // Tall column plants are intentional obstacles/builds, not replaceable ground cover.
 export const isReplaceableCover=id=>id!=='bamboo'&&id!=='cactus'&&Object.hasOwn(BIOME_DECOR,id);
-export const PEBBLE_SURFACES=['field_pebble_surface','ochre_pebble_surface','frost_pebble_surface'];
-const pebbleColors=[['#626962','#7b8478','#a1a892'],['#896442','#ad8057','#ca9d6f'],['#6f8790','#91aab2','#b5c6c7']];
+export const PEBBLE_SURFACES=['field_pebble_surface','ochre_pebble_surface','frost_pebble_surface','brick_rubble_surface'];
+const pebbleColors=[['#626962','#7b8478','#a1a892'],['#896442','#ad8057','#ca9d6f'],['#6f8790','#91aab2','#b5c6c7'],['#57463e','#90644e','#b58e71']];
 export function pebbleBoxes(x,z){
  const spin=(Math.imul(x,73856093)^Math.imul(z,19349663))>>>0;
  const wide=6+(spin>>>5&1);

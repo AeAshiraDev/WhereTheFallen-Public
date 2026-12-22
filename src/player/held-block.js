@@ -348,7 +348,7 @@ export function makeHeldRenderer(gl,link,faces,uvFor,tintFor,isIcon=()=>false,sh
     ${point.prefix}${shadowShaderPrefix(gl,false)}
     precision ${prec} float;
     ${point.fragment}
-    uniform sampler2D uAtlas,uRigGlow;uniform float uRigBlock;uniform vec3 uTint,uEdgeColor;uniform mediump float uEdge;
+    uniform sampler2D uAtlas,uRigGlow;uniform float uRigBlock,uTorchItem;uniform vec3 uTint,uEdgeColor;uniform mediump float uEdge;
     varying vec2 vUv;varying float vShade;
     uniform vec4 uWarpClip,uPortalClip;
     ${shadowUniforms}
@@ -364,12 +364,13 @@ export function makeHeldRenderer(gl,link,faces,uvFor,tintFor,isIcon=()=>false,sh
         vec4 emission=texture2D(uRigGlow,vUv);
         rgb=max(rgb,emission.rgb*emission.a*.99);
       }
+      if(uTorchItem>.5&&tex.r>.66&&tex.r>tex.b*1.24&&tex.g>.34)rgb=max(rgb,tex.rgb*vec3(1.22,1.12,.94));
       gl_FragColor=vec4(actorCaveColor(rgb),1.);
     }
   `);
   const mesh=new Map();
   const attrs=['aPosition','aUv','aShade'].map(k=>gl.getAttribLocation(program,k));
-  const u=Object.fromEntries(['uProjection','uView','uHeldModel','uAtlas','uRigGlow','uRigBlock','uTint','uActorAmbient','uActorLights[0]','uLighting','uEdge','uEdgePixels','uEdgeColor','uWarpClip','uPortalClip'].map(k=>[k,gl.getUniformLocation(program,k)]));
+  const u=Object.fromEntries(['uProjection','uView','uHeldModel','uAtlas','uRigGlow','uRigBlock','uTorchItem','uTint','uActorAmbient','uActorLights[0]','uLighting','uEdge','uEdgePixels','uEdgeColor','uWarpClip','uPortalClip'].map(k=>[k,gl.getUniformLocation(program,k)]));
   let activeWarpClip=null,activePortalClip=null;
   function geometry(type,omit=0,bowPull=0){
     const key=bowPull?'bow:draw:'+bowPull:omit?type+'|faces:'+omit:type;
@@ -484,7 +485,7 @@ export function makeHeldRenderer(gl,link,faces,uvFor,tintFor,isIcon=()=>false,sh
       gl.uniformMatrix4fv(u.uProjection,false,projection);gl.uniformMatrix4fv(u.uView,false,view);
       gl.uniformMatrix4fv(u.uHeldModel,false,model);gl.uniform3fv(u.uTint,g.tint);gl.uniform3fv(u.uActorAmbient,light?.ambientLight??FULL_ACTOR_AMBIENT);gl.uniform4fv(u['uActorLights[0]'],light?.pointLights??NO_ACTOR_LIGHTS);
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.uniform1i(u.uAtlas,0);
-      gl.uniform1f(u.uRigBlock,rigGlow?1:0);
+      gl.uniform1f(u.uRigBlock,rigGlow?1:0);gl.uniform1f(u.uTorchItem,type==='torch'?1:0);
       if(rigGlow){gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,rigGlow);gl.uniform1i(u.uRigGlow,4);gl.activeTexture(gl.TEXTURE0);}
       if(lighting)lighting.apply(program,true,true);else unlitSun(gl,program);
       if(edge){

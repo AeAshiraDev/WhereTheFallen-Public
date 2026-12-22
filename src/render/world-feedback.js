@@ -1,3 +1,4 @@
+import {FLAME_PARTICLE_LIMIT} from './pixel-effects.js?v=1';
 import {projectSounds} from './project-sounds.js?v=mute1-norepeat1';
 // Original foley generated from impacts, surface grains, and damped resonances.
 const materials={
@@ -409,6 +410,51 @@ export function makeFragments(random=Math.random,waterline=null){
       pieces.push(p);
     }
   }
+  // Chips originate just outside the struck face rather than inside the voxel.
+  function chip(block,uv,tint,normal,count=3,limit=MAX_FRAGMENTS){
+    if(!block||!normal||!normal.some(Boolean))return;
+    count=reserve(count,limit);
+    const [nx,ny,nz]=normal,du=(uv[2]-uv[0])/8,dv=(uv[3]-uv[1])/8;
+    for(let i=0;i<count;i++){
+      const p=pool.pop()??{uv:[0,0,0,0],tint:[0,0,0]};
+      p.x=block.x+.5+nx*.545+(1-Math.abs(nx))*(random()-.5)*.48;
+      p.y=block.y+.5+ny*.545+(1-Math.abs(ny))*(random()-.5)*.48;
+      p.z=block.z+.5+nz*.545+(1-Math.abs(nz))*(random()-.5)*.48;
+      p.vx=nx*(.75+random()*1.1)+(random()-.5)*.85;
+      p.vy=ny*.8+.5+random()*.75;p.vz=nz*(.75+random()*1.1)+(random()-.5)*.85;
+      p.age=0;p.life=.20+random()*.24;p.size=.035+random()*.045;
+      p.uv[0]=uv[0]+du*Math.floor(random()*8);p.uv[1]=uv[1]+dv*Math.floor(random()*8);p.uv[2]=du;p.uv[3]=dv;
+      const shade=.8+random()*.2;for(let k=0;k<3;k++)p.tint[k]=tint[k]*shade;
+      pieces.push(p);
+    }
+  }
+  function dust(point,uv,tint,strength,low=false){
+    const count=reserve(low?3:Math.min(10,Math.ceil(strength*6)),low?80:MAX_FRAGMENTS);
+    const du=(uv[2]-uv[0])/8,dv=(uv[3]-uv[1])/8;
+    for(let i=0;i<count;i++){
+      const p=pool.pop()??{uv:[0,0,0,0],tint:[0,0,0]},angle=(i+random())/count*Math.PI*2,dx=Math.cos(angle),dz=Math.sin(angle);
+      p.x=point.x+dx*.16;p.y=point.y+.065;p.z=point.z+dz*.16;
+      const speed=.25+random()*.8*strength;p.vx=dx*speed;p.vz=dz*speed;p.vy=.35+random()*.70*strength;
+      p.age=0;p.life=.24+random()*.24;p.size=.04+random()*.05;
+      p.uv[0]=uv[0]+du*Math.floor(random()*8);p.uv[1]=uv[1]+dv*Math.floor(random()*8);p.uv[2]=du;p.uv[3]=dv;
+      for(let k=0;k<3;k++)p.tint[k]=tint[k]*(.82+random()*.15);
+      pieces.push(p);
+    }
+  }
+  // Directional square flecks for confirmed combat contacts and pickup.
+  function sparks(point,strength=1,kind='hit',low=false){
+    const count=reserve(low?3:Math.min(9,Math.ceil(5*strength)),low?80:MAX_FRAGMENTS);
+    for(let i=0;i<count;i++){
+      const p=pool.pop()??{uv:[0,0,0,0],tint:[0,0,0]},angle=(i+random())/count*Math.PI*2,dx=Math.cos(angle),dz=Math.sin(angle);
+      p.x=point.x+dx*.035;p.y=point.y+(random()-.5)*.06;p.z=point.z+dz*.035;
+      const speed=(.5+random()*1.6)*strength*(kind==='pickup'?.55:1);
+      p.vx=dx*speed;p.vz=dz*speed;p.vy=.5+random()*1.2;
+      p.age=0;p.life=.18+random()*.23;p.size=.028+random()*.037;
+      p.uv[0]=p.uv[1]=p.uv[3]=0;p.uv[2]=-6;
+      p.tint[0]=1;p.tint[1]=kind==='pickup'?.93:kind==='guard'?.68:.83;p.tint[2]=kind==='pickup'?.53:kind==='guard'?.28:.54;
+      pieces.push(p);
+    }
+  }
   function step(dt,solid,wet=()=>false){
     let live=0;
     for(let i=0;i<pieces.length;i++){
@@ -442,7 +488,7 @@ export function makeFragments(random=Math.random,waterline=null){
     }
     pieces.length=live;
   }
-  return {pieces,burst,splash,wake,bubbles,step,clear(){for(const p of pieces)pool.push(p);pieces.length=0;}};
+  return {pieces,burst,chip,dust,sparks,splash,wake,bubbles,step,clear(){for(const p of pieces)pool.push(p);pieces.length=0;}};
 }
 
 import {caveBlackoutShader,bindRenderCaveBlackout} from './cave-blackout.js?v=7';
@@ -460,7 +506,17 @@ export function makeFragmentRenderer(gl,link){
     varying vec4 vSlice;varying vec3 vTint;varying float vFade;varying mediump vec3 vParticlePosition;
     ${caveBlackoutShader}
     void main(){vec4 tex;
-      if(vSlice.z<-2.5){
+      if(vSlice.z<-5.5)tex=vec4(1.,1.,1.,.93);
+      else if(vSlice.z<-4.5){
+        // Blocky smoke clusters: soft lifetime, hard square pixel silhouette.
+        vec2 q=floor(gl_PointCoord*5.);
+        if((q.x==0.||q.x==4.)&&(q.y==0.||q.y==4.))discard;
+        tex=vec4(1.,1.,1.,.62);
+      }else if(vSlice.z<-3.5){
+        vec2 q=floor(gl_PointCoord*5.);
+        if((q.y<1.&&abs(q.x-2.)>0.)||(q.y<2.&&abs(q.x-2.)>1.)||(q.y>=4.&&abs(q.x-2.)>1.))discard;
+        tex=vec4(vec3(q.y<2.?1.:.93),1.);
+      }else if(vSlice.z<-2.5){
         vec2 px=abs((floor(gl_PointCoord*7.)+.5)/7.*2.-1.);
         float r=max(max(px.x,px.y),.76*(px.x+px.y));
         if(r>.94)discard;
@@ -472,15 +528,15 @@ export function makeFragmentRenderer(gl,link){
   `);
   const a=['aPosition','aSlice','aTint','aParticleLife'].map(n=>gl.getAttribLocation(pr,n));
   const u=['uProjection','uView','uHeight','uAtlas'].map(n=>gl.getUniformLocation(pr,n));
-  const buf=gl.createBuffer(),data=new Float32Array(MAX_FRAGMENTS*12);
+  const buf=gl.createBuffer(),data=new Float32Array((MAX_FRAGMENTS+FLAME_PARTICLE_LIMIT)*12);
   gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
-  return (pieces,projection,view,height,ox,oz,atlas)=>{
-    if(!pieces.length||!atlas)return;
+  return (pieces,projection,view,height,ox,oz,atlas,extra=[])=>{
+    if(!(pieces.length+extra.length)||!atlas)return;
     let i=0;
-    for(const p of pieces){
+    for(const group of [pieces,extra])for(const p of group){
       data[i++]=p.x-ox;data[i++]=p.y;data[i++]=p.z-oz;
       data.set(p.uv,i);i+=4;data.set(p.tint,i);i+=3;
-      data[i++]=p.uv[2]<=-2?p.size*(1+.55*p.age/p.life):p.size;data[i++]=p.uv[2]===-2?Math.min(1,p.age*18,1-p.age/p.life):Math.min(1,(p.life-p.age)*7);
+      data[i++]=p.uv[2]===-2||p.uv[2]===-3?p.size*(1+.55*p.age/p.life):p.size;data[i++]=p.uv[2]===-2?Math.min(1,p.age*18,1-p.age/p.life):Math.min(1,(p.life-p.age)*7);
     }
     gl.useProgram(pr);bindRenderCaveBlackout(gl,pr);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
     gl.bufferSubData(gl.ARRAY_BUFFER,0,data.subarray(0,i));
@@ -488,7 +544,7 @@ export function makeFragmentRenderer(gl,link){
     gl.uniformMatrix4fv(u[0],false,projection);gl.uniformMatrix4fv(u[1],false,view);gl.uniform1f(u[2],height);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.uniform1i(u[3],0);
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-    gl.drawArrays(gl.POINTS,0,pieces.length);
+    gl.drawArrays(gl.POINTS,0,i/12);
     gl.depthMask(true);gl.disable(gl.BLEND);
   };
 }

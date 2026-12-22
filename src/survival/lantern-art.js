@@ -1,6 +1,8 @@
+import {EXTRA_WOODS} from './wood-families.js?v=1';
 // Lantern meshes and 16px atlas art share dimensions in model pixels.
 // A two-pixel bevel is two texels, not a whole tile squeezed into a thin face.
 const defs={
+ ...Object.fromEntries(EXTRA_WOODS.map(([key,,s,m,l,e,a])=>[key,{dims:[4,12,14,2,9,5],colors:[s,m,l,e,a]}])),
  amber: {dims:[4,12,13,2,8,5], colors:['#262e32','#435256','#667c79','#95aea6','#d3a566'], flame:['#604039','#b26742','#efab58','#ffda84','#fff2b4']},
  echo:  {dims:[4,12,13,2,8,5], colors:['#27263a','#423d5c','#625a7f','#9187af','#83b9c7'], flame:['#393756','#57588f','#78a9c2','#9ee5de','#d9fff0']},
  oak:   {dims:[4,12,14,2,9,5], colors:['#443123','#795136','#a5774e','#d7a56a','#ebbf76']},
@@ -54,8 +56,8 @@ export function lanternFaceUV(coords,pixels){
 }
 
 export function drawLanternFace(name,g,glow=false){
-  const match=/^lantern_(amber|echo|oak|poplar|pine|iron)_(plate|rails|light)$/.exec(name);
-  if(!match)return false;
+  const match=/^lantern_(.+)_(plate|rails|light)$/.exec(name);
+  if(!match||!Object.hasOwn(defs,match[1]))return false;
   const [,key,kind]=match,{dims,colors,flame=defs.amber.flame}=defs[key];
   if(glow&&kind!=='light')return false;
   const [lo,hi,,base,roof]=dims,wide=hi-lo,height=roof-base,inset=key==='pine'?1:2,glass=wide-inset*2;

@@ -1,3 +1,12 @@
+import {makePixelFlames,placedFlameAnchor,flameAnchorFromPose} from '../render/pixel-effects.js?v=1';
+import {cityWearKind,cityWearTint,encodeCityWear,cityWearAverage,cityWearGLSL} from '../render/city-weathering.js?v=1';
+import {makeSignRenderer} from '../render/sign-text-renderer.js?v=1';
+import {SIGN_KEYS,cleanSignLines,makeSignText} from '../survival/sign-text.js?v=1';
+import {STONECUTTER,cutterRecipes} from '../survival/stonecutter.js?v=1';
+import {isPlank} from '../survival/wood-families.js?v=1';
+import {MASONRY_ITEMS} from '../survival/masonry.js?v=1';
+import {isBuildingFixture,buildingFixtureItem,buildingFixturePlacement,buildingFixtureInfo,isFence,isConnectedFixture,isFenceGate,isLadder,isToggleFixture,highFence,fixtureHitboxes,fenceMask,toggleFixture,ladderSupport,ladderContact,stepLadder,isSign,signSupport} from '../survival/building-fixtures.js?v=1';
+import {DYE_NAMES,isGlassBuilding} from '../survival/dye-colors.js?v=1';
 import {bindSkinGallery} from '../ui/skin-gallery-bridge.js?v=1';
 import {mineSteps} from '../mobs/npc-mine.js?v=2';
 import { bindWorldTopbar as wgBindWorldTopbar } from "../ui/world-topbar.js?v=topbar2";
@@ -53,7 +62,7 @@ import {HATCH,hatchInfo,placeHatch,MARINE_HATCH_BOUNDS} from '../survival/deck-h
 import {stationItem,stationInfo,orientedStation,isChest,chestPlacement,chestMembers,chestJoinMask,chestArtMask,chestJoinFace,CABINET_TILES,drawCabinetTile,themeCabinetTile} from '../survival/placed-stations.js?v=cabinet-lock4';
 import { BED_ITEM, isBed, bedPart, inventoryBlock as furnitureInventoryBlock, bedPlacement, bedPair, bedItemMesh, furnitureMesh, rotateXZ, worldFurnitureBounds, worldChestHitboxes, rayBounds } from '../survival/furniture.js?v=building1-lock4';
 import {createAutomaticDoors,createHelperDoorClosers} from '../survival/automatic-doors.js?v=3';
-import {isDoorItem,isWindowItem,isFullGlass,glassPlacement,doorFaceTile,doorPart,FIXTURE_TILES,drawFixtureTile,ECHO_LANTERN,isDoor,doorIsOpen,doorPlacement,doorLink,toggleDoor,windowFacing,isLightEmitter,emitterLevel,fixtureItem,fixtureItemMesh} from '../survival/architecture.js?v=glass-solo2';
+import {isDoorItem,isWindowItem,isFullGlass,glassPlacement,doorFaceTile,doorPart,FIXTURE_TILES,drawFixtureTile,ECHO_LANTERN,isDoor,doorIsOpen,doorPlacement,doorLink,toggleDoor,windowFacing,isLightEmitter,emitterLevel,fixtureItem,fixtureItemMesh,cityLampTarget,CITY_CROWN_LIT} from '../survival/architecture.js?v=glass-solo2';
 import { drawBlockArt, drawBlockGlow, blockArtNames, blockGlowNames } from '../art/block-art.js?v=woodland1';
 import {WORLD_LIST_KEY,readSlots,newSlot,removeSlot,slotKey} from '../world/world-slots.js?v=overworld1024-flat200-mountainranges2-frontier1';
 import {worldCardKeys,saveWorldCard,makeWorldCardImage} from '../world/world-card.js?v=2';
@@ -187,6 +196,7 @@ import { oceanStrength, swimSwell, updateOceanStrength, waterContact, stepSwim, 
 import {lavaSurfaceShader} from '../render/lava-surface.js?v=7';
 import {lavaCornerHeight} from '../render/lava-corners.js?v=1';
 import {lavaWadeDepth,lavaWadePace,applyLavaDrag} from '../player/lava-wade.js?v=1';
+import {CITY_TERRAIN,CITY_GROUND,nextCityTitleSite,inCity} from '../world/abandoned-city.js?v=1';
 import { FRONTIER_TERRAIN, HEIGHT_FIELDS, WORLD_FLOOR, WORLD_CEILING, inBuildRange, highlandsKey } from '../world/world-height.js?v=overworld1024-flat200-mountainranges2-frontier1';
 import { HIGHLAND_TEXTURE_NAMES, drawHighlandTile } from '../world/highlands-blocks.js?v=sand2';
 import { createTouchControls,touchVerticalFov } from '../ui/touch-controls.js?v=throw1-pocket1-gear1-action1-npc1';
@@ -197,7 +207,7 @@ import { prepareCpmFile, createModelParking } from '../cpm/cpm-model-cache.js?v=
 
 import { makeSunShadow, shadowUniforms, shadowShaderPrefix, shadowExtent, shadowFocus ,enableNativeShadowMaps} from '../render/sun-shadow.js?v=hullface2-physical1-gl2a-casterreuse1';
 
-import {cameraClearance} from '../player/camera-clearance.js?v=rig1';
+import {cameraClearance,cameraNearPlane,clampLookPitch,cameraLookAt} from '../player/camera-clearance.js?v=rig2-poles';
 import {helmOrbit,helmZoomLimits,stepHelmZoom} from '../player/helm-camera.js?v=1';
 import {displayIds,displayKey,isStationDisplay,STATION_VIEW_DISTANCE,STATION_VIEW_LIMIT,stationDisplayMesh} from '../render/station-display.js?v=mini-blocks1';
 import { splitChestBoxes, chestLidFraction, retargetChestLid, addChestLid, chestLidMatrix } from '../render/chest-lid.js?v=chest-row2';
@@ -607,7 +617,7 @@ function runWeatherCommand(line){
   const w=localWeather(mode==='survival'?dayClock.seconds:creativeWeatherSeconds);
   return reply(weatherLabel(w.season)+' '+w.seasonDay+'/'+SEASON_DAYS+' · '+weatherLabel(w.kind)+' · '+Math.round(w.temperature)+'°C'+(seasonPreview!=='auto'||weatherPreset!=='auto'?' (preview)':''));
 }
-const rainRoof=id=>{const block=BLOCK_BY_ID.get(id);return !!id&&(block?.fluid||!block?.plant&&(!block?.cutout||isFullGlass(id)||/leaves|needles/.test(id)));};
+const rainRoof=id=>{const block=BLOCK_BY_ID.get(id);return !!id&&(block?.fluid||!block?.plant&&(!block?.cutout||isGlassBuilding(id)||/leaves|needles/.test(id)));};
 const precipitationRoof=(x,z)=>world.loaded(x,z)?world.roofY(x,z,rainRoof)+1:Infinity;
 const snowPrecipitationRoof=(x,z)=>snowZone(weatherZone(x,z),weatherSample?.season)?precipitationRoof(x,z):Infinity;
 const snowRoof=(x,z)=>{
@@ -637,7 +647,7 @@ const drops=createWorldDrops({waterline:floatingWaterline,solid:(x,y,z)=>solidBl
   roots:id=>mode==='survival'&&!roomWorld&&Object.hasOwn(FORESTRY_SAPLINGS,id),plant:plantFallenSapling,
   transfer:stepLoosePortalItem,transferEnabled:()=>portalIndex.size>0&&localPortals(),activeAway:stepAwayPortalItem,
   hasSpace:item=>mode==='survival'&&survival.slots.some(slot=>!slot||slot.id===item.id&&(slot.wear??0)===(item.wear??0)&&slot.count<stackLimit(item.id)),
-  collect:stack=>{const count=survival.addStack(stack);if(count<stack.count)foley.play('pickup',stack.id,.72);return count;},canCollect:(item,p)=>mobSight(p.x,p.y+.6,p.z,item.x,item.y,item.z),changed:()=>{dropsDirty=true;}});
+  collect:(stack,at)=>{const count=survival.addStack(stack);if(count<stack.count){foley.play('pickup',stack.id,.72);if(at)pixelSpark(at,.65,'pickup');}return count;},canCollect:(item,p)=>mobSight(p.x,p.y+.6,p.z,item.x,item.y,item.z),changed:()=>{dropsDirty=true;}});
 function plantFallenSapling(drop,canReach){
   if(mode!=='survival'||roomWorld||!started||!forestry.hasNurserySpace())return false;
   const id=drop.id;
@@ -1485,7 +1495,7 @@ const colonyAI=createNpcColony({
   },
   supply(m,kind,count,now){
     let best=null,score=Infinity;
-    const supportedPlank=id=>['oak_planks','pine_planks','poplar_planks'].includes(id);
+    const supportedPlank=isPlank;
     for(const p of npcStockpiles){
       if(Math.hypot(p.x-m.x,p.z-m.z)>24||(m.colonyAvoid?.get(npcCellKey(p))??0)>now)continue;
       const stock=npcStockAt(p);
@@ -2589,13 +2599,14 @@ let lastFood=-1,lastBuffer=-1,lastFoodHeld=false,lastFoodThai=false;
 const deathPanel=document.querySelector('#death-panel'),deathReason=document.querySelector('#death-reason');
 const respawnButton=document.querySelector('#respawn-button');
 const isDead=()=>mode==='survival'&&vitals.dead;
+const signText=makeSignText(),signSaveKey=()=>worldSlotKey(SIGN_KEYS[mode]);
 const worldKey=()=>worldSlotKey(mode==='survival'?SURVIVAL_WORLD:STORAGE_KEY);
 const HOTBAR_STORAGE_KEY = 'minecraft-java-26.3-web-spike-hotbar-v1';
 const FOG_COLOR = [0.66, 0.83, 0.85];
 const TEXTURE_NAMES=[...BLOCK_TEXTURE_NAMES,...CONNECTED_GLASS_TILES];
 const placeableBlock=id=>id!==FRACTURE_ORE&&id!=='bedrock'&&!BLOCK_BY_ID.get(id)?.fluid&&BLOCK_BY_ID.has(id)&&(!BLOCK_BY_ID.get(id).plant||BLOCK_BY_ID.get(id).placeable);
-const solidBlock=block=>!!block&&!BLOCK_BY_ID.get(block.type)?.plant&&!BLOCK_BY_ID.get(block.type)?.fluid;
-const NON_BLOCK_NAMES={...GEAR_NAMES,[HOOK_ITEM]:'Grappling Hook',leaf_fiber:'Plant Fiber',warp_coin:'Warp Coin',[RIG_SELECTOR]:'Vehicle Selector',echo_shard:'Echo Shard',[FRACTURE_DROP]:'Fractured Shard',stone_sword:'Stone Sword',iron_sword:'Iron Sword',wooden_axe:'Wooden Axe',stone_axe:'Stone Axe',iron_axe:'Iron Axe',wooden_shovel:'Wooden Shovel',stone_shovel:'Stone Shovel',iron_shovel:'Iron Shovel',shears:'Shears',bucket:'Bucket',water_bucket:'Water Bucket',lava_bucket:'Lava Bucket',berry_seed:'Berry Seeds',wooden_hoe:'Wooden Hoe',coal:'Coal',charcoal:'Charcoal',raw_iron:'Raw Iron',iron_ingot:'Iron Ingot',iron_pickaxe:'Iron Pickaxe',wildberry:'Wildberries',stick:'Stick',wooden_pickaxe:'Wooden Pickaxe',stone_pickaxe:'Stone Pickaxe'};
+const solidBlock=block=>!!block&&!isLadder(block.type)&&!BLOCK_BY_ID.get(block.type)?.plant&&!BLOCK_BY_ID.get(block.type)?.fluid;
+const NON_BLOCK_NAMES={...MASONRY_ITEMS,...DYE_NAMES,...GEAR_NAMES,[HOOK_ITEM]:'Grappling Hook',leaf_fiber:'Plant Fiber',warp_coin:'Warp Coin',[RIG_SELECTOR]:'Vehicle Selector',echo_shard:'Echo Shard',[FRACTURE_DROP]:'Fractured Shard',stone_sword:'Stone Sword',iron_sword:'Iron Sword',wooden_axe:'Wooden Axe',stone_axe:'Stone Axe',iron_axe:'Iron Axe',wooden_shovel:'Wooden Shovel',stone_shovel:'Stone Shovel',iron_shovel:'Iron Shovel',shears:'Shears',bucket:'Bucket',water_bucket:'Water Bucket',lava_bucket:'Lava Bucket',berry_seed:'Berry Seeds',wooden_hoe:'Wooden Hoe',coal:'Coal',charcoal:'Charcoal',raw_iron:'Raw Iron',iron_ingot:'Iron Ingot',iron_pickaxe:'Iron Pickaxe',wildberry:'Wildberries',stick:'Stick',wooden_pickaxe:'Wooden Pickaxe',stone_pickaxe:'Stone Pickaxe'};
 const armorHud=document.querySelector("#armor-hud");
 let fieldSurveyCache=null;
 const inventoryBlock=id=>{const item=buildingItem(furnitureInventoryBlock(rigPart(id)));return BLOCK_BY_ID.get(item)?.legacyWindow?'glass_pane':item;};
@@ -2653,7 +2664,7 @@ const gameOptions=createGameOptions({
   clearInput(){stopFieldVoice();cancelThrow();pressed.clear();mouseDragging=false;flightTap.reset();},
   onChange(values,key){
     if(key==='bindings'){paintKeyboardMode();paintBindLabels();}
-    if(key==='debrisQuality'&&values.debrisQuality==='off')fragments.clear();
+    if(key==='debrisQuality'){if(values.debrisQuality==='off'){fragments.clear();worldFlames.points.length=0;viewFlames.points.length=0;}flameCache={key:'',until:0,rows:[]};}
     if(key==='damageShake')damageCamera.clear();
     if(!roomWorld||roomWorld.isHost)if(key==='nightCreatures'&&!values.nightCreatures&&nightAt(dayClock.seconds)||key==='dayCreatures'&&!values.dayCreatures&&!nightAt(dayClock.seconds)){mobs.reset();drawGloam?.clear?.();artCorpses.length=0;currentMob=null;wardHud.hidden=true;}
     if(key==='lighting'){lightingEnabled=values.lighting;sunShadow?.setEnabled(lightingEnabled);}
@@ -3182,7 +3193,7 @@ let lightingEnabled=true;
 try{lightingEnabled=localStorage.getItem('minecraft-web-lighting')!=='off';}catch{}
 function toggleLighting(){if(!sunShadow)return;gameOptions.set('lighting',!lightingEnabled);showToast(lightingEnabled?'Real-time shadows on':'Real-time shadows off');}
 let blobShadows,voxelProgram = null, terrainDepthProgram=null,terrainDepthLocations=null,terrainDepthMaxAttribs=0;
-let lineProgram = null,buildingPreviewProgram=null,deathLootBeam=null;
+let lineProgram = null,buildingPreviewProgram=null,deathLootBeam=null,signRenderer=null;
 let outlineBuffer = null,lineGuideBuffer=null,oreSenseBuffer=null,oreSenseDrawKey='',routeBuffer=null,routeDrawKey="",routeDrawCount=0;
 let currentDrop=null,pendingDropClick=null,dropClickUsesCursor=false,dropScreenCamera=null;
 let currentTarget = null,voidSwimmer=null,drawVoidSwimmer=null,drawSkyWhale=null,drawFarHull=null;
@@ -3232,6 +3243,7 @@ function stepMining(dt){
     if(now-lastMiningContact>=135){
       lastMiningContact=now;
       foley.play('mine',block.type,tool?.endsWith('_pickaxe')?.84:tool?.endsWith('_axe')?.76:.68);
+      blockChip(currentTarget,block.type);
     }
   }
   digMeter.hidden=false;digMeter.style.setProperty('--dig',Math.round(ratio*100)+'%');
@@ -3316,6 +3328,48 @@ try{
 const foley=makeFoley(),fragments=makeFragments(Math.random,floatingWaterline);
 let swimSoundDistance=0,swimWakeDistance=0;
 let drawFragments=null,drawSwimMotes=null,drawWaterDistortion=null;
+const worldFlames=makePixelFlames(),viewFlames=makePixelFlames();
+let flameCache={key:'',until:0,rows:[]};
+function lowEffects(){const q=gameOptions.values.debrisQuality;return q==='low'||q==='auto'&&touch?.enabled;}
+function nearbyFlames(eye){
+  if(!started||debugFlight||gameOptions.values.debrisQuality==='off')return [];
+  const cx=chunkCoord(eye[0]),cz=chunkCoord(eye[2]),key=cx+':'+cz,now=performance.now();
+  if(key!==flameCache.key||now>=flameCache.until){
+    const low=lowEffects(),near=[];
+    for(const t of world.lightsNear(cx,cz)){
+      const a=placedFlameAnchor(t);if(!a)continue;
+      const d=(a.x-eye[0])**2+(a.y-eye[1])**2+(a.z-eye[2])**2;
+      if(d>(low?14:23)**2||ambientWaterAt(a.x,a.y,a.z))continue;
+      near.push({a,d});
+    }
+    near.sort((a,b)=>a.d-b.d);
+    flameCache={key,until:now+180,rows:near.slice(0,low?5:10).map(r=>r.a)};
+  }
+  return flameCache.rows;
+}
+function blockChip(target,type){
+  if(!target||target.platform||target.portal||gameOptions.values.debrisQuality==='off')return;
+  const normal=target.normal??(target.previous?[target.previous.x-target.x,target.previous.y-target.y,target.previous.z-target.z]:null);
+  if(!normal||normal.reduce((n,v)=>n+Math.abs(v),0)!==1)return;
+  const face=FACE_LIST.find(f=>f.delta.every((v,i)=>v===normal[i]))?.name??'top';
+  const uv=tileCoordinates(BLOCK_BY_ID.get(type)?.rock??textureForFace(type,face));
+  const low=lowEffects();
+  fragments.chip(target,uv,tintFor(type),normal,low?2:4,low?80:180);
+}
+function pixelSpark(point,strength,kind){
+  if(!started||debugFlight||gameOptions.values.debrisQuality==='off'||!point||Math.hypot(point.x-player.x,point.y-player.y,point.z-player.z)>18)return;
+  fragments.sparks(point,strength,kind,lowEffects());
+}
+function guardSpark(){
+  const [dx,dy,dz]=cameraDirection();
+  pixelSpark({x:player.x+dx*.82,y:player.y+player.eyeHeight+dy*.82-.24,z:player.z+dz*.82},1.45,'guard');
+}
+function surfaceDust(type,strength){
+  if(!type||gameOptions.values.debrisQuality==='off'||!BLOCK_BY_ID.has(type))return;
+  const low=lowEffects(),uv=tileCoordinates(BLOCK_BY_ID.get(type)?.rock??textureForFace(type,'top'));
+  fragments.dust({x:player.x,y:player.y,z:player.z},uv,tintFor(type),strength,low);
+}
+
 const swimMotes=makeSwimMotes();
 try{foley.setMuted(localStorage.getItem('minecraft-web-sound')==='off');}catch{}
 function refreshSound(){soundButton.disabled=!foley.available;soundButton.textContent='Sound: '+(!foley.available?'Unavailable':foley.muted?'Off':'On');}
@@ -3905,8 +3959,8 @@ const lavaSaveKey=()=>worldSlotKey(WORLD_SAVE_FIELDS[mode+'LavaFlow']);
 let debugFlight=null,playerStepRamp=null,creativeFlying=false;
 const runMomentum=createRunMomentum();
 const landingTiming=createLandingTiming();
-let mantle=null,hatchClimb=null,mantleHold=0,vanillaPoseHistory={},cpmVisualTilt=0,lastTiltModel=null;
-function clearRunAndMantle(){clearTraversal(traversal,true);resetActionMovement();runMomentum.reset();mantle=hatchClimb=null;mantleHold=0;landingTiming.reset();vanillaPoseHistory={};}
+let mantle=null,hatchClimb=null,activeLadder=null,ladderPhase=0,mantleHold=0,vanillaPoseHistory={},cpmVisualTilt=0,lastTiltModel=null;
+function clearRunAndMantle(){clearTraversal(traversal,true);resetActionMovement();runMomentum.reset();mantle=hatchClimb=activeLadder=null;ladderPhase=0;mantleHold=0;landingTiming.reset();vanillaPoseHistory={};}
 const flightTap=createFlightToggle();
 const keyBindings=()=>gameOptions.values.bindings;
 
@@ -3960,6 +4014,7 @@ function clearChunks(){
   lastChunkWindow='';nextWaterTick=nextLavaTick=nextLavaSave=nextHeatDamage=0;
 }
 function loadWorldEdits(){
+  signText.load([]);if(!inRoomSave())try{signText.load(JSON.parse(gameStorage.getItem(signSaveKey())||"[]"));}catch{}
   archivedEdits=[];
   portalIndex.load([]);
   try{
@@ -3995,7 +4050,8 @@ function generateWorld(){
   updateChunkWindow();
 }
 let titlePanorama=false,titleYaw=0;
-let titlePortrait=null,titlePortraitRetry=0;
+let titlePortrait=null,titlePortraitRetry=0,titleSite=null;
+const titleSiteStorage='wtf-last-title-site-v1';
 const titlePortraitSites=[];
 for(let z=-12;z<=12;z+=2)for(let x=-12;x<=12;x+=2)titlePortraitSites.push([x,z]);
 titlePortraitSites.sort(([x,z],[a,b])=>x*x+z*z-a*a-b*b);
@@ -4010,7 +4066,7 @@ function findTitlePortrait(){
     return !!b&&(!m?.plant||m?.fluid);
   };
   for(const [dx,dz] of titlePortraitSites){
-    const x=7+dx,z=dz;
+    const x=(titleSite?.x??7)+dx,z=(titleSite?.z??0)+dz;
     if(!world.loaded(x,z))continue;
     const y=groundHeight(x,z)+1;
     const floor=getBlock(x,y-1,z),material=BLOCK_BY_ID.get(floor?.type);
@@ -4018,7 +4074,7 @@ function findTitlePortrait(){
       blocked(x,y,z)||blocked(x,y+1,z)||blocked(x,y+2,z))continue;
     const point={x:x+.5,y:y+.002,z:z+.5,distance:3.45,yaw:0};
     for(let side=0;side<12;side++){
-      point.yaw=side*Math.PI/6;
+      point.yaw=(titleSite?.yaw??0)+side*Math.PI/6;
       const clear=[-.13,0,.13].every(offset=>{
         const [ex,ey,ez]=titlePortraitEye(point,point.yaw+offset);
         for(let i=0;i<=16;i++){
@@ -4043,15 +4099,18 @@ function prepareTitlePanorama(){
   clearChunks();
   world.clearEdits();
   worldAnchors=[];
-  const seed=String(crypto.getRandomValues(new Uint32Array(1))[0]);
-  profile=overworldProfile([],seed,FRONTIER_TERRAIN);
-  player.x=7.5;player.z=.5;
-  let highest=52;
-  for(let dz=-6;dz<=6;dz+=3)for(let dx=-6;dx<=6;dx+=3){
-    highest=Math.max(highest,groundHeight(7+dx,dz));
-  }
-  player.y=highest+5;
+  profile=overworldProfile([],'fallen-capital',CITY_TERRAIN);
+  let previous=titleSite?.id;
+  try{previous=localStorage.getItem(titleSiteStorage)??previous;}catch{}
+  titleSite=nextCityTitleSite(previous);
+  try{localStorage.setItem(titleSiteStorage,titleSite.id);}catch{}
+  player.x=titleSite.x+.5;player.z=titleSite.z+.5;player.y=CITY_GROUND+1.002;
+  // Prime the collision neighborhood first, then verify the actual floor and
+  // sightline; don't start with a camera stuck inside a procedural building.
   updateChunkWindow();
+  titleYaw=titleSite.yaw;
+  titlePortrait=findTitlePortrait();
+  if(titlePortrait){player.x=titlePortrait.x;player.z=titlePortrait.z;player.y=titlePortrait.y;titleYaw=titlePortrait.yaw;}
 }
 let vehicleChunkWindow=null;
 function keepUnattendedVehicleChunks(cx,cz,radius){
@@ -4926,6 +4985,78 @@ function openToolRepair(pos,v=null){
   touch?.sync();return true;
 }
 
+const signDialog=document.createElement('dialog');
+signDialog.className='vehicle-recovery sign-editor-dialog';signDialog.setAttribute('aria-label','Edit sign');document.body.append(signDialog);
+let signEdit=null;
+function closeSignEditor(){
+ if(!signDialog.open)return;const relock=signEdit?.relock;signEdit=null;signDialog.close();pressed.clear();touch?.sync();
+ if(started&&!isDead()&&!liveWorldMenu()){playing=true;canvas.focus({preventScroll:true});if(relock)requestPointer();}
+}
+signDialog.addEventListener('cancel',e=>{e.preventDefault();closeSignEditor();});
+function validSignEditor(q){
+ return !!q&&started&&!roomWorld&&!isDead()&&q.world===activeWorld&&world.getMeshType(...q.pos)===q.id&&Math.hypot(q.pos[0]+.5-player.x,q.pos[1]+.5-player.y-1,q.pos[2]+.5-player.z)<=7.2;
+}
+function openSignEditor(pos){
+ if(roomWorld){showToast('Signs currently support local worlds only');return false;}
+ const next={pos,id:world.getMeshType(...pos),world:activeWorld,relock:pointerLocked};
+ if(!isSign(next.id)||!validSignEditor(next))return false;
+ signEdit=next;stopMining();cancelThrow();cancelWeaponUse();pressed.clear();playing=false;
+ const title=document.createElement('h2');title.textContent='Edit sign';
+ const board=document.createElement('div');board.className='sign-editor-board';
+ const lines=signText.get(...pos),inputs=lines.map((line,i)=>{const input=document.createElement('input');input.type='text';input.maxLength=52;input.value=line;input.placeholder='Line '+(i+1);input.setAttribute('aria-label',input.placeholder);board.append(input);return input;});
+ const status=document.createElement('p');status.textContent='4 lines, up to 26 characters per line.';status.setAttribute('role','status');
+ const actions=document.createElement('div');actions.className='sign-editor-actions';
+ const save=document.createElement('button'),cancel=document.createElement('button');save.type=cancel.type='button';save.textContent='Save';cancel.textContent='Cancel';cancel.onclick=closeSignEditor;
+ save.onclick=()=>{if(!validSignEditor(signEdit)){closeSignEditor();return;}const old=signText.get(...pos);if(!signText.set(...pos,cleanSignLines(inputs.map(i=>i.value)))){status.textContent='Sign limit reached.';return;}if(!saveWorld(false)){signText.set(...pos,old);status.textContent='Could not save sign.';return;}closeSignEditor();};
+ actions.append(save,cancel);signDialog.replaceChildren(title,board,status,actions);signDialog.showModal();if(document.pointerLockElement===canvas)document.exitPointerLock();touch?.sync();inputs[0].focus();return true;
+}
+const cutterDialog=document.createElement('dialog');
+cutterDialog.className='vehicle-recovery stonecutter-dialog';
+cutterDialog.setAttribute('aria-labelledby','stonecutter-title');
+document.body.append(cutterDialog);
+let cutterStation=null,cutterInput=null;
+function cutterStationValid(q){
+  return !!q&&started&&mode==='survival'&&q.world===activeWorld&&!isDead()&&
+    world.getMeshType(...q.pos)===STONECUTTER&&Math.hypot(q.pos[0]+.5-player.x,q.pos[1]+.5-player.y-1,q.pos[2]+.5-player.z)<=7.2;
+}
+function closeStonecutter(){
+  if(!cutterDialog.open)return;
+  const relock=cutterStation?.relock;cutterStation=null;cutterInput=null;cutterDialog.close();pressed.clear();touch?.sync();
+  if(started&&!isDead()&&!liveWorldMenu()){playing=true;canvas.focus({preventScroll:true});if(relock)requestPointer();}
+}
+cutterDialog.addEventListener('cancel',e=>{e.preventDefault();closeStonecutter();});
+function paintStonecutter(status=''){
+  const th=portalThai(),el=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+  const title=el('h2','','Stonecutter');title.id='stonecutter-title';
+  const note=el('p','cutter-hint',status||(th?'เลือกวัสดุ แล้วคลิกผลผลิต (Shift + คลิก ตัดเท่าที่ทำได้)':'Choose a material, then an output. Shift + click cuts as many as fit.'));
+  note.setAttribute('role','status');
+  const stock=survival.cutterStock(),inputs=el('div','cutter-options'),outputs=el('div','cutter-options');
+  if(!stock.some(s=>s.id===cutterInput))cutterInput=stock[0]?.id??null;
+  function tile(id,count,handler,pressed=false){
+    const b=el('button','cutter-choice');b.type='button';b.title=describeItem(id);b.append(makeUiIcon(id),el('span','',describeItem(id)),el('strong','','×'+count));
+    if(pressed)b.setAttribute('aria-pressed','true');b.onclick=handler;return b;
+  }
+  for(const s of stock)inputs.append(tile(s.id,s.count,()=>{cutterInput=s.id;paintStonecutter();},s.id===cutterInput));
+  if(!stock.length)inputs.append(el('p','','No cuttable material in your unlocked inventory.'));
+  for(const r of cutterRecipes(cutterInput)){
+    const b=tile(r.output,r.count,event=>{
+      if(!cutterStationValid(cutterStation)){closeStonecutter();return;}
+      const n=survival.cutMaterial(r.input,r.output,event.shiftKey);
+      if(n){foley.play('place','stone',.6);updateSelectedName();}
+      paintStonecutter(n?'+'+n+' '+describeItem(r.output):'Not enough room or materials.');
+    });b.dataset.cutterOutput=r.output;outputs.append(b);
+  }
+  const body=el('div','cutter-body'),a=el('section'),b=el('section');
+  a.append(el('h3','','Materials'),inputs);b.append(el('h3','','Cut output'),outputs);body.append(a,b);
+  const done=el('button','','Close');done.type='button';done.onclick=closeStonecutter;
+  cutterDialog.replaceChildren(title,note,body,done);
+}
+function openStonecutter(pos){
+  const next={pos,world:activeWorld,relock:pointerLocked};
+  if(!cutterStationValid(next))return false;
+  cutterStation=next;cutterInput=null;stopMining();cancelThrow();cancelWeaponUse();pressed.clear();playing=false;
+  paintStonecutter();cutterDialog.showModal();if(document.pointerLockElement===canvas)document.exitPointerLock();touch?.sync();return true;
+}
 const repairDialog=document.createElement('dialog');
 repairDialog.className='vehicle-recovery';
 document.body.append(repairDialog);
@@ -5527,6 +5658,8 @@ function saveCard(capture=false){
   }
 }
 function returnToTitle(){
+  if(signDialog.open){signDialog.close();signEdit=null;}
+  if(cutterDialog.open){cutterDialog.close();cutterStation=null;cutterInput=null;}
   if(toolRepairDialog.open){toolRepairDialog.close();repairStation=null;}
   if(ui.multiplayer.open)ui.multiplayer.close();
   if(roomWorld&&!roomWorld.isHost){roomConnection?.close();return;}
@@ -5550,7 +5683,7 @@ function returnToTitle(){
   saveDrops();
   if(savedForCard)saveCard(true);
   creativeFlying=false;flightTap.reset();
-  fragments.clear();
+  fragments.clear();flameCache={key:'',until:0,rows:[]};
   saveMobState();
   titleEcho.reset();
   titleHintAction=null;
@@ -5827,7 +5960,7 @@ function respawn() {
   player.velocityX=player.velocityY=player.velocityZ=0;
   player.grounded=true;player.sneaking=player.sprinting=player.gliding=player.moving=false;
   player.jumpOrigin=null;player.glideTilt=0;player.verticalTick=.05;player.eyeHeight=EYE_HEIGHT;player.airPose='idle';
-  sprintToggled=false;clearRunAndMantle();pressed.clear();movementPose.reset();cpmLocomotion.reset();currentTarget=null;fragments.clear();
+  sprintToggled=false;clearRunAndMantle();pressed.clear();movementPose.reset();cpmLocomotion.reset();currentTarget=null;fragments.clear();flameCache={key:'',until:0,rows:[]};
   gaitWeight=gaitFrom=gaitTarget=0;
   deathPanel.hidden=true;playing=true;showGameHud(true);savePosition();touch?.sync();
   canvas.focus();requestPointer();
@@ -5874,6 +6007,7 @@ function saveWorld(notify) {
       world.lavaSaved();
     }
     try{gameStorage.setItem(forestrySaveKey(),JSON.stringify({...forestry.snapshot(),angles:[...angles],piles:[...groups],pileRoots:timberAnchorRows(groups,timberGroupRoots),pileEdges:timberAnchorRows(groups,timberGroupEdges)}));}catch{}
+    gameStorage.setItem(signSaveKey(),JSON.stringify(signText.serialize()));
     saveNpcRoster();
     if(notify)showToast('World saved in this browser');
     return true;
@@ -5915,11 +6049,13 @@ function commitEditedBlock(x, y, z, type, scar=0) {
   if(roomWorld?.isHost&&roomEditKeys.size>=ROOM_EDIT_LIMIT-12&&!roomEditKeys.has([x,y,z].join(','))){
     showToast('Online edit limit reached. Close the room to keep building offline.');return false;
   }
-  const before=rigRead(x,y,z);
+  const before=rigRead(x,y,z),physicalBefore=world.getMeshType(x,y,z);
   for(const [key,row] of digCracks)if(!row.target.platform&&row.target.x===x&&row.target.y===y&&row.target.z===z){digCracks.delete(key);digProgress.clear(key);}
   const clearCover=type===null&&canRoomCoreEdit(x,y+1,z,null)&&Object.hasOwn(BIOME_DECOR,getBlock(x,y+1,z)?.type);
   const affectsGuide=rigGuide?.origin;
   if(world.edit(x,y,z,type,scar)===false)return false;
+  if(isLightEmitter(type)||isLightEmitter(physicalBefore))flameCache.until=0;
+  if(isSign(physicalBefore)&&physicalBefore!==type)signText.remove(x,y,z);
   if(isDoor(type)||isDoor(before))helperDoorClosers.invalidate(x,y,z);
   if(affectsGuide)rigGuide.lines=null;
   if(rigPick)rigPickGuide=null;
@@ -5933,6 +6069,20 @@ function commitEditedBlock(x, y, z, type, scar=0) {
   }
   if(vehicleCore(before)&&!vehicleCore(type)){forgetRigSelection([x,y,z]);if(!roomWorld)transferCoreMark([x,y,z]);}
   if(clearCover)world.edit(x,y+1,z,null);
+  if(fullFenceNeighbor(physicalBefore)&&!fullFenceNeighbor(type)){
+    for(const [dx,dy,dz] of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0]]){
+      const a=x+dx,b=y+dy,c=z+dz,id=world.getMeshType(a,b,c),support=signSupport(id);
+      if(support&&a+support[0]===x&&b+support[1]===y&&c+support[2]===z&&canRoomCoreEdit(a,b,c,null)&&setEditedBlock(a,b,c,null)){
+        if(mode==='survival'&&!roomWorld&&drops.normalCount()<MAX_WORLD_DROPS)gatherLoot({id:fixtureItem(id),count:1},a,b,c,false);
+      }
+    }
+    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const a=x+dx,b=z+dz,id=world.getMeshType(a,y,b),support=ladderSupport(id);
+      if(support&&a+support[0]===x&&b+support[2]===z&&canRoomCoreEdit(a,y,b,null)&&setEditedBlock(a,y,b,null)){
+        if(mode==='survival'&&!roomWorld&&drops.normalCount()<MAX_WORLD_DROPS)gatherLoot({id:'ladder',count:1},a,y,b,false);
+      }
+    }
+  }
   if(buildingShape(before)?.kind==='stairs'||buildingShape(type)?.kind==='stairs'){
     // Recalculate adjacent corners after placing or removing a stair.
     for(const [dx,dz] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
@@ -6028,6 +6178,7 @@ function vistaWorkerConfig(p){
   const colors={};
   for(const id of BLOCK_BY_ID.keys())for(const face of ['top','side']){
     const color=vistaFaceColor(id,face,null,null);if(color)colors[id+'/'+face+'/']=color;
+    if(p?.city){const aged=vistaFaceColor(id,face,'abandoned_city',null);if(aged)colors[id+'/'+face+'/abandoned_city']=aged;}
   }
   for(const biome of Object.keys(WORLD_BIOMES))for(const face of ['top','side']){
     const color=vistaFaceColor('grass',face,biome,null);if(color)colors['grass/'+face+'/'+biome]=color;
@@ -6051,11 +6202,11 @@ function vistaFaceColor(id,face,biome,fallback){
   if(vistaFaceColors.has(key))return vistaFaceColors.get(key);
   const colors=customAssetModels.get(id)?.faceColors;
   const replacement=colors?.[face==='top'?4:face==='bottom'?5:2]??colors?.[4];
-  if(replacement)return replacement;
+  if(replacement)return biome==="abandoned_city"?cityWearAverage(replacement,cityWearKind(id),face):replacement;
   const avg=vistaAtlasColors.get(textureForFace(id,face));
   if(!avg)return fallback;
   const tint=id==='grass'&&biome&&!cubeTextureIds.has(id)?(biomeTint[biome]??tintFor(id)):tintFor(id);
-  const color=avg.map((v,i)=>v*tint[i]);
+  const raw=avg.map((v,i)=>v*tint[i]),color=biome==="abandoned_city"?cityWearAverage(raw,cityWearKind(id),face):raw;
   vistaFaceColors.set(key,color);return color;
 }
 async function loadTextureOverrides(){
@@ -6395,7 +6546,7 @@ function makeHotbar() {
 function thumbnailModel(id){
   const block=BLOCK_BY_ID.get(id);
   if(buildingShape(id))return furnitureMesh(id);
-  if(cubeVisualIds.has(id)||id==='glass_block')return cubeThumbnail;
+  if(cubeVisualIds.has(id)||isFullGlass(id))return cubeThumbnail;
   if(id===BED_ITEM)return bedItemMesh();
   if(id==='chest'||isRepairBench(id))return furnitureMesh(id);
   return fixtureItemMesh(id)??(block&&!block.plant&&!block.cutout&&!block.rock?cubeThumbnail:null);
@@ -6958,6 +7109,7 @@ function initPrograms() {
       return ring*height*uShadowVeil.w*.94;
     }
     ${terrainSampling}
+    ${cityWearGLSL}
     void main() {
       float blockLod=terrainLod();
       float lavaFootprint=0.;
@@ -7096,7 +7248,8 @@ function initPrograms() {
         return;
       }
       vec4 texel=terrainSample(blockLod);
-      if(texel.a<.42)discard;
+      if(vTint.y>2.){if(wgChunkMask(gl_FragCoord.xy)>=texel.a)discard;}
+      else if(texel.a<.42)discard;
       float shade=abs(vShade);
       vec3 albedo=vShade<0.0?mix(vec3(.46,.63,.73),texel.rgb,.37):texel.rgb;
       // Warm direct light and cool sky fill also run without a shadow atlas.
@@ -7108,9 +7261,11 @@ function initPrograms() {
       float contact=clamp(vTint.w/3.,0.,1.);
       float ao=1.-uSmoothLighting*(.53*contact+.27*contact*contact);
       float leaf=floor(max(0.,-vTint.x)*.5);
-      vec3 localTint=vec3(leaf>0.?-vTint.x-2.*leaf:vTint.x,vTint.y,abs(vTint.z));
+      float cityDirt=step(2.,vTint.x);
+      vec3 localTint=vec3(leaf>0.?-vTint.x-2.*leaf:vTint.x-2.*cityDirt,vTint.y>2.?1.:vTint.y,abs(vTint.z));
       vec3 pigment=albedo*localTint;
       if(leaf>0.)pigment=wgSeasonLeaf(pigment,leaf);
+      if(cityDirt>.5)pigment=wgCityDirt(pigment,vLocalWorld+vec3(uWaveOrigin.x,0.,uWaveOrigin.y),floor(mod(vTorchFace+.5,8.)),vDistance);
       if(vTint.z<0.&&wetView<.5&&uSnowSkin.x>.015){
         float cap=wgSnowSurface(vLocalWorld,uSnowSkin.x,uSnowSkin.y);
         float edge=uSnowSkin.z<1.?1.:smoothstep(uSnowSkin.z-5.,uSnowSkin.z-1.,vDistance);
@@ -7195,13 +7350,13 @@ function initPrograms() {
       uniform sampler2D uAtlas;uniform float uDetailFade;
       varying vec2 vUv;
       varying float vShade;
-      varying vec3 vLocalWorld;varying float vTorchFace;
+      varying vec3 vLocalWorld;varying float vTorchFace;varying vec4 vTint;
       ${chunkFadeShader}
       ${rigMediumShader}
       void main(){
         if(vTorchFace>=128.0&&inRigAir(vLocalWorld,true))discard;
         if(uDetailFade<1.0&&wgChunkMask(gl_FragCoord.xy)>=uDetailFade)discard;
-        if(vShade<=1.5&&texture2D(uAtlas,vUv).a<.42)discard;
+        if(vShade<=1.5){float a=texture2D(uAtlas,vUv).a;if(vTint.y>2.){if(wgChunkMask(gl_FragCoord.xy)>=a)discard;}else if(a<.42)discard;}
         gl_FragColor=vec4(0.0);
       }`);
     terrainDepthMaxAttribs=gl.getParameter(gl.MAX_VERTEX_ATTRIBS);
@@ -7218,7 +7373,7 @@ function initPrograms() {
       p.z-=uDepthBias*p.w;
       gl_Position=p;
     }`,lineFragment);
-  deathLootBeam=makeDeathLootBeam(gl,createProgram);
+  deathLootBeam=makeDeathLootBeam(gl,createProgram);signRenderer=makeSignRenderer(gl,createProgram);
   voxelLocations={attributes:['aPosition','aUv','aTint','aShade','aFace'].map(n=>gl.getAttribLocation(voxelProgram,n)),
     uniforms:Object.fromEntries(['uTerrainMips','uTileGrid','uCloudBase','uCloudField','uProjection','uView','uChunk','uEye','uWaterScene','uFrameSize','uReflectionEye','uWaterZenith','uWaterSun','uCloudEye','uMirrorClip','uMirrorY','uPlanar','uClouds','uWaterReflections','uWaterLodEdge','uOceanStrength','uFogColor','uFogRange','uBrightness','uLiquid','uRigAirMask','uRigAirOrigin','uRigAirAxes','uRigAirMin','uRigAirSize','uRigAirRows','uSubmerged','uSeaOptics','uAnimTime','uWaveOrigin','uKelpTime','uKelpOrigin','uWindMotion','uLeafWind','uLeafOrigin','uSeasonLeaf','uSnowSkin','uDetailFade','uAtlas','uPilotGlow','uSmoothLighting','uDayTint','uDayDirect','uSunDirection','uMovingTorches[0]','uCaveDark','uShadowVeil','uPortalClip'].map(n=>[n,gl.getUniformLocation(voxelProgram,n)]))};
   outlineBuffer = gl.createBuffer();rigSelectionHighlight=makeRigSelectionHighlight(gl,createProgram);rigIssueBuffer=gl.createBuffer();rigIssueDrawKey="";lineGuideBuffer=gl.createBuffer();lineDrawKey='';buildingGuideBuffer=buildingFillBuffer=null;buildingGuideKey='';oreSenseBuffer=gl.createBuffer();oreSenseDrawKey='';routeBuffer=gl.createBuffer();routeDrawKey="";
@@ -7428,7 +7583,7 @@ function* rebuildChunkMesh(chunk) {
     const candidate=customAssetModels.get(modelId),leaf=!!saplingForLeaf(id),seasonLeaf=foliageKind(id);
     style={material,placed,doorInfo,bed,visibleCube,leaf,seasonLeaf,door:visibleCube?null:doorInfo,
       art:visibleCube||id===BED_ITEM?null:candidate,tint:tintFor(id),
-      biomeTinted:id==='grass'&&!cubeTextureIds.has(id),tiles:null};
+      biomeTinted:id==='grass'&&!cubeTextureIds.has(id),wearKind:profile?.city?cityWearKind(id):0,tiles:null};
     styles.set(id,style);return style;
   }
   const hidesCache=new Map();
@@ -7456,9 +7611,10 @@ function* rebuildChunkMesh(chunk) {
   for (const block of world.meshBlocks(chunk,id=>skyOpaqueType(id)&&hidesNeighbor(id))) {
     if(++visited%48===0)yield;
     const style=styleFor(block.type),material=style.material,height=material?.plant;
+    const stain=block.type.startsWith('stained_glass_')||block.type.startsWith('stained_pane_');
     const molten=block.type==='lava';
     if(material?.fluid&&!molten)continue;
-    if(molten||isFullGlass(block.type)||isWindowItem(fixtureItem(block.type)))singleTerrainPass=true;
+    if(molten||isGlassBuilding(block.type)||isWindowItem(fixtureItem(block.type)))singleTerrainPass=true;
     let output;
     if(block.rootChunk){
       output=seamTrees.get(block.rootChunk);
@@ -7469,6 +7625,7 @@ function* rebuildChunkMesh(chunk) {
     }
     const col=chunk.blocks.columns[(block.z-chunk.originZ)*16+block.x-chunk.originX];
     const tint=style.biomeTinted&&col?.config?biomeTint[col.biome]:style.tint;
+    const wear=style.wearKind&&block.y>=CITY_GROUND-4&&inCity(block.x,block.z)?cityWearTint(style.wearKind,block.x,block.y,block.z,tint):null;
     const {placed,doorInfo,bed,visibleCube,door,art}=style;
     const rotation=saplingForLog(block.type)&&timberAngles.get([block.x,block.y,block.z].join());
     if(rotation){
@@ -7482,12 +7639,12 @@ function* rebuildChunkMesh(chunk) {
         for(const i of triOrder){
           const [u0,v0,w0]=face.corners[i],q=u0-.5,h=v0-.5,t=w0-.5;
           output.push(m[12]+m[0]*q+m[4]*h,m[13]+m[1]*q+m[5]*h+m[9]*t,m[14]+m[6]*h+m[10]*t,
-            ...uv[i],...tint,FACE_LIST[side].shade,packed);
+            ...uv[i],encodeCityWear((side===4?wear?.top:wear?.side)?.[0]??tint[0],wear),(side===4?wear?.top:wear?.side)?.[1]??tint[1],(side===4?wear?.top:wear?.side)?.[2]??tint[2],FACE_LIST[side].shade,packed);
         }
       }
       continue;
     }
-    const joined=placed?.item==='chest'?chestArtMask(block.x,block.y,block.z,block.type,world.getMeshType):0;
+    const joined=placed?.item==='chest'?chestArtMask(block.x,block.y,block.z,block.type,world.getMeshType):isConnectedFixture(block.type)?fenceMask(block.x,block.y,block.z,meshType,fullFenceNeighbor):0;
     if(door){
       output=newOutput();
       doorParts.push({key:doorMotionKey(block.x,block.y-(door.half==='top'?1:0),block.z),open:door.open,output});
@@ -7525,7 +7682,8 @@ function* rebuildChunkMesh(chunk) {
           const torch=sampleFaceLight(level,lightPassable,ax,ay,az,delta,corner);
           const strange=witchLevels?packCaveLight(witchLevels,f=>sampleFaceLight(f,lightPassable,ax,ay,az,delta,corner)):0;
           const packed=face+torch*8+ambient*128+strange*2048;
-          output.push(dx+x,block.y+y,dz+z,g[j+3],g[j+4],1,1,1,g[j+5]+4*occlusion[0],packed);
+          const wc=face===4?wear?.top:wear?.side;
+          output.push(dx+x,block.y+y,dz+z,g[j+3],g[j+4],encodeCityWear(wc?.[0]??1,wear),wc?.[1]??1,wc?.[2]??1,g[j+5]+4*occlusion[0],packed);
         }
       }
       continue;
@@ -7582,7 +7740,7 @@ function* rebuildChunkMesh(chunk) {
               lightbits=side*8+ambient*128+strange*2048;
             }
             output.push(block.x-chunk.originX+x,block.y+y,block.z-chunk.originZ+z,
-              ...uvs[i],1,1,1,face.shade+4*cornerAO,lightbits+faceIndex);
+              ...uvs[i],encodeCityWear((faceIndex===4?wear?.top:wear?.side)?.[0]??1,wear),stain?3:(faceIndex===4?wear?.top:wear?.side)?.[1]??1,(faceIndex===4?wear?.top:wear?.side)?.[2]??1,face.shade+4*cornerAO,lightbits+faceIndex);
           }
         }
       }
@@ -7674,7 +7832,7 @@ function* rebuildChunkMesh(chunk) {
     }
     let glitchBits=!survivalLighting?0:solidCullEnabled?null:fractureAt(block.x,block.y,block.z,block.type)*FRACTURE_FACE_BIT;
     const localX=block.x-chunk.originX,localZ=block.z-chunk.originZ;
-    let tiles=style.tiles,packedRed;
+    let tiles=style.tiles;
     for(let faceIndex=0;faceIndex<FACE_LIST.length;faceIndex++){
       if(!(mask&(1<<faceIndex)))continue;
       const face=FACE_LIST[faceIndex];
@@ -7721,11 +7879,12 @@ function* rebuildChunkMesh(chunk) {
       // Prefer the brighter diagonal to avoid dark triangular streaks.
       const order=occlusion[0]+occlusion[2]>occlusion[1]+occlusion[3]?alternate:triOrder;
 
+      const faceTint=(faceIndex===4?wear?.top:wear?.side)??tint;
+      const packedRed=encodeCityWear(encodeFoliageRed(faceTint[0],style.seasonLeaf),wear);
       if(meshAssemblyEnabled){
         // Keep output ordering and arithmetic unchanged. The two triangles
         // share one material and face offsets; only the corner fields vary.
-        packedRed??=encodeFoliageRed(tint[0],style.seasonLeaf);
-        const green=tint[1],blue=molten?lavaBanks:snowTop?-tint[2]:tint[2];
+        const green=stain?3:faceTint[1],blue=molten?lavaBanks:snowTop?-faceTint[2]:faceTint[2];
         const sign=Math.sign(shade)*4,dx=face.delta[0]*glassGap,dy=face.delta[1]*glassGap,dz=face.delta[2]*glassGap;
         const rotation=faceIndex>=4?(faceIndex===4?dir:-dir)+4:0,cornerOrder=tile.cornerOrder;
         for(let j=0;j<6;j++){
@@ -7750,7 +7909,7 @@ function* rebuildChunkMesh(chunk) {
         }
         output.push(
           localX+corner[0]-face.delta[0]*glassGap, block.y+lift-face.delta[1]*glassGap, localZ+corner[2]-face.delta[2]*glassGap,
-          uv[0], uv[1], encodeFoliageRed(tint[0],style.seasonLeaf), tint[1], molten?lavaBanks:snowTop?-tint[2]:tint[2], shade+Math.sign(shade)*4*occlusion[cornerIndex], packed,
+          uv[0], uv[1], packedRed, stain?3:faceTint[1], molten?lavaBanks:snowTop?-faceTint[2]:faceTint[2], shade+Math.sign(shade)*4*occlusion[cornerIndex], packed,
         );
       }
     }
@@ -7924,22 +8083,12 @@ function normalize3(value) {
 function cross3(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 function dot3(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 
-function lookAt(eye, center, up) {
-  const z = normalize3([eye[0] - center[0], eye[1] - center[1], eye[2] - center[2]]);
-  const x = normalize3(cross3(up, z));
-  const y = cross3(z, x);
-  return new Float32Array([
-    x[0], y[0], z[0], 0,
-    x[1], y[1], z[1], 0,
-    x[2], y[2], z[2], 0,
-    -dot3(x, eye), -dot3(y, eye), -dot3(z, eye), 1,
-  ]);
-}
+function lookAt(eye,center,up,yaw=0){return cameraLookAt(eye,center,up,yaw);}
 
 const FULL_CAMERA_BOX=[0,0,0,1,1,1];
 function cameraBoundsAt(x,y,z,skipRig=false){
   const hit=getBlock(x,y,z);
-  if(solidBlock(hit))return BLOCK_BY_ID.get(hit.type)?.partial?placedFurnitureBounds(x,y,z,hit.type)??FULL_CAMERA_BOX:FULL_CAMERA_BOX;
+  if(solidBlock(hit))return isBuildingFixture(hit.type)?placedFixtureBoxes(x,y,z,hit.type):buildingShape(hit.type)?buildingHitboxes(hit.type):BLOCK_BY_ID.get(hit.type)?.partial?placedFurnitureBounds(x,y,z,hit.type)??FULL_CAMERA_BOX:FULL_CAMERA_BOX;
   const v=platformDemo;
   if(!v||skipRig)return null;
   if(v.assembled)return null; // Exact transformed boxes are traced separately.
@@ -7963,15 +8112,18 @@ function sceneCameraClearance(origin,dir,reach,padding){
 }
 const nearPlayerMouth=distance=>portalIndex.size&&localPortals()&&!platformDemo?.pilot&&!debugFlight&&!rigPick?
   portalMouthNear(portalIndex,[player.x,player.y,player.z],player.sneaking||player.gliding?SNEAK_HEIGHT:PLAYER_HEIGHT,distance):null;
-function firstPersonView(mouth=nearPlayerMouth(.72)){
-  const origin=[player.x,player.y+player.eyeHeight,player.z],front=[Math.sin(player.yaw),0,-Math.cos(player.yaw)];
-  // Lean toward the feet without pushing the viewpoint into the slab or the wall.
-  const reach=player.gliding?.10:.245+.21*easing((-player.pitch-.64)/.78);
-  const distance=sceneCameraClearance(origin,front,reach,.11);
-  const lean=mouth?distance*easing(mouth.distance/.72):distance;
-  return {eye:origin.map((n,i)=>n+lean*front[i]),distance};
+function firstPersonEye(){
+  // Minecraft-like optical pivot: yaw and pitch rotate the camera in place.
+  return [player.x,player.y+player.eyeHeight,player.z];
 }
-function firstPersonEye(){return firstPersonView().eye;}
+function firstPersonView(){
+  const eye=firstPersonEye(),front=[Math.sin(player.yaw),0,-Math.cos(player.yaw)];
+  // The former forward offset survives only as a virtual wall-contact probe
+  // for the existing body-occlusion rule and Void Swimmer. Never move the eye.
+  const reach=player.gliding?.10:.245+.21*easing((-player.pitch-.64)/.78);
+  const distance=sceneCameraClearance(eye,front,reach,.145);
+  return {eye,distance,bodyOffset:[-distance*front[0],-distance*front[2]],attempt:eye.map((n,i)=>n+reach*front[i])};
+}
 function targetEye(){
   return viewMode&&orbitDistance>=.62?[player.x,player.y+player.eyeHeight-(EYE_HEIGHT-1.25),player.z]:firstPersonEye();
 }
@@ -7980,7 +8132,10 @@ function cameraDirection() {
   return [Math.sin(player.yaw) * cp, Math.sin(player.pitch), -Math.cos(player.yaw) * cp];
 }
 
-const placedFurnitureBounds=(x,y,z,id)=>worldFurnitureBounds(id,isChest(id)?chestJoinMask(x,y,z,id,world.getMeshType):0);
+const fullFenceNeighbor=id=>{const m=BLOCK_BY_ID.get(id);return !!m&&!m.partial&&!m.plant&&!m.fluid;};
+const localFenceMask=(x,y,z,id,read=world.getMeshType)=>isConnectedFixture(id)?fenceMask(x,y,z,read,fullFenceNeighbor):0;
+const placedFixtureBoxes=(x,y,z,id,physics=false,read=world.getMeshType)=>fixtureHitboxes(id,localFenceMask(x,y,z,id,read),physics);
+const placedFurnitureBounds=(x,y,z,id)=>worldFurnitureBounds(id,isChest(id)?chestJoinMask(x,y,z,id,world.getMeshType):localFenceMask(x,y,z,id));
 const RIG_BATCH_TYPES=new Set(['stone','cobble','oak_planks','dirt','blackstone','deep_rock','sand']);
 let rigBatch=null;
 function rigBatchVisible(v){
@@ -8668,7 +8823,7 @@ function drawScene(cameraDt = 0) {
   if(helmCamera?.rig!==activeHelm)helmCamera=null;
   const actionOrbit=actionStyle()&&viewMode!==0&&!rigOnDeck(platformDemo,player);
   const helmExternal=!!activeHelm&&(viewMode!==0||helmCamera?.forced);
-  let bodyFirstPerson=started&&viewMode===0&&!debugFlight&&!rigPick&&!helmExternal,eyeClamped=false,orbitThrough=false;
+  let bodyFirstPerson=started&&viewMode===0&&!debugFlight&&!rigPick&&!helmExternal,eyeClamped=false,orbitThrough=false,firstAttempt=null,firstBodyOffset=null;
   const portalMouth=started&&!helmExternal?nearPlayerMouth(viewMode?4.6:.72):null;
   const fpMode=bodyFirstPerson?gameOptions.values.firstPerson:'body',isolatedHands=fpMode!=='body';
   // A title-only actor uses the panorama depth buffer, not the gameplay player.
@@ -8720,13 +8875,20 @@ function drawScene(cameraDt = 0) {
       eye=optical.map((v,i)=>v+arm.dir[i]*boom);
       center=eye.map((v,i)=>v+direction[i]);
       bodyFirstPerson=boom<.62;orbitThrough=true;
-    }else if(started&&(rigOrbitClose||orbitDistance<.62))bodyFirstPerson=true;
-    else {center=focus;eye=focus.map((v,i)=>v+arm.dir[i]*Math.max(.01,orbitDistance));}
+    }else {
+      const orbitEye=focus.map((v,i)=>v+arm.dir[i]*Math.max(.01,orbitDistance));
+      // Looking straight up near the ground can squeeze the rear camera into
+      // the avatar's legs even when the arm is longer than the old .62 cutoff.
+      const bodyHeight=player.sneaking||player.gliding?SNEAK_HEIGHT:PLAYER_HEIGHT;
+      const insideAvatar=Math.hypot(orbitEye[0]-player.x,orbitEye[2]-player.z)<.39&&orbitEye[1]>player.y-.08&&orbitEye[1]<player.y+bodyHeight+.08;
+      if(started&&(rigOrbitClose||orbitDistance<.62||insideAvatar))bodyFirstPerson=true;
+      else {center=focus;eye=orbitEye;}
+    }
   }
   if(viewMode===0)rigOrbitClose=false;
   if(bodyFirstPerson&&!orbitThrough){
-    const first=firstPersonView(portalMouth);
-    eye=first.eye;center=eye.map((n,i)=>n+direction[i]);
+    const first=firstPersonView();
+    eye=first.eye;firstAttempt=first.attempt;const bodyScale=portalMouth?easing(portalMouth.distance/.72):1;firstBodyOffset=first.bodyOffset.map(n=>n*bodyScale);center=eye.map((n,i)=>n+direction[i]);
     eyeClamped=!player.gliding&&first.distance<.195;
   }
   const cameraMotion=started&&!debugFlight&&!rigPick&&!activeHelm&&!isDead();
@@ -8743,21 +8905,29 @@ function drawScene(cameraDt = 0) {
   const skyActorRange=touch?.enabled?SKY_ACTOR_MOBILE_RANGE:SKY_ACTOR_RANGE;
   // Like depth clamping the opening, a small near plane prevents the world
   // side walls disappearing for the last few centimetres of the crossing.
-  const near=portalMouth?Math.max(.012,Math.min(.08,Math.abs(portalSide(portalMouth.gate,eye[0],eye[2]))*.40)):.08;
-  const projection = perspective(touchVerticalFov(width/height,touch?.portrait)+walkCamera.fov, width / height, near, Math.max(WORLD_CEILING+128,vista*16+WORLD_CEILING,started?skyActorRange+192:0));
+  const preferredNear=portalMouth?Math.max(.012,Math.min(.08,Math.abs(portalSide(portalMouth.gate,eye[0],eye[2]))*.40)):.08;
+  const fov=touchVerticalFov(width/height,touch?.portrait)+walkCamera.fov,aspect=width/height;
+  const rig=platformDemo;
+  const cameraGuard=started&&!debugFlight&&!rigPick?cameraNearPlane(eye,preferredNear,fov,aspect,cameraBoundsAt,
+    rig?.assembled?r=>vehicleCollides(rig,[eye[0]-r,eye[1]-r,eye[2]-r,eye[0]+r,eye[1]+r,eye[2]+r]):null):{near:preferredNear,blocked:false};
+  const near=cameraGuard.near;
+  const projection = perspective(fov, aspect, near, Math.max(WORLD_CEILING+128,vista*16+WORLD_CEILING,started?skyActorRange+192:0));
   if(portrait){projection[8]=width/height<.8?-.39:-.59;projection[9]=width/height<.8?.025:.10;}
   const originX=chunkCoord(rigPick?.camera.x??player.x)*CHUNK_SIZE,originZ=chunkCoord(rigPick?.camera.z??player.z)*CHUNK_SIZE;
   const rebase=([x,y,z])=>[x-originX,y,z-originZ];
-  const view=lookAt(rebase(eye),rebase(center),[0,1,0]);
+  const view=lookAt(rebase(eye),rebase(center),[0,1,0],rigPick?.camera.yaw??player.yaw);
   if(started&&!debugFlight&&!rigPick)damageView(view,damageCamera.renderSample(performance.now()));
   dropScreenCamera=started&&playing&&mode==='survival'&&!debugFlight?{eye,view,projection,originX,originZ}:null;
   if(started&&playing&&hudVisible&&!isDead())worldMap?.drawPings(view,projection,originX,originZ,width,height,player);
   else worldMap?.hidePings();
-  const canPeek=started&&playing&&!debugFlight&&mode==='survival'&&gameOptions.values.nightCreatures;
-  const clipping=canPeek&&cameraClipsVoxel(eye,direction,pixelWidth/pixelHeight,(x,y,z)=>{
-    const block=getBlock(x,y,z),material=BLOCK_BY_ID.get(block?.type);
-    return solidBlock(block)&&!material?.partial&&!material?.cutout&&!material?.rock;
-  });
+  const canPeek=started&&playing&&!debugFlight&&mode==='survival'&&viewMode===0&&bodyFirstPerson&&!portalMouth&&!player.gliding&&gameOptions.values.nightCreatures&&!isDead();
+  // Keep the intended hidden scare, but detect a blocked lean rather than
+  // exposing real geometry behind the wall. Trigger only while staring into
+  // an opaque close face, not when brushing a wall sideways.
+  const opaqueAt=(x,y,z)=>{const b=getBlock(x,y,z),m=BLOCK_BY_ID.get(b?.type);return solidBlock(b)&&!m?.partial&&!m?.cutout&&!m?.rock;};
+  const attempted=canPeek&&firstAttempt&&cameraClipsVoxel(firstAttempt,direction,aspect,opaqueAt);
+  const closeFace=attempted?castBlockRay(.32,eye,direction):null;
+  const clipping=!!(closeFace&&closeFace.distance<.32&&opaqueAt(closeFace.x,closeFace.y,closeFace.z));
   voidSwimmer=stepVoidSwimmer(voidSwimmer,clipping,worldTime,eye,direction);
   const handProgress=Math.max(0,Math.min(1,(worldTime-handSwingStart)/handDuration()));
   const throwStroke=handAction==='throw'&&handProgress<1?throwSwingPose(handProgress,throwPower):null;
@@ -8771,8 +8941,9 @@ function drawScene(cameraDt = 0) {
   const hatchPose=hatchClimb?{x:player.x,y:player.y,z:player.z,ux:Math.sin(player.yaw),uz:-Math.cos(player.yaw),
     grip:.30,distance:.06,top:player.y+1,t:hatchClimb.t}:null;
   const wallClimb=traversal.wall&&{ux:-traversal.wall.nx,uz:-traversal.wall.nz,t:.5};
-  const climb=mantle??hatchPose??wallClimb;
-  const climbPose=started&&climb?(climb===wallClimb?wallGripPose(traversal):sampleMantlePose(climb)):null;
+  const ladderClimb=activeLadder&&{ux:activeLadder.nx,uz:activeLadder.nz,t:.5};
+  const climb=mantle??hatchPose??(wallClimb||ladderClimb||null);
+  const climbPose=started&&climb?(climb===wallClimb?wallGripPose(traversal):climb===ladderClimb?wallGripPose({wall:true,phase:ladderPhase,crest:false}):sampleMantlePose(climb)):null;
   const climbYaw=climbPose?Math.atan2(climb.ux,-climb.uz):player.facingYaw;
   const localPlayer={...player,y:avatarRenderY(player),poseHistory:vanillaPoseHistory,climbPose,facingYaw:climbYaw,headYaw:climbPose?Math.max(-1.36,Math.min(1.36,Math.atan2(Math.sin(player.yaw-climbYaw),Math.cos(player.yaw-climbYaw)))):player.headYaw,shadeVeil:started&&mode==='survival'?(shadeEcho??0):0,hurtTint:started&&mode==='survival'?avatarHurtAmount(performance.now()):0,x:player.x-originX,z:player.z-originZ,pitch:viewMode!==0?player.headPitch:player.pitch,
     armSwing:offhandSwing||climbPose?0:actionSwing,leftArmSwing:offhandSwing&&!climbPose?actionSwing:0,
@@ -9480,6 +9651,8 @@ function drawScene(cameraDt = 0) {
     const p=chestAreaPoint(),r=chestAreaRect(chestAreaAim.first??p,p);
     if(r)drawOutline({...r,type:'stone',bounds:[.02,1.025,.02,r.x1-r.x+.98,1.03,r.z1-r.z+.98]},projection,view,originX,originZ,.95,[1,.70,.31]);
   }
+  const sceneFlameAnchors=[];
+  const allowFlame=started&&!debugFlight&&gameOptions.values.debrisQuality!=='off';
   const dropOutlineScale=pixelHeight/height;
   let dropLabels=0;
   const annotated=mode==='survival'&&playing&&hudVisible&&!isDead()&&!debugFlight;
@@ -9498,6 +9671,7 @@ function drawScene(cameraDt = 0) {
       const count=drops.visualCount(item);
       const showLabel=!courier&&annotated&&(count>1||item.death)&&dropLabels<12&&distance<12;
       const pose=dropPose(item,courier?(-item.x*.73-item.z*.4+courier.yaw)/1.45:worldTime,originX,originZ);
+      if(allowFlame&&item.id==='torch'&&sceneFlameAnchors.length<3&&distance<15&&!ambientWaterAt(item.x,item.y+.25,item.z))sceneFlameAnchors.push(flameAnchorFromPose(pose,originX,originZ,item.x*19+item.z*13));
       heldRenderer.draw(item.id,projection,view,pose,atlasTexture,lighting,equipmentLighting(pose),showEdge?(item.death?(targeted?4:3.2):(targeted?2.8:2.1))*dropOutlineScale:0,item.death===true);
       if(showLabel){
         const point=projectDrop(pose[12],pose[13]+.30,pose[14],view,projection,width,height);
@@ -9562,8 +9736,8 @@ function drawScene(cameraDt = 0) {
   dropLabelRoot.hidden=dropLabels===0;
   for(let i=dropLabels;i<dropLabelPool.length;i++){dropLabelPool[i].style.removeProperty('display');dropLabelPool[i].hidden=true;}
 
-  if(voidSwimmer?.alpha>0)drawVoidSwimmer?.(voidSwimmer,projection,view,originX,originZ,!touch?.enabled);
   if(mode==='survival'&&!debugFlight&&gameOptions.values.nightCreatures)drawWallWatcher?.(wallWatcher.eye,projection,view,originX,originZ);
+  if(started&&!roomWorld&&signRenderer?.draw(signText.near(eye[0],eye[2]),eye,originX,originZ,projection,view,world.getMeshType,tint[1]))vertexBindingsStale=true;
   drawMiningCracks(projection,view,originX,originZ);
   if(hudVisible&&!currentMob&&!currentWild&&!currentDrop){
     const darkness=currentTarget?caveBlackoutAt(darkWave,currentTarget.x+.5,currentTarget.y+.5,currentTarget.z+.5):0;
@@ -9632,10 +9806,21 @@ function drawScene(cameraDt = 0) {
     // A single depth-tested avatar and equipment path for both views.
     // Only its own head is omitted from FPS color; the shadow uses the full pose.
     const shadow=localPlayer.roofReadable?null:lighting;
-    if(!eyeClamped)avatar?.draw(projection,view,localPlayer,previewClock,!player.moving&&player.grounded,player.moving&&player.grounded,
+    // Full-body view is still optional. Move only its local render proxy and
+    // held-item transforms backward to preserve leg visibility. The optical
+    // pivot, aim, player, shadow and remote model never translate with yaw.
+    const offset=bodyFirstPerson?firstBodyOffset:null;
+    const body=offset?{...localPlayer,x:localPlayer.x+offset[0],z:localPlayer.z+offset[1]}:localPlayer;
+    const displayPose=pose=>{if(!pose||!offset)return pose;const m=new Float32Array(pose);m[12]+=offset[0];m[14]+=offset[1];return m;};
+    if(!eyeClamped)avatar?.draw(projection,view,body,previewClock,!player.moving&&player.grounded,player.moving&&player.grounded,
       gaitWeight,playerModel?.native&&!cpmWorldLight?null:shadow,bodyFirstPerson?rebase(eye):null);
-    if(mainPose)heldRenderer.draw(rightItem,projection,view,mainPose,atlasTexture,shadow,localPlayer.roofReadable?localPlayer:equipmentLighting(mainPose));
-    if(offPose)heldRenderer.draw(leftItem,projection,view,offPose,atlasTexture,shadow,localPlayer.roofReadable?localPlayer:equipmentLighting(offPose));
+    const shownMain=displayPose(mainPose),shownOff=displayPose(offPose);
+    if(shownMain)heldRenderer.draw(rightItem,projection,view,shownMain,atlasTexture,shadow,localPlayer.roofReadable?localPlayer:equipmentLighting(shownMain));
+    if(shownOff)heldRenderer.draw(leftItem,projection,view,shownOff,atlasTexture,shadow,localPlayer.roofReadable?localPlayer:equipmentLighting(shownOff));
+    if(allowFlame&&!underwater){
+      if(shownMain&&rightItem==='torch')sceneFlameAnchors.unshift(flameAnchorFromPose(shownMain,originX,originZ,51));
+      if(shownOff&&leftItem==='torch')sceneFlameAnchors.unshift(flameAnchorFromPose(shownOff,originX,originZ,87));
+    }
   }
   roomActors?.draw();
   if(playerNpcs.length){drawPlayerNpcs(projection,view,originX,originZ,eye,lighting,actorLightProbe,mobInView,sky,equipmentLighting);drawNpcPaths(projection,view,originX,originZ);}
@@ -9657,9 +9842,10 @@ function drawScene(cameraDt = 0) {
       }
     }
   }
-  if(drawFragments&&fragments.pieces.length){
+  if(drawFragments&&(fragments.pieces.length||allowFlame)){
     const before=measureFrame?performance.now():0;
-    drawFragments(fragments.pieces,projection,view,pixelHeight,originX,originZ,atlasTexture);
+    const flames=allowFlame?worldFlames.build([...sceneFlameAnchors,...nearbyFlames(eye)],worldTime,lowEffects()):[];
+    drawFragments(fragments.pieces,projection,view,pixelHeight,originX,originZ,atlasTexture,flames);
     if(measureFrame)debrisMs+=performance.now()-before;
   }
   if(liquids.length){
@@ -9723,6 +9909,15 @@ function drawScene(cameraDt = 0) {
   if(paperDollVisibility.visible(gameOptions.values.paperDoll,dollAllowed,dollActive,previewClock*.001))
     drawPaperDoll(avatar,localPlayer,width,height,pixelWidth,pixelHeight,rightItem,leftItem);
   if(contact){contactShadows.finish();vertexBindingsStale=true;}
+  // When a viewpoint is embedded, never show the other side of the world.
+  // The void swimmer gets its own occluded vision pass, not an X-ray view:
+  // only its original model is rendered in the dark field.
+  if(started&&!inventoryPreview&&(cameraGuard.blocked||voidSwimmer?.alpha>.005&&drawVoidSwimmer)){
+    gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.depthMask(true);
+    gl.clearColor(.013,.009,.019,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    if(voidSwimmer?.alpha>.005)drawVoidSwimmer?.(voidSwimmer,projection,view,originX,originZ,!touch?.enabled);
+    vertexBindingsStale=true;
+  }
   if(inventoryPreview)window.wildgridHomeAvatar.draw({gl,avatar,lookAt,projection:paperDollProjection,time:previewClock,actor:localPlayer,stats:mode==='survival'&&!ui.inventory.hidden?{health:vitals.health,maxHealth:MAX_HEALTH,food:vitals.food,maxFood:MAX_FOOD,guard:survival.guard*100/GUARD_STEPS}:null});
 }
 
@@ -9754,9 +9949,16 @@ function drawFirstPersonLoadout(mode,avatar,projection,aspect,progress,combo,vis
   if(!layers.length)return;
   // Own depth pass, after the scene: keeps viewmodel arms out of terrain and each other.
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.clear(gl.DEPTH_BUFFER_BIT);
+  const anchors=[];
   for(const {left,item,arm,frame,armSource} of layers){
     if(arm)armSource.drawHeldArm(projection,previewClock,frame.arm,left,visual.warpTint);
     if(item)heldRenderer?.draw(item,projection,FP_VIEW_IDENTITY,frame.item,atlasTexture,null,{ambientLight:visual.ambientLight});
+    if(item==='torch'&&gameOptions.values.debrisQuality!=='off'&&!ambientWaterAt(player.x,player.y+player.eyeHeight,player.z))
+      anchors.push(flameAnchorFromPose(frame.item,0,0,left?87:51));
+  }
+  if(anchors.length&&drawFragments){
+    setRenderCaveBlackout(gl,null);
+    drawFragments([],projection,FP_VIEW_IDENTITY,gl.drawingBufferHeight,0,0,atlasTexture,viewFlames.build(anchors,worldTime,lowEffects()));
   }
 }
 
@@ -10249,7 +10451,8 @@ function terrainPlayerCollides(x, feetY, z,height=player.sneaking||player.glidin
   if(feetY>=WORLD_CEILING+1)return false;
   const minX = Math.floor(x - PLAYER_RADIUS);
   const maxX = Math.floor(x + PLAYER_RADIUS - .00001);
-  const minY = Math.floor(feetY + .00001);
+  const baseY=Math.floor(feetY+.00001);
+  const minY=baseY-(feetY-baseY<.5?1:0);
   const maxY = Math.floor(feetY + height - .00001);
   const minZ = Math.floor(z - PLAYER_RADIUS);
   const maxZ = Math.floor(z + PLAYER_RADIUS - .00001);
@@ -10257,11 +10460,11 @@ function terrainPlayerCollides(x, feetY, z,height=player.sneaking||player.glidin
     for (let by = minY; by <= maxY; by += 1) {
       for (let bz = minZ; bz <= maxZ; bz += 1) {
         const hit=getBlock(bx,by,bz);
-        if(!solidBlock(hit))continue;
+        if(!solidBlock(hit)||by<baseY&&!highFence(hit.type))continue;
         if(!BLOCK_BY_ID.get(hit.type)?.partial)return true;
         const overlap=b=>feetY<by+b[4]-.00001&&feetY+height>by+b[1]+.00001&&
           x+PLAYER_RADIUS>bx+b[0]&&x-PLAYER_RADIUS<bx+b[3]&&z+PLAYER_RADIUS>bz+b[2]&&z-PLAYER_RADIUS<bz+b[5];
-        if(buildingShape(hit.type)?buildingHitboxes(hit.type).some(overlap):isChest(hit.type)?worldChestHitboxes(hit.type,chestJoinMask(bx,by,bz,hit.type,world.getMeshType)).some(overlap):
+        if(isBuildingFixture(hit.type)?placedFixtureBoxes(bx,by,bz,hit.type,true).some(overlap):buildingShape(hit.type)?buildingHitboxes(hit.type).some(overlap):isChest(hit.type)?worldChestHitboxes(hit.type,chestJoinMask(bx,by,bz,hit.type,world.getMeshType)).some(overlap):
           overlap(placedFurnitureBounds(bx,by,bz,hit.type)))return true;
       }
     }
@@ -11289,7 +11492,15 @@ function updatePlayer(dt,controls=true) {
   const wasGrounded=player.grounded,fallSpeed=preRise?.vy??player.velocityY,oldY=preRise?.y??player.y,wasGliding=player.gliding;
   let blockedTall=false,climbing=false,swimIntent=false;
   if(beforeWater.wet||lavaSwim)playerStepRamp=null;
-  const traverse=controls&&traversalReady()&&!dashing&&!beforeWater.wet&&!lavaSwim&&!mantle&&!hatchClimb&&!wantsSneak;
+  const ladder=controls&&!creativeFlying&&!player.gliding&&!beforeWater.wet&&!lavaSwim&&!mantle&&!hatchClimb?ladderContact(player,world.getMeshType,PLAYER_RADIUS):null;
+  activeLadder=null;
+  if(ladder){
+    clearTraversal(traversal);playerStepRamp=null;riderLaunch=null;resetPlayerImpulse(player);runMomentum.reset();
+    climbing=stepLadder(player,dt,ladder,{forward:forwardInput,side:sideInput,jump:holdingJump,down:wantsSneak,
+      wishX:(forward[0]*forwardInput+side[0]*sideInput)/length,wishZ:(forward[1]*forwardInput+side[1]*sideInput)/length,collides:playerCollides});
+    if(climbing){activeLadder=ladder;ladderPhase+=Math.abs(player.y-oldY)*3.5;vitals.resetFall();actionDodge.cancel();}
+  }
+  const traverse=!climbing&&controls&&traversalReady()&&!dashing&&!beforeWater.wet&&!lavaSwim&&!mantle&&!hatchClimb&&!wantsSneak;
   if(!traverse)clearTraversal(traversal);
   else{
     recoverGrip(traversal,dt,wasGrounded);
@@ -11454,7 +11665,7 @@ function updatePlayer(dt,controls=true) {
     surface=rigOnDeck(platformDemo,player)?{type:'oak_planks'}:getBlock(Math.floor(player.x),y,Math.floor(player.z));
     if(!surface){for(const [dx,dz] of [[-.25,-.25],[-.25,.25],[.25,-.25],[.25,.25]]){surface=getBlock(Math.floor(player.x+dx),y,Math.floor(player.z+dz));if(surface)break;}}
   }
-  if(surface&&!wasGrounded&&fallSpeed<-3){foley.play('land',surface.type,Math.min(1.25,Math.abs(fallSpeed)/9));}
+  if(surface&&!wasGrounded&&fallSpeed<-3){foley.play('land',surface.type,Math.min(1.25,Math.abs(fallSpeed)/9));if(!wet)surfaceDust(surface.type,Math.min(1.7,Math.abs(fallSpeed)/5));}
   const traveledX = player.x - oldX, traveledZ = player.z - oldZ;
   const traveled = Math.hypot(traveledX, traveledZ);
   const actualSpeed=traveled/Math.max(dt,.001);
@@ -11508,8 +11719,10 @@ function updatePlayer(dt,controls=true) {
     }
   }else{
     swimSoundDistance=0;
-    if(!wet&&player.grounded&&player.moving&&surface&&footfall)
+    if(!wet&&player.grounded&&player.moving&&surface&&footfall){
       foley.play('step',surface.type,(player.sneaking?.42:player.sprinting?1.07:.84)*footstepVolume/100);
+      if(player.sprinting&&/grass|dirt|sand|soil|gravel|snow|moss/.test(surface.type))surfaceDust(surface.type,.46);
+    }
   }
   const forwardOnly=viewMode!==0&&orbitForwardOnly;
   const travelYaw=player.moving?Math.atan2(traveledX,-traveledZ):null;
@@ -11737,7 +11950,7 @@ function meleeWeaponBlocks(source,ranged=false){
   if(!g||!meleeGuardHit(player,source,player.yaw,now-g.at))return false;
   // Consume only a successful block. The held-button token stays until release.
   meleeGuard=null;
-  foley.play('hit','iron',.8);showToast(ranged?'Weapon deflected the projectile':'Weapon blocked the attack');return true;
+  foley.play('hit','iron',.8);guardSpark();showToast(ranged?'Weapon deflected the projectile':'Weapon blocked the attack');return true;
 }
 function resetCombatGear(){bowShotAt=-Infinity;crossbowShotAt=-Infinity;cancelWeaponUse();weaponLastShot=-Infinity;loadedCrossbows=new WeakSet();creativeCrossbows.clear();peerShotAt.clear();projectiles.clear();remoteShots=[];}
 function crossbowLoaded(hand){return mode==='creative'?creativeCrossbows.has(hand):!!heldStack(hand)&&loadedCrossbows.has(heldStack(hand));}
@@ -11759,7 +11972,7 @@ function startWeaponUse(preferGuard=false){
   if((hand==='offhand'||guard)&&!player.sneaking){
     const hit=aimedBlock(),type=hit?.cell?.id??(hit&&getBlock(hit.x,hit.y,hit.z)?.type),station=stationItem(type);
     if(hit&&(isDoor(type)||hatchInfo(type)||vehicleCore(type)||isVehicleHome(type)||
-      station==='chest'||station==='furnace'||station==='crafting_table'||isRepairBench(station)||isBed(station)||placeableBlock(selectedVisual())))return false;
+      station==='chest'||station==='furnace'||station==='crafting_table'||station===STONECUTTER||isSign(station)||isRepairBench(station)||isBed(station)||placeableBlock(selectedVisual())))return false;
   }
   stopMining();
   if(guard){
@@ -11795,7 +12008,7 @@ function gearHudFrame(){
 function shieldBlocks(source,ranged=false){
   if(!source||weaponUse?.id!=='shield'||!chargeStillValid()||performance.now()-weaponUse.at<140||!facesSource(player,source,player.yaw))return false;
   wearHeldTool(weaponUse.hand,1);
-  foley.play('hit','iron',.75);showToast(ranged?'Shield blocked the projectile':'Shield blocked the attack');return true;
+  foley.play('hit','iron',.75);guardSpark();showToast(ranged?'Shield blocked the projectile':'Shield blocked the attack');return true;
 }
 const projectiles=makeProjectiles((origin,dir,d,shot)=>{
   const block=castBlockRay(d,origin,dir,(x,y,z)=>{const b=getBlock(x,y,z);return solidBlock(b)?b:null;}),v=platformDemo;
@@ -11986,6 +12199,7 @@ function strikeMob(mob){
   if(mode==='survival')mastery.gainActivity('combat',4*(skill('veteran')?1.3:1));
   if(toolLife(held)&&!avoidWear('battle_wear'))wearHeldTool(selectedSlot,1);
   foley.play('hit','stone',crit?1:.75);
+  pixelSpark({x:mob.x,y:mob.y+(mob.day?.75:1),z:mob.z},crit?1.6:.85,'hit');
   if(outcome==='down'&&isAnomaly){mastery.gainActivity('combat',14);showToast(ANOMALY_FIELDS[mob.key].name+' quieted.');}
   else if(outcome==='down')finishHostile(mob);
   if(!isAnomaly&&sword&&skill('cleave')){
@@ -12341,7 +12555,7 @@ function stepWallWatcher(dt){
   if(worldTime>=nextHauntCheck){
     nextHauntCheck=worldTime+.6;
     const x=Math.floor(player.x),z=Math.floor(player.z);
-    underHauntRoof=terrainHeight(x,z,profile)>player.y+4&&world.roofY(x,z,id=>!!id&&!BLOCK_BY_ID.get(id)?.plant&&!BLOCK_BY_ID.get(id)?.partial&&!BLOCK_BY_ID.get(id)?.cutout&&!BLOCK_BY_ID.get(id)?.fluid)>player.y+4;
+    underHauntRoof=(profile.city||terrainHeight(x,z,profile)>player.y+4)&&world.roofY(x,z,id=>!!id&&!BLOCK_BY_ID.get(id)?.plant&&!BLOCK_BY_ID.get(id)?.partial&&!BLOCK_BY_ID.get(id)?.cutout&&!BLOCK_BY_ID.get(id)?.fluid)>player.y+4;
   }
   if(wallWatcher.eye&&!solidBlock(getBlock(...wallWatcher.eye.cell)))wallWatcher.reset();
   wallWatcher.step(dt,(underHauntRoof||nightAt(dayClock.seconds))&&!waterAt(player.x,player.y+.8,player.z),targetEye(),cameraDirection());
@@ -12506,6 +12720,11 @@ function castBlockRay(maxDistance = 7, origin=targetEye(), direction=cameraDirec
         for(const bounds of worldChestHitboxes(hit.type,chestJoinMask(x,y,z,hit.type,types))){
           const piece=rayBounds(origin,direction,x,y,z,bounds,maxDistance);
           if(piece&&(!ray||piece.distance<ray.distance))ray=piece;
+        }
+      }else if(isBuildingFixture(hit.type)){
+        const types=read===getBlock?world.getMeshType:(a,b,c)=>read(a,b,c)?.type;
+        for(const bounds of placedFixtureBoxes(x,y,z,hit.type,false,types)){
+          const piece=rayBounds(origin,direction,x,y,z,bounds,maxDistance);if(piece&&(!ray||piece.distance<ray.distance))ray=piece;
         }
       }else if(buildingShape(hit.type)){
         for(const bounds of buildingHitboxes(hit.type)){
@@ -12696,6 +12915,7 @@ function blockIntersectsPlayer(x, y, z, type) {
   const playerMinX = player.x - PLAYER_RADIUS, playerMaxX = player.x + PLAYER_RADIUS;
   const playerMinY = player.y, playerMaxY = player.y + (player.sneaking?SNEAK_HEIGHT:PLAYER_HEIGHT);
   const playerMinZ = player.z - PLAYER_RADIUS, playerMaxZ = player.z + PLAYER_RADIUS;
+  if(isBuildingFixture(type))return placedFixtureBoxes(x,y,z,type,true).some(b=>x+b[0]<playerMaxX&&x+b[3]>playerMinX&&y+b[1]<playerMaxY&&y+b[4]>playerMinY&&z+b[2]<playerMaxZ&&z+b[5]>playerMinZ);
   const b=type?worldFurnitureBounds(type):null;
   return x+(b?.[0]??0)<playerMaxX&&x+(b?.[3]??1)>playerMinX&&y+(b?.[1]??0)<playerMaxY&&y+(b?.[4]??1)>playerMinY&&z+(b?.[2]??0)<playerMaxZ&&z+(b?.[5]??1)>playerMinZ;
 }
@@ -13085,6 +13305,13 @@ function placedBlockRows(x,y,z,item,yaw,sneaking,against=null,contact=currentTar
     const id=shape.kind==='slab'?(mergePlacedSlab(item,world.getMeshType(x,y,z),top?'top':'bottom')??slabPlacement(item,top?'top':'bottom')):stairPlacement(item,yaw,top);
     return [[x,y,z,resolveStair(id,x,y,z,world.getMeshType)]];
   }
+  if(isBuildingFixture(item)){
+    const normal=contact?.normal??(against?[x-against[0],y-against[1],z-against[2]]:null);
+    const id=buildingFixturePlacement(item,yaw,{normal,hitY:contact?.hitY??.5});
+    if(!id)return [];
+    if(isSign(id)||isLadder(id)){const [dx,dy,dz]=signSupport(id)??ladderSupport(id);if(!fullFenceNeighbor(world.getMeshType(x+dx,y+dy,z+dz)))return [];}
+    return [[x,y,z,id]];
+  }
   if(item==='glass_block')return [[x,y,z,glassPlacement(sneaking)]];
   if(item==='chest')return chestPlacement(x,y,z,yaw,sneaking,world.getMeshType,against);
   if(item===RIG_AIR&&against)return [[x,y,z,orientedAirVent(x-against[0],y-against[1],z-against[2])]];
@@ -13229,11 +13456,11 @@ function buildDragReady(){
   return started&&playing&&ui.pause.hidden&&!roomWorld&&!debugFlight&&!rigPick&&!platformDemo?.pilot&&!liveWorldMenu()&&!isDead();
 }
 function draggableBlock(item,x,y,z){
-  if(buildingShape(item))return !BLOCK_BY_ID.get(item)?.internal;
+  if(buildingShape(item)||isConnectedFixture(item))return !BLOCK_BY_ID.get(item)?.internal;
   const mat=BLOCK_BY_ID.get(item);
   if(!mat||mat.partial||mat.plant||mat.fluid||mat.cutout||mat.internal||
     item==='bedrock'||item===FRACTURE_ORE||item==='torch'||isDoorItem(item)||isBed(item)||
-    ['chest','furnace','crafting_table'].includes(stationItem(item))||vehicleCore(item)||isVehicleHome(item)||rigPart(item)!==item||item===RIG_AIR||item===HATCH||item===RIG_WHEEL)return false;
+    isSign(item)||['chest','furnace','crafting_table',STONECUTTER].includes(stationItem(item))||vehicleCore(item)||isVehicleHome(item)||rigPart(item)!==item||item===RIG_AIR||item===HATCH||item===RIG_WHEEL)return false;
   const rows=placedBlockRows(x,y,z,item,player.yaw,player.sneaking);
   return rows.length===1&&rows[0][3]===item;
 }
@@ -13256,6 +13483,7 @@ function dragBlockType(item,drag,x,y,z){
   return shape.kind==='slab'?(mergePlacedSlab(item,getBlock(x,y,z)?.type,half)??slabPlacement(item,half)):stairPlacement(item,drag.yaw,half==='top');
 }
 function startBuildDrag(x,y,z,item,contact=currentTarget,half=null){
+  if(isSign(item))return false;
   const creative=mode==='creative';
   const drag={start:[x,y,z],item,slot:selectedSlot,heightOffset:0,yaw:player.yaw,contact:buildContact(contact),half,
     sideLimit:creative?CREATIVE_BUILD_LINE_LIMIT:BUILD_LINE_LIMIT,volumeLimit:creative?CREATIVE_BUILD_DRAG_VOLUME_LIMIT:BUILD_DRAG_VOLUME_LIMIT,eye:targetEye(),direction:cameraDirection()};
@@ -14029,6 +14257,7 @@ function rigUse(target){
   if(roomWorld)return;
   const material=BLOCK_BY_ID.get(id),p=isReplaceableCover(b.id)?pos:target.buildCell;
   if(!p||!material||material.internal||material.fluid||id==='bedrock')return;
+  if(isBuildingFixture(id)){showToast('Place this fixture on world terrain for now');return;}
   if(isVehicleHome(id)){showToast('Vehicle Home Pads belong in the ground.');return;}
   if(isRigPart(id)&&id!==RIG_AIR){showToast('Dock to modify the frame or machinery.');return;}
   const body=[player.x-PLAYER_RADIUS,player.y+.02,player.z-PLAYER_RADIUS,player.x+PLAYER_RADIUS,player.y+PLAYER_HEIGHT,player.z+PLAYER_RADIUS];
@@ -14206,6 +14435,7 @@ function placeSelected(drag=false) {
   // Remote right-click is building only. It never opens a station, uses an
   // anchor, activates a fixture, or starts another traversal.
   if(!remote){
+  if(currentTarget&&!player.sneaking&&!currentTarget.platform&&isSign(getBlock(currentTarget.x,currentTarget.y,currentTarget.z)?.type)){openSignEditor([currentTarget.x,currentTarget.y,currentTarget.z]);return;}
   if(marineHatchGate&&!currentMob&&!currentWild&&!currentDrop){rigUse(marineHatchGate);return;}
   if(currentTarget?.platform&&!currentWild){
     if(currentTarget.platform.assembled)rigUse(currentTarget);else usePlatformTarget(currentTarget);
@@ -14230,13 +14460,14 @@ function placeSelected(drag=false) {
   if(roomWorld&&!roomWorld.isHost){
     if(mode==='survival'){
       const station=stationItem(aimed),item=emptyHand?null:selectedItem();
+      if(!player.sneaking&&station===STONECUTTER){openStonecutter([currentTarget.x,currentTarget.y,currentTarget.z]);return;}
       if(!player.sneaking&&isRepairBench(station)){openToolRepair([currentTarget.x,currentTarget.y,currentTarget.z]);return;}
       if(!player.sneaking&&station==='crafting_table'){openInventory(3,null,null,[currentTarget.x,currentTarget.y,currentTarget.z]);return;}
       if(!player.sneaking&&(station==='chest'||station==='furnace')){openGuestStation(currentTarget,station);return;}
       if(!player.sneaking&&isBed(station)){
         if(!guestStationSend(['beaconWarp','bed',[currentTarget.x,currentTarget.y,currentTarget.z]],{personalBed:true}))showToast('Could not reach the host.');return;
       }
-      if(item==='wildberry'&&!isDoor(aimed)&&!hatchInfo(aimed)&&vitals.food<MAX_FOOD-.001){
+      if(item==='wildberry'&&!isDoor(aimed)&&!isToggleFixture(aimed)&&!hatchInfo(aimed)&&vitals.food<MAX_FOOD-.001){
         eatWildberry(selectedSlot);return;
       }
     }
@@ -14246,6 +14477,7 @@ function placeSelected(drag=false) {
     const {x,y,z,previous}=currentTarget;
     if(getBlock(x,y,z)?.type===CROPS[2]){if(harvestField(x,y,z,previous))swingMain();updateTarget();return;}
   }
+  if(currentTarget&&!player.sneaking&&isToggleFixture(aimed)){changeBuildingFixture(currentTarget.x,currentTarget.y,currentTarget.z,aimed);return;}
   if(currentTarget&&!player.sneaking&&isDoor(getBlock(currentTarget.x,currentTarget.y,currentTarget.z)?.type)){
     const {x,y,z}=currentTarget,type=getBlock(x,y,z)?.type;
     changeDoor(x,y,z,type,false);
@@ -14253,6 +14485,7 @@ function placeSelected(drag=false) {
   }
   if(mode==='survival'&&currentTarget&&!player.sneaking){
     const {x,y,z}=currentTarget,type=stationItem(getBlock(x,y,z)?.type);
+    if(type===STONECUTTER){openStonecutter([x,y,z]);return;}
     if(isRepairBench(type)){openToolRepair([x,y,z]);return;}
     if(type==='crafting_table'){openInventory(3,null,null,[x,y,z]);return;}
     if(isBed(type)){useCamp(x,y,z);return;}
@@ -14270,6 +14503,20 @@ function placeSelected(drag=false) {
   for(const [item,hand] of choices){
     if(!item)continue;
     const swing=()=>{handSwingStart=worldTime;handAction='place';queuedSword=null;offhandSwing=hand==='offhand';roomWorld?.swing('place');};
+    if(!remote&&item==='torch'&&currentTarget&&!player.sneaking){
+      const lamp=cityLampTarget(currentTarget.x,currentTarget.y,currentTarget.z,world.getMeshType);
+      if(lamp){
+        if(lamp.lit){showToast('This street lamp is already lit');return;}
+        if(roomWorld){showToast('Street lamp marking currently supports local worlds only');return;}
+        if(!inBuildRange(lamp.y)||!canRoomCoreEdit(lamp.x,lamp.y,lamp.z,CITY_CROWN_LIT))return;
+        if(mode==='survival'&&heldStack(hand)?.id!=='torch')return;
+        if(setEditedBlock(lamp.x,lamp.y,lamp.z,CITY_CROWN_LIT)){
+          if(mode==='survival'){spendFromHand(hand,'torch');queueSave(false);}
+          swing();foley.play('place','torch');updateTarget();showToast('Street lamp lit');return;
+        }
+        return;
+      }
+    }
     if(!remote&&['bucket','water_bucket','lava_bucket'].includes(item)){if(useFluidBucket(item,hand)){swing();updateTarget();}return;}
     if(!remote&&mode==='survival'){
       if(currentTarget&&(!farmSneak()||item==='berry_seed'&&farmAllowed()&&skill('farm_row'))){
@@ -14290,6 +14537,7 @@ function placeSelected(drag=false) {
         setEditedBlock(x,y+1,z,CROPS[0]);swing();return;
       }
     }
+    if(isSign(item)&&(remote||roomWorld)){showToast("Signs currently support local worlds only");return;}
     const source=mode==='creative'&&item==='water',plant=BLOCK_BY_ID.get(item)?.plant;
     if(remote&&BLOCK_BY_ID.get(item)?.fluid)continue;
     if(!(mode==='creative'?(BLOCK_BY_ID.has(item)&&!BLOCK_BY_ID.get(item).internal):placeableBlock(item))||!currentTarget)continue;
@@ -14337,6 +14585,7 @@ function placeSelected(drag=false) {
     if(!remote&&drag&&hand===selectedSlot&&startBuildDrag(x,y,z,item))return;
     const stackAt=getBlock(x,y,z);
     const rows=placedBlockRows(x,y,z,item,yaw,player.sneaking,[currentTarget.x,currentTarget.y,currentTarget.z]);
+    if(!rows.length){if(isLadder(item))showToast('Place a ladder against a full wall block');continue;}
     const placedId=rows[0]?.[3]??item;
     if(stackAt&&!isReplaceableCover(stackAt.type)&&(stackAt.type!=='water'||source&&!stackAt.strength)&&!mergeDestinationAllowed(x,y,z,placedId)||!source&&!plant&&blockIntersectsPlayer(x,y,z,placedId))continue;
     if(Object.hasOwn(FORESTRY_SAPLINGS,item)&&!canPlantSapling(getBlock(x,y-1,z)?.type)){showToast('Plant saplings on soil');continue;}
@@ -14346,7 +14595,7 @@ function placeSelected(drag=false) {
     for(const row of rows)setEditedBlock(...row);
     swing();
     if(mode==='survival')queueSave(false);
-    foley.play('place',item);return;
+    foley.play('place',item);if(isSign(item))openSignEditor([x,y,z]);return;
   }
 }
 const biomeLabels={meadow:'Wild Meadow',forest:'Poplar Forest',poplar:'Poplar Forest',frostwood:'Frostwood',taiga:'Frostwood',dunes:'Sun Dunes',desert:'Sun Dunes',mesa:'Red Mesa',alpine:'Snowcap Peaks',peaks:'Snowcap Peaks',basalt:'Basalt Uplands',legacy:'Classic Lowlands'};
@@ -14400,7 +14649,7 @@ function updateHud(time) {
 }
 
 function liveWorldMenu(){
-  return npcOrder.isOpen||quickWheel.open||roomRoster.dialog.open||vehiclePreviewDialog.open||warpDialog.open||repairDialog.open||toolRepairDialog.open||wheelDialog?.open||!ui.inventory.hidden||gameOptions.isOpen||avatarDialog.open||animationMenu.open||
+  return npcOrder.isOpen||quickWheel.open||roomRoster.dialog.open||vehiclePreviewDialog.open||warpDialog.open||repairDialog.open||toolRepairDialog.open||cutterDialog.open||signDialog.open||wheelDialog?.open||!ui.inventory.hidden||gameOptions.isOpen||avatarDialog.open||animationMenu.open||
     worldMap?.isOpen||gameChat?.isOpen||skillPanel.open;
 }
 function readAutoDoor({x,y,z}){
@@ -14408,6 +14657,12 @@ function readAutoDoor({x,y,z}){
   const type=world.getMeshType(x,y,z),p=doorPart(type);
   if(!p||p.half!=='bottom')return null;
   return {x,y,z,type,id:p.item,dir:p.dir,open:p.open};
+}
+function changeBuildingFixture(x,y,z,type){
+  const id=toggleFixture(type);if(!id||!canRoomCoreEdit(x,y,z,id)||blockIntersectsPlayer(x,y,z,id))return false;
+  if(roomWorld?.isHost&&placedFixtureBoxes(x,y,z,id,true).some(b=>[...roomWorld.avatars.values()].some(p=>x+b[3]>p.x-PLAYER_RADIUS&&x+b[0]<p.x+PLAYER_RADIUS&&z+b[5]>p.z-PLAYER_RADIUS&&z+b[2]<p.z+PLAYER_RADIUS&&y+b[4]>p.y+.02&&y+b[1]<p.y+(p.sneaking?SNEAK_HEIGHT:PLAYER_HEIGHT))))return false;
+  if(!setEditedBlock(x,y,z,id))return false;
+  foley.play('door',buildingFixtureItem(type));if(mode==='survival')queueSave(false);updateTarget();return true;
 }
 function changeDoor(x,y,z,type,auto){
   const next=toggleDoor(x,y,z,type,world.getMeshType);
@@ -14953,7 +15208,7 @@ function bindWorldPicker(){
       }));
       if(hasLegacy&&!localStorage.getItem(originalDeletedKey(mode)))list.append(new Option('Original world',''));
       for(const world of rows.filter(w=>w.mode===mode)){
-        const opt=new Option(world.name,world.id);opt.title='Seed: '+world.seed+' / '+((world.generation===FRONTIER_TERRAIN)?'Default':(world.generation==='highlands-1024-v1'||world.generation==='highlands-1024-v2'||world.generation==='highlands-1024-v3')?'Default':(world.generation==='flat-v1'||world.generation==='flat-v2')?'Flat':world.generation==='cavern-lab-v3'?'Continents + Varied Caves':world.generation==='cavern-lab-v2'?'Cavern Lab: Open Caves':world.generation==='cavern-lab-v1'?'Cavern Lab':world.generation==='sky-ruins-v2'?'Sky Ruins (Rare)':world.generation==='sky-ruins-v1'?'Sky Ruins (Original)':world.generation==='continents-v1'?'Continents':world.generation?'Wide Regions':'Classic');list.append(opt);
+        const opt=new Option(world.name,world.id);opt.title='Seed: '+world.seed+' / '+((world.generation===FRONTIER_TERRAIN)?'Default':world.generation===CITY_TERRAIN?'Abandoned City':(world.generation==='highlands-1024-v1'||world.generation==='highlands-1024-v2'||world.generation==='highlands-1024-v3')?'Default':(world.generation==='flat-v1'||world.generation==='flat-v2')?'Flat':world.generation==='cavern-lab-v3'?'Continents + Varied Caves':world.generation==='cavern-lab-v2'?'Cavern Lab: Open Caves':world.generation==='cavern-lab-v1'?'Cavern Lab':world.generation==='sky-ruins-v2'?'Sky Ruins (Rare)':world.generation==='sky-ruins-v1'?'Sky Ruins (Original)':world.generation==='continents-v1'?'Continents':world.generation?'Wide Regions':'Classic');list.append(opt);
       }
       if([...list.options].some(o=>o.value===current))list.value=current;
       else if(current)remember(picker);
@@ -15236,7 +15491,7 @@ function installControls() {
     state: () => ({started, playing, survival:mode==='survival',action:actionStyle(),third:viewMode!==0,locked:!!actionLock,dodgeReady:player.grounded&&actionDodge.cooldown<=0,canStack:!debugFlight&&!!currentTarget&&!currentTarget.platform&&isChest(getBlock(currentTarget.x,currentTarget.y,currentTarget.z)?.type), menu: npcOrder.isOpen || quickWheel.open || skillPanel.open || worldMap?.isOpen || gameChat?.isOpen || avatarDialog.open || !ui.inventory.hidden || !ui.pause.hidden || animationMenu.open || gameOptions.isOpen}),
     skills:openSkills,
     dodge:startActionDodge,lock:toggleActionLock,
-    look: (dx,dy) => { const sens=.004*gameOptions.values.sensitivity/100;const look=rigPick?.camera??player;look.yaw+=dx*sens;look.pitch=Math.max(-1.48,Math.min(1.48,look.pitch-dy*sens*(gameOptions.values.invertY?-1:1)));updateTarget(); },
+    look: (dx,dy) => { const sens=.004*gameOptions.values.sensitivity/100;const look=rigPick?.camera??player;look.yaw+=dx*sens;look.pitch=clampLookPitch(look.pitch-dy*sens*(gameOptions.values.invertY?-1:1));updateTarget(); },
     jump:()=>jumpInput(),
     break: () => { updateTarget(); breakTarget(); updateTarget(); },
     startBreak: () => {if(mode==='survival')startMining();else{updateTarget();breakTarget();updateTarget();}},
@@ -15426,7 +15681,7 @@ function installControls() {
     const sens=.0022*gameOptions.values.sensitivity/100;
     const look=rigPick?.camera??player;
     look.yaw += event.movementX*sens;
-    look.pitch = Math.max(-1.48, Math.min(1.48, look.pitch-event.movementY*sens*(gameOptions.values.invertY?-1:1)));
+    look.pitch = clampLookPitch(look.pitch-event.movementY*sens*(gameOptions.values.invertY?-1:1));
   });
   document.addEventListener('keydown',event=>{
     if(event.code!=='KeyA'||!(event.ctrlKey||event.metaKey)||event.altKey||event.shiftKey)return;
@@ -15783,7 +16038,7 @@ function sendRoomEdit(action){
   const packet=[action,x,y,z,previous?[previous.x,previous.y,previous.z]:null,item,player.sneaking===true,aim];
   if(mode!=='survival')return roomWorld.edit(packet);
   if(pendingSurvivalEdit)return false;
-  const hit=world.getMeshType(x,y,z),interact=isDoor(hit)&&!player.sneaking;
+  const hit=world.getMeshType(x,y,z),interact=(isDoor(hit)||isToggleFixture(hit))&&!player.sneaking;
   const reserve=action==='place'&&!interact&&(placeableBlock(item)||item==='berry_seed');
   const hand=selectedSlot,stack=heldStack(hand),n=++survivalEditSeq;
   if(reserve&&!spendFromHand(hand,item))return false;
@@ -15869,7 +16124,7 @@ function applyVerifiedRoomEdit(peer,v,notice){
     });
     if(found?.x!==x||found.y!==y||found.z!==z)return;
     struckFace=found.previous;struckContact=found;
-    if(action==='place'&&!(isDoor(hit)&&sneaking!==true)&&!isReplaceableCover(hit)&&!mergeSlab(item,hit,found.normal)){
+    if(action==='place'&&!((isDoor(hit)||isToggleFixture(hit))&&sneaking!==true)&&!isReplaceableCover(hit)&&!mergeSlab(item,hit,found.normal)){
       if(!struckFace||!Array.isArray(dest)||dest[0]!==struckFace.x||dest[1]!==struckFace.y||dest[2]!==struckFace.z)return;
     }
   }else{
@@ -15907,6 +16162,7 @@ function applyVerifiedRoomEdit(peer,v,notice){
     return [player,...roomWorld.avatars.values()].some(p=>a+hx>p.x-.28&&a+lx<p.x+.28&&
       c+hz>p.z-.28&&c+lz<p.z+.28&&b+hy>p.y+.02&&b+ly<p.y+(p.sneaking?SNEAK_HEIGHT:PLAYER_HEIGHT));
   };
+  if(isToggleFixture(hit)&&sneaking!==true)return changeBuildingFixture(x,y,z,hit)?{spent:false}:null;
   if(isDoor(hit)&&sneaking!==true){
     return changeDoor(x,y,z,hit,false)?{spent:false}:null;
   }
@@ -15935,7 +16191,7 @@ function applyVerifiedRoomEdit(peer,v,notice){
     if(rows?.every(row=>canRoomCoreEdit(...row))&&rows.every(r=>setEditedBlock(...r)))return {spent:true};
   }else{
     const yaw=rigPart(item)===RIG_WHEEL&&aim&&Math.hypot(aim[3],aim[5])>.0001?Math.atan2(aim[3],-aim[5]):peer.yaw;
-    const rows=placedBlockRows(a,b,c,item,yaw,sneaking===true,[x,y,z],struckContact),block=rows[0]?.[3]??item;
+    const rows=placedBlockRows(a,b,c,item,yaw,sneaking===true,[x,y,z],struckContact);if(!rows.length)return;const block=rows[0][3];
     const existingShape=buildingShape(existing),placedShape=buildingShape(block);
     const merge=existingShape?.kind==='slab'&&existingShape.half!=='double'&&placedShape?.kind==='slab'&&placedShape.half==='double'&&existingShape.base===placedShape.base;
     const replaceable=!existing||existing==='water'||isReplaceableCover(existing)||merge;

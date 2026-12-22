@@ -1,3 +1,4 @@
+import {PLANK_IDS} from '../survival/wood-families.js?v=1';
 import {stackLimit,validItemStack} from '../survival/item-stack.js?v=kit1';
 import {toolLife,miningRule} from '../survival/survival-mining.js?v=building1';
 import {RECIPES} from '../survival/crafting-recipes.js';
@@ -171,7 +172,7 @@ export function craftNpc(bag,id,hasTable){
   return null;
 }
 const working=(bag,w,stone=false)=>bag.findIndex(s=>s&&s.id.endsWith('_'+w)&&(!stone||!s.id.startsWith('wooden'))&&(s.wear??0)<toolLife(s.id));
-const repairPlanks=new Set(['oak_planks','poplar_planks','pine_planks']);
+const repairPlanks=new Set(PLANK_IDS);
 const npcRepairInput=(bag,id)=>{
   const material=repairMaterial(id);
   return material?bag.findIndex(s=>s&&(material==='plank'?repairPlanks.has(s.id):s.id===material)):-1;

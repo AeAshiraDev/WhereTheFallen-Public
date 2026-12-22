@@ -1,5 +1,6 @@
 
 // Deterministic, sparse X/Z streaming. A column stores layer rules, not one object per voxel.
+import {cityChunkRows} from './abandoned-city.js?v=1';
 import {memoSeedColumns} from './seed-column-cache.js?v=1';
 import {SHORE_RADIUS} from '../render/water-shore.js?v=depth4';
 import {MAX_LIGHT_RADIUS} from '../render/block-light.js?v=5';
@@ -117,7 +118,20 @@ function memoTreePlan(profile){
 export function generateChunk(cx,cz,mode='creative',profile='highlands'){
   profile=normalizeProfile(profile);
   const originX=cx*16,originZ=cz*16,blocks=new ColumnBlocks(originX,originZ,mode,profile);
-  if(profile?.flat)return {cx,cz,originX,originZ,blocks,id:chunkKey(cx,cz),dirty:true,buffer:null,count:0};
+  if(profile?.flat){
+    if(profile.city){
+      for(const [x,y,z,type] of cityChunkRows(cx,cz,seedHash(profile.seed)))blocks.addFeature({x,y,z,type},false);
+      // A compact list of generated fountains/wells/lights; don't scan every
+      // built cell on each liquid or lighting mesh rebuild.
+      blocks.cityWater=[];blocks.cityLights=[];
+      for(const f of blocks.features.values()){
+        if(f.type==='water')blocks.cityWater.push(f);
+        else if(isLightEmitter(f.type))blocks.cityLights.push(f);
+      }
+      if(blocks.cityWater.length)blocks.hasNaturalLiquid=true;
+    }
+    return {cx,cz,originX,originZ,blocks,id:chunkKey(cx,cz),dirty:true,buffer:null,count:0};
+  }
   function set(x,y,z,type,emptyOnly=false,rootChunk=null,wetRoots=false,groundCover=false){
     if(x<originX||x>=originX+16||z<originZ||z>=originZ+16||!inY(y)||y===0)return;
     blocks.addFeature(rootChunk?{x,y,z,type,rootChunk}:{x,y,z,type,groundCover},emptyOnly,wetRoots);
@@ -315,7 +329,7 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
       else c.highestFlow=Math.max(c.highestFlow,b.y);
       seedLava(b.x,b.y,b.z);
     }
-    c.hotLights=[];
+    c.hotLights=[...(c.blocks.cityLights??[])];
     for(const col of c.blocks.columns)if(col.lavaY!=null){
       if((col.x&7)===1&&(col.z&7)===1)c.hotLights.push({x:col.x,y:col.lavaY,z:col.z,type:'lava'});
       seedNaturalLavaColumn(col);
@@ -788,7 +802,7 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
       if(!emitters.has(id))emitters.set(id,new Map());
       emitters.get(id).set(k,e);
     }else if(emitters.get(id)?.delete(k)&&!emitters.get(id).size)emitters.delete(id);
-    if(oldAnomaly||wasLight||liminalLight(type)||(emitters.size&&lightsNear(cx,cz).length)||getMode()==='survival'&&liminalLightsNear(cx,cz).length){
+    if(oldAnomaly||wasLight||isLightEmitter(previous)||isLightEmitter(type)||liminalLight(type)||(emitters.size&&lightsNear(cx,cz).length)||getMode()==='survival'&&liminalLightsNear(cx,cz).length){
       for(const dx of [-1,0,1])for(const dz of [-1,0,1]){
         if((dx===-1&&lx>=lightBorder)||(dx===1&&lx<CHUNK_SIZE-lightBorder)||(dz===-1&&lz>=lightBorder)||(dz===1&&lz<CHUNK_SIZE-lightBorder))continue;
         mark(cx+dx,cz+dz);
@@ -941,6 +955,9 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
       // Include the layer under frozen surfaces, so removing ice reveals water.
       const low=Math.min(col.waterY-1,...neighbors.map(n=>Math.max(n.top,n.waterY??-1)+1));
       for(let y=Math.max(col.top+1,low);y<=col.waterY;y++){const b=candidate(i,y);if(b)yield b;}
+    }
+    for(const b of blocks.cityWater??[]){
+      const f=candidate((b.z-originZ)*16+b.x-originX,b.y);if(f)yield f;
     }
     for(const b of flow.values()){
       const f=candidate((b.z-originZ)*16+b.x-originX,b.y);if(f)yield f;

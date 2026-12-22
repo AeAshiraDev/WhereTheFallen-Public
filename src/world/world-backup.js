@@ -1,3 +1,4 @@
+import {SIGN_KEYS,validSignRows} from '../survival/sign-text.js?v=1';
 import {validPortalRows} from './portals.js?v=portal1';
 import {NPC_SAVE_KEYS,validNpcRoster} from '../mobs/npc-save.js?v=name1';
 import {validRecovery} from "./vehicle-repair.js?v=1";
@@ -26,6 +27,7 @@ import {validLavaFlowRow} from './chunk-world.js?v=overworld1024-flat200-medieva
 export const BACKUP_LIMIT=4*1024*1024;
 const primaryFields=Object.freeze({
   ...HEIGHT_FIELDS,
+  creativeSigns:SIGN_KEYS.creative,survivalSigns:SIGN_KEYS.survival,
   creativeWorldgen:'wildgrid-overworld-anchors-creative-v1',
   survivalWorldgen:'wildgrid-overworld-anchors-survival-v1',
   creativeWorld:'minecraft-java-26.3-web-spike-world-v2',
@@ -117,6 +119,7 @@ function valid(field,v,{isBlock,isItem}){
     case 'survivalExpedition':return validExpedition(v);
     case 'survivalFavoriteRecipes':return validFavoriteRecipes(v);
     case 'survivalSkills':return validSkills(v);
+    case 'creativeSigns':case 'survivalSigns':return validSignRows(v);
     case 'creativeForestry':case 'survivalForestry':return validForestryState(v);
     case 'survivalVitals':
       return object(v)&&validHealth(v.health)
@@ -174,6 +177,7 @@ export function validateBackup(source,validators){
       ids.add(world.id);worlds.push(world);count++;
       if(own(saves,world.mode+'World')&&!own(saves,world.mode+'Mobs'))rows.push([slotKey(world.id,MOB_SAVE_KEYS[world.mode]),null]);
       if(own(saves,world.mode+'World')&&!own(saves,world.mode+'Companions'))rows.push([slotKey(world.id,NPC_SAVE_KEYS[world.mode]),null]);
+      if(own(saves,world.mode+'World')&&!own(saves,world.mode+'Signs'))rows.push([slotKey(world.id,primaryFields[world.mode+'Signs']),null]);
       if(own(saves,world.mode+'World')&&!own(saves,world.mode+'LavaFlow'))rows.push([slotKey(world.id,primaryFields[world.mode+'LavaFlow']),null]);
       for(const [field,value] of Object.entries(saves)){
         if(!own(primaryFields,field)||!field.startsWith(world.mode)||field.endsWith('Profile')||!valid(field,value,validators))throw Error('Invalid created world save.');
@@ -218,6 +222,7 @@ export function validateBackup(source,validators){
   for(const mode of ['creative','survival'])for(const prefix of ['','highlands_']){
     if(own(pack.fields,prefix+mode+'World')&&!own(pack.fields,prefix+mode+'Mobs'))rows.push([WORLD_SAVE_FIELDS[prefix+mode+'Mobs'],null]);
     if(own(pack.fields,prefix+mode+'World')&&!own(pack.fields,prefix+mode+'Companions'))rows.push([WORLD_SAVE_FIELDS[prefix+mode+'Companions'],null]);
+    if(own(pack.fields,prefix+mode+'World')&&!own(pack.fields,prefix+mode+'Signs'))rows.push([WORLD_SAVE_FIELDS[prefix+mode+'Signs'],null]);
     if(own(pack.fields,prefix+mode+'World')&&!own(pack.fields,prefix+mode+'LavaFlow'))rows.push([WORLD_SAVE_FIELDS[prefix+mode+'LavaFlow'],null]);
   }
   return rows;

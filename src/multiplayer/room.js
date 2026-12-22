@@ -1,4 +1,5 @@
 import {isStationDisplay,STATION_VIEW_LIMIT} from '../render/station-display.js?v=1';
+import {CITY_TERRAIN} from '../world/abandoned-city.js?v=1';
 import {FRONTIER_TERRAIN,DEFAULT_TERRAIN,LEGACY_LOW_TERRAIN,LEGACY_TALL_TERRAIN,FLAT_TERRAIN,LEGACY_FLAT_TERRAIN,WORLD_CEILING} from '../world/world-height.js?v=overworld1024-flat200-mountainranges2-frontier1';
 import {createRoomVoice,createVoiceOutput,proximityGain} from './room-voice.js?v=3';
 import {createVoiceMesh,pickVoiceEdges,pairKey,voiceDescription} from './room-voice-mesh.js?v=1';
@@ -383,6 +384,7 @@ export async function openRoom(action,form,hooks){
       if(m.mountain512===1)p.mountain512=true;
       if(m.mountainRanges===1)p.mountainRanges=true;
    if(m.frontierTerrain===1)p.frontierTerrain=true;
+   if(m.cityTerrain===1)p.cityTerrain=true;
      if(m.partyLab===1)p.partyLab=true;
      if(m.vehicle>=1)p.vehicleV1=true;
      if(m.vehicle>=2)p.vehicleV2=true;
@@ -513,6 +515,7 @@ export async function openRoom(action,form,hooks){
    }else if(m.t==='departure'&&ready&&roomId(m.id)&&m.id!==info.host){
      appearances.delete(m.id);avatars.delete(m.id);histories.delete(m.id);swings.delete(m.id);equipment.delete(m.id);if(roomMarks.delete(m.id))hooks.waypoints?.();
    }else if(m.t==='begin'&&!ready&&snapshot===null&&Number.isInteger(m.n)&&m.n>=0&&m.n<=ROOM_EDIT_LIMIT){
+     if(m.world?.generation===CITY_TERRAIN&&m.world.terrainSchema!==13){close('Abandoned City requires the same game version.',true);return;}
      if(expandedTerrain(m.world?.generation)&&m.world.terrainSchema!==(m.world.generation===FRONTIER_TERRAIN?12:m.world.generation===DEFAULT_TERRAIN?11:m.world.generation===LEGACY_LOW_TERRAIN?10:9)){close('This terrain needs an updated client.',true);return;}
      if(m.world?.generation==='cavern-lab-v3'&&m.world.terrainSchema!==8){close('Varied Caves needs the same Wildgrid version.',true);return;}
       if(m.world?.generation==='cavern-lab-v2'&&m.world.terrainSchema!==7){close('Cavern Lab: Open Caves needs the same Lab build.',true);return;}
@@ -523,7 +526,7 @@ export async function openRoom(action,form,hooks){
      if(m.world&&!(m.world.seed===null||typeof m.world.seed==='string'&&m.world.seed.length<=96))return;
      const ac=m.world?.anchors??0;
      if(!Number.isInteger(ac)||ac<0||ac>ROOM_EDIT_LIMIT)return;
-     snapshot={rows:[],n:m.n,seed:m.world?m.world.seed:info.seed,generation:[FRONTIER_TERRAIN,DEFAULT_TERRAIN,LEGACY_LOW_TERRAIN,LEGACY_TALL_TERRAIN,FLAT_TERRAIN,LEGACY_FLAT_TERRAIN,'wide-regions-v1','continents-v1','sky-ruins-v1','sky-ruins-v2','cavern-lab-v1','cavern-lab-v2','cavern-lab-v3'].includes(m.world?.generation)?m.world.generation:null,anchors:[],ac,mode:m.world?.mode==='survival'?'survival':'creative', worldKey:/^[a-f0-9]{32}$/.test(m.world?.worldKey??'')?m.world.worldKey:null};
+     snapshot={rows:[],n:m.n,seed:m.world?m.world.seed:info.seed,generation:[CITY_TERRAIN,FRONTIER_TERRAIN,DEFAULT_TERRAIN,LEGACY_LOW_TERRAIN,LEGACY_TALL_TERRAIN,FLAT_TERRAIN,LEGACY_FLAT_TERRAIN,'wide-regions-v1','continents-v1','sky-ruins-v1','sky-ruins-v2','cavern-lab-v1','cavern-lab-v2','cavern-lab-v3'].includes(m.world?.generation)?m.world.generation:null,anchors:[],ac,mode:m.world?.mode==='survival'?'survival':'creative', worldKey:/^[a-f0-9]{32}$/.test(m.world?.worldKey??'')?m.world.worldKey:null};
    }else if(m.t==='anchors'&&snapshot&&Array.isArray(m.v)&&m.v.length<=100&&snapshot.anchors.length+m.v.length<=snapshot.ac&&m.v.every(a=>typeof a==='string'&&/^-?\d{1,6},-?\d{1,6}$/.test(a)))snapshot.anchors.push(...m.v);
    else if(m.t==='rows'&&snapshot&&Array.isArray(m.v)&&m.v.length<=100&&snapshot.rows.length+m.v.length<=snapshot.n)snapshot.rows.push(...m.v);
    else if(m.t==='end'&&snapshot&&snapshot.rows.length===snapshot.n&&snapshot.anchors.length===snapshot.ac){
@@ -555,12 +558,12 @@ export async function openRoom(action,form,hooks){
      p.sendWorld=()=>{
        if(!host||p.ready||closed||ch.readyState!=='open')return;
        const config=hooks.worldConfig?.(),anchors=config?.anchors??[];
-       if((config?.generation===FRONTIER_TERRAIN&&!p.frontierTerrain||config?.generation===DEFAULT_TERRAIN&&!p.mountainRanges||config?.generation===LEGACY_LOW_TERRAIN&&!p.mountain512||expandedTerrain(config?.generation)&&!p.height1024)||config?.generation==='wide-regions-v1'&&!p.wideTerrain||config?.generation==='continents-v1'&&!p.continents||config?.generation==='sky-ruins-v1'&&!p.skyRuins||config?.generation==='sky-ruins-v2'&&!p.skyRuinsRare||config?.generation==='cavern-lab-v1'&&!p.cavernLab||config?.generation==='cavern-lab-v2'&&!p.cavernMouths||config?.generation==='cavern-lab-v3'&&!p.cavernVaried)return;
+       if((config?.generation===CITY_TERRAIN&&!p.cityTerrain||config?.generation===FRONTIER_TERRAIN&&!p.frontierTerrain||config?.generation===DEFAULT_TERRAIN&&!p.mountainRanges||config?.generation===LEGACY_LOW_TERRAIN&&!p.mountain512||expandedTerrain(config?.generation)&&!p.height1024)||config?.generation==='wide-regions-v1'&&!p.wideTerrain||config?.generation==='continents-v1'&&!p.continents||config?.generation==='sky-ruins-v1'&&!p.skyRuins||config?.generation==='sky-ruins-v2'&&!p.skyRuinsRare||config?.generation==='cavern-lab-v1'&&!p.cavernLab||config?.generation==='cavern-lab-v2'&&!p.cavernMouths||config?.generation==='cavern-lab-v3'&&!p.cavernVaried)return;
        if(hooks.vehicleLayout?.()&&!(hooks.vehicleLayout().cells.length>2048?p.vehicleV4:hooks.vehicleLayout().hull?.length?p.vehicleV2:p.vehicleV3))return;
        const rows=hooks.snapshot();
        if(rows.length>ROOM_EDIT_LIMIT||rows.length>8192&&!p.vehicleV4||rows.length>4096&&!p.vehicleV2){p.pc.close();return;}
        if(anchors.length>ROOM_EDIT_LIMIT){p.pc.close();return;}
-       if(!reliable(p,{t:'begin',n:rows.length,...(config?{world:{seed:config.seed,generation:config.generation,terrainSchema:config.generation===FRONTIER_TERRAIN?12:config.generation===DEFAULT_TERRAIN?11:config.generation===LEGACY_LOW_TERRAIN?10:expandedTerrain(config.generation)?9:config.generation==='cavern-lab-v3'?8:config.generation==='cavern-lab-v2'?7:config.generation==='cavern-lab-v1'?6:config.generation==='sky-ruins-v2'?5:config.generation==='sky-ruins-v1'?4:config.generation==='continents-v1'?3:2,anchors:anchors.length,mode:config.mode,worldKey:config.worldKey}}:{})}))return;
+       if(!reliable(p,{t:'begin',n:rows.length,...(config?{world:{seed:config.seed,generation:config.generation,terrainSchema:config.generation===CITY_TERRAIN?13:config.generation===FRONTIER_TERRAIN?12:config.generation===DEFAULT_TERRAIN?11:config.generation===LEGACY_LOW_TERRAIN?10:expandedTerrain(config.generation)?9:config.generation==='cavern-lab-v3'?8:config.generation==='cavern-lab-v2'?7:config.generation==='cavern-lab-v1'?6:config.generation==='sky-ruins-v2'?5:config.generation==='sky-ruins-v1'?4:config.generation==='continents-v1'?3:2,anchors:anchors.length,mode:config.mode,worldKey:config.worldKey}}:{})}))return;
        for(let i=0;i<anchors.length;i+=100)if(!reliable(p,{t:'anchors',v:anchors.slice(i,i+100)}))return;
        for(let i=0;i<rows.length;i+=100)if(!reliable(p,{t:'rows',v:rows.slice(i,i+100)}))return;
        if(!reliable(p,{t:'end'}))return;
@@ -575,11 +578,11 @@ export async function openRoom(action,form,hooks){
      };
      ch.onopen=()=>{
        p.netStatus='syncing';void readLinks();report();
-       reliable(p,{t:'net-cap',recovery:info.recoveryProtocol===1?1:0,terrain:'wide-lava-1',continents:1,skyRuins:2,cavernLab:2,cavernVaried:1,height1024:1,mountain512:1,mountainRanges:1,frontierTerrain:1,partyLab:1,voiceProximity:1,voiceMesh:1,routeRoster:1,vehicle:9});
+       reliable(p,{t:'net-cap',recovery:info.recoveryProtocol===1?1:0,terrain:'wide-lava-1',continents:1,skyRuins:2,cavernLab:2,cavernVaried:1,height1024:1,mountain512:1,mountainRanges:1,frontierTerrain:1,cityTerrain:1,partyLab:1,voiceProximity:1,voiceMesh:1,routeRoster:1,vehicle:9});
        if(!host)return;
        p.sendWorld();
        const gen=hooks.worldConfig?.()?.generation;
-       if((gen===FRONTIER_TERRAIN&&!p.frontierTerrain||gen===DEFAULT_TERRAIN&&!p.mountainRanges||gen===LEGACY_LOW_TERRAIN&&!p.mountain512||expandedTerrain(gen)&&!p.height1024)||gen==='wide-regions-v1'&&!p.wideTerrain||gen==='continents-v1'&&!p.continents||gen==='sky-ruins-v1'&&!p.skyRuins||gen==='sky-ruins-v2'&&!p.skyRuinsRare||gen==='cavern-lab-v1'&&!p.cavernLab||gen==='cavern-lab-v2'&&!p.cavernMouths||gen==='cavern-lab-v3'&&!p.cavernVaried||hooks.vehicleLayout?.()&&!(hooks.vehicleLayout().cells.length>2048?p.vehicleV4:hooks.vehicleLayout().hull?.length?p.vehicleV2:p.vehicleV3)){
+       if((gen===CITY_TERRAIN&&!p.cityTerrain||gen===FRONTIER_TERRAIN&&!p.frontierTerrain||gen===DEFAULT_TERRAIN&&!p.mountainRanges||gen===LEGACY_LOW_TERRAIN&&!p.mountain512||expandedTerrain(gen)&&!p.height1024)||gen==='wide-regions-v1'&&!p.wideTerrain||gen==='continents-v1'&&!p.continents||gen==='sky-ruins-v1'&&!p.skyRuins||gen==='sky-ruins-v2'&&!p.skyRuinsRare||gen==='cavern-lab-v1'&&!p.cavernLab||gen==='cavern-lab-v2'&&!p.cavernMouths||gen==='cavern-lab-v3'&&!p.cavernVaried||hooks.vehicleLayout?.()&&!(hooks.vehicleLayout().cells.length>2048?p.vehicleV4:hooks.vehicleLayout().hull?.length?p.vehicleV2:p.vehicleV3)){
          // Do not let older guests edit against a different base terrain.
          setTimeout(()=>{if(peers.get(p.id)===p&&!p.ready)p.pc.close();},5000);
        }

@@ -1,3 +1,4 @@
+import {PLANK_IDS} from './wood-families.js?v=1';
 import {meltRecovery,meltMaterial} from "./material-recovery.js?v=kit1";
 import {STACK_LIMIT,stackLimit,validItemStack} from './item-stack.js?v=kit1';
 import {BIOME_DECOR} from '../world/biome-decor.js?v=woodland1';
@@ -10,13 +11,13 @@ const logs=['oak_log','poplar_log','pine_log',...biomeMaterials.filter(b=>b.mate
 const leaves=['oak_leaves','pine_leaves','red_leaves','orange_leaves','yellow_leaves',...biomeMaterials.filter(b=>b.material==='foliage').map(b=>b.id)];
 const plants=Object.values(BIOME_DECOR).filter(b=>b.plant&&!b.rock).map(b=>b.id);
 const FUELS=new Map([
-  ['coal',40],['charcoal',40],['oak_planks',10],['poplar_planks',10],['pine_planks',10],['stick',5],
+  ['coal',40],['charcoal',40],...PLANK_IDS.map(id=>[id,10]),['stick',5],
   ...logs.map(id=>[id,10]),
   ...[...leaves,...plants,'moss_block','mushroom_stem','mushroom_cap','berry_seed'].map(id=>[id,2.5]),
   ['bamboo',5],['dead_shrub',5],
 ]);
 const RECIPES=new Map([
-  ['sand','glass_block'],['raw_iron','iron_ingot'],['iron_ore','iron_ingot'],['coal_ore','coal'],['cobble','stone'],
+  ['sand','glass_block'],['stone_brick','cracked_stone_brick'],['clay_ball','brick'],['clay','terra_cotta'],['raw_iron','iron_ingot'],['iron_ore','iron_ingot'],['coal_ore','coal'],['cobble','stone'],
   ...logs.map(id=>[id,'charcoal']),
 ]);
 export const forgeRecipeProducts=Object.freeze([...new Set(RECIPES.values())]);

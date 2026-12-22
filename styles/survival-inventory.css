@@ -146,7 +146,7 @@
 /* Neutral, beveled panels over the live world. Item art keeps its original palette. */
 #inventory-panel .inventory-window{
   color:#212121;background:#d0d0d0;border:2px solid #292929;border-radius:3px;
-  box-shadow:inset 2px 2px #fff,inset -2px -2px #8b8b8b,0 4px 0 #191919; 
+  box-shadow:inset 2px 2px #fff,inset -2px -2px #8b8b8b,0 4px 0 #191919;
 }
 #inventory-panel .inventory-heading .panel-eyebrow{color:#474747}
 #inventory-panel .close-help{background:#aaa;color:#222;border:1px solid #535353;box-shadow:inset 1px 1px #efefef;border-radius:0}
@@ -249,3 +249,16 @@
 .tool-repair-dialog .vehicle-recovery-list{max-height:min(52dvh,440px);overflow:auto}
 .tool-repair-dialog .vehicle-recovery-list button{display:flex;align-items:center;gap:8px;text-align:left}
 .tool-repair-dialog img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated}
+
+.stonecutter-dialog{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box}
+.stonecutter-dialog .cutter-body{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+.stonecutter-dialog .cutter-body h3{font-size:inherit;margin:4px 0 8px}
+.stonecutter-dialog .cutter-options{display:grid;gap:4px;align-content:start;max-height:min(47dvh,360px);overflow:auto;padding:2px}
+.stonecutter-dialog .cutter-choice{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:8px;text-align:left;min-height:40px;padding:4px 7px;font-size:inherit}
+.stonecutter-dialog .cutter-choice[aria-pressed=true]{border-color:#a2c59d;background:#344a40}
+.stonecutter-dialog .cutter-choice img,.stonecutter-dialog .cutter-choice canvas{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+@media(max-width:480px){.stonecutter-dialog .cutter-body{gap:5px}.stonecutter-dialog .cutter-choice{grid-template-columns:24px 1fr;gap:3px;padding:4px;font-size:12px}.stonecutter-dialog .cutter-choice strong{grid-column:2}.stonecutter-dialog .cutter-choice img,.stonecutter-dialog .cutter-choice canvas{width:24px;height:24px}}
+
+.sign-editor-dialog .sign-editor-board{display:grid;gap:4px;background:#ac875b;padding:12px;border:3px solid #6f5237}
+.sign-editor-dialog .sign-editor-board input{box-sizing:border-box;width:100%;min-width:0;background:#d2b48b;color:#25231f;text-align:center;font-weight:bold;font-size:16px;padding:6px;border:1px solid #765739}
+.sign-editor-dialog .sign-editor-actions{display:flex;gap:8px;justify-content:flex-end}

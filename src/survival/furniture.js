@@ -82,13 +82,13 @@ export function furnitureMesh(id,mask=0){
   if(isChest(id))return {dir:stationInfo(id)?.dir??0,boxes:cabinetCache[mask&7]};
   const b=info.get(id);
   if(b)return {dir:b.dir,boxes:byPart[b.head?'head':'foot']};
-  return id===BED_ITEM?{dir:0,boxes:byPart.legacy}:fixtureMesh(id);
+  return id===BED_ITEM?{dir:0,boxes:byPart.legacy}:fixtureMesh(id,mask);
 }
 export const rotateXZ=(x,z,dir)=>dir===1?[1-z,x]:dir===2?[1-x,1-z]:dir===3?[z,1-x]:[x,z];
 
 // Model hitbox and target outline share the same fractional height. Like a
 // vanilla bed, the lower frame is treated as solid up to the top of the mattress.
-export const furnitureBounds=(id,mask=0)=>buildingBounds(id)??hatchInfo(id)?.bounds??(isBed(id)?[.03125,0,.0,.96875,BED_HEIGHT,1]:isChest(id)?[mask&1?0:.0625,0,.0625,mask&2?1:.9375,.875,.9375]:isRepairBench(id)?[repairBenchPart(id)?.half===1?0:.0625,0,.0625,repairBenchPart(id)?.half===0?1:.9375,.875,.9375]:fixtureMesh(id)?.bounds??null);
+export const furnitureBounds=(id,mask=0)=>buildingBounds(id)??hatchInfo(id)?.bounds??(isBed(id)?[.03125,0,.0,.96875,BED_HEIGHT,1]:isChest(id)?[mask&1?0:.0625,0,.0625,mask&2?1:.9375,.875,.9375]:isRepairBench(id)?[repairBenchPart(id)?.half===1?0:.0625,0,.0625,repairBenchPart(id)?.half===0?1:.9375,.875,.9375]:fixtureMesh(id,mask)?.bounds??null);
 export function worldFurnitureBounds(id,mask=0){
   const b=furnitureBounds(id,mask),dir=info.get(id)?.dir??repairBenchPart(id)?.dir??stationInfo(id)?.dir??fixtureMesh(id)?.dir??0;
   if(!b||!dir)return b;

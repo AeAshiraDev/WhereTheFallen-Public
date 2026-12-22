@@ -1,3 +1,4 @@
+import {isFullGlassBlock} from '../survival/dye-colors.js?v=1';
 import {cameraBoxEntry} from '../player/camera-clearance.js?v=rig1';
 import {PLAYER_RADIUS} from '../player/jump-physics.js?v=step32';
 import {hullBounds,inHullEnvelope,RIG_BASE,RIG_HELM,RIG_WHEEL,RIG_ROTOR,RIG_PROPELLER,RIG_AIR,airVentOutlet,wheelPlane,rotorSpeed,rigPart,rigFacing,isRigPart,wheelConfig,WHEEL_RADII,MAX_SUB_PITCH} from './vehicle-layout.js?v=overworld1024';
@@ -230,7 +231,7 @@ function refreshLeakMask(v){
     const k=key(b.x,b.y,b.z);
     // A cutout glass cube still displaces its entire block of water. This
     // must not depend on a vent, sealed air, or a direct air neighbor.
-    if(b.id==='glass_block'||b.id==='glass_block_solo'){render.set(k,255);continue;}
+    if(isFullGlassBlock(b.id)){render.set(k,255);continue;}
     if(!v.marine||!mask.size||!b.airtight||render.has(k))continue;
     if(!b.waterPane){
       if(AXES.some(([x,y,z])=>mask.has(key(b.x+x,b.y+y,b.z+z))))render.set(k,255);

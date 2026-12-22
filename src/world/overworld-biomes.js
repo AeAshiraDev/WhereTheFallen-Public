@@ -66,6 +66,7 @@ const catalog=rows=>Object.freeze(Object.fromEntries(Object.entries(rows).map(([
 ])));
 export const OVERWORLD_BIOMES=catalog(entries);
 export const FANTASY_BIOMES=catalog({
+  abandoned_city:['land','grass','dirt','stone',null,0,'short_grass',.08,'#8c9977'],
   moonveil_woods:['forest','moss_block','clay','slate','moonveil',.58,'pale_moss',.31,'#90bbb5'],
   giantcap_hollows:['forest','mycelium','dirt','shale','giantcap',.47,'mushroom',.37,'#aa7d9f'],
   emberwood:['forest','grass','coarse_dirt','granite','emberwood',.54,'autumn_shrub',.29,'#bf854a'],

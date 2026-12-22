@@ -1,3 +1,4 @@
+import {CITY_TERRAIN} from './abandoned-city.js?v=1';
 import {FRONTIER_TERRAIN,DEFAULT_TERRAIN,LEGACY_LOW_TERRAIN,LEGACY_TALL_TERRAIN,FLAT_TERRAIN,LEGACY_FLAT_TERRAIN} from './world-height.js?v=overworld1024-flat200-mountainranges2-frontier1';
 import {CAVERN_MOUTHS} from './cave-mouth.js?v=1';
 // Each created world is an independent save. The seed affects terrain, not save identity.
@@ -12,7 +13,7 @@ export function validSlot(w){
     typeof w.id==='string' && /^[0-9a-f]{24}$/.test(w.id) &&
     (w.mode==='creative'||w.mode==='survival') &&
     typeof w.name==='string' && w.name.trim().length>0 && w.name.length<=48 &&
-    (w.generation===undefined||[FRONTIER_TERRAIN,DEFAULT_TERRAIN,LEGACY_LOW_TERRAIN,LEGACY_TALL_TERRAIN,FLAT_TERRAIN,LEGACY_FLAT_TERRAIN,WIDE_REGIONS,CONTINENTS,SKY_RUINS,SKY_RUINS_RARE,CAVERN_LAB,CAVERN_MOUTHS,'cavern-lab-v3'].includes(w.generation)) &&
+    (w.generation===undefined||[CITY_TERRAIN,FRONTIER_TERRAIN,DEFAULT_TERRAIN,LEGACY_LOW_TERRAIN,LEGACY_TALL_TERRAIN,FLAT_TERRAIN,LEGACY_FLAT_TERRAIN,WIDE_REGIONS,CONTINENTS,SKY_RUINS,SKY_RUINS_RARE,CAVERN_LAB,CAVERN_MOUTHS,'cavern-lab-v3'].includes(w.generation)) &&
     typeof w.seed==='string' && w.seed.trim().length>0 && w.seed.length<=96;
 }
 export const slotKey=(id,key)=>'wildgrid-slot:'+id+':'+key;
@@ -28,7 +29,7 @@ export function newSlot(storage,mode,name,seed,random=globalThis.crypto,generati
   if(worlds.length>=MAX_WORLDS)throw Error('This browser has reached the 32 world limit.');
   const token=n=>Array.from(random.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
   const w={id:token(12),mode,createdAt:Date.now(),name:String(name).trim()||(mode==='creative'?'Creative World':'Survival World'),seed:String(seed).trim()||token(8)};
-  if([FRONTIER_TERRAIN,DEFAULT_TERRAIN,LEGACY_LOW_TERRAIN,LEGACY_TALL_TERRAIN,FLAT_TERRAIN,LEGACY_FLAT_TERRAIN,WIDE_REGIONS,CONTINENTS,SKY_RUINS,SKY_RUINS_RARE,CAVERN_LAB,CAVERN_MOUTHS,'cavern-lab-v3'].includes(generation))w.generation=generation;
+  if([CITY_TERRAIN,FRONTIER_TERRAIN,DEFAULT_TERRAIN,LEGACY_LOW_TERRAIN,LEGACY_TALL_TERRAIN,FLAT_TERRAIN,LEGACY_FLAT_TERRAIN,WIDE_REGIONS,CONTINENTS,SKY_RUINS,SKY_RUINS_RARE,CAVERN_LAB,CAVERN_MOUTHS,'cavern-lab-v3'].includes(generation))w.generation=generation;
   if(!validSlot(w)||worlds.some(row=>row.id===w.id))throw Error('Could not create this world.');
   storage.setItem(WORLD_LIST_KEY,JSON.stringify([...worlds,w]));
   return w;

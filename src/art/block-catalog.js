@@ -1,3 +1,5 @@
+import {EXTRA_WOODS} from '../survival/wood-families.js?v=1';
+import {MASONRY} from '../survival/masonry.js?v=1';
 import {buildingDefinitions} from '../survival/building-shapes.js?v=3';
 import {REPAIR_BENCH,REPAIR_BENCH_PARTS,REPAIR_BENCH_TILES} from '../survival/tool-repair.js?v=1';
 import {portalBlocks} from './portal-block-art.js?v=portal1';
@@ -81,6 +83,8 @@ export const BLOCK_TEXTURE_NAMES = [
 ];
 
 const BLOCKS = [
+  ...EXTRA_WOODS.map(([key,name])=>({id:key+'_planks',name:name+' Planks',textures:{all:key+'_planks'}})),
+  ...MASONRY.map(([id,name,tile])=>({id,name,textures:{all:tile}})),
   {id:REPAIR_BENCH,name:'Repair Bench',partial:true,textures:{top:'repair_bench_top_left',side:'repair_bench_edge',bottom:'repair_bench_steel'}},
   {id:'rig_base',name:'Vehicle Frame',textures:{top:'rig_frame_plate',bottom:'furnace_side',side:'outpost_frame'}},
   {id:'rig_core',name:'Vehicle Core I',textures:{all:'outpost_frame',top:RIG_CORE_TILES[0]}},
@@ -182,7 +186,7 @@ export function artSapling(name,g){
   rect(6,2,4,4,dark);rect(7,1,3,3,light);return true;
 }
 
-for(const def of buildingDefinitions()){const base=BLOCK_BY_ID.get(def.baseMaterial);if(base)BLOCK_BY_ID.set(def.id,{...def,textures:base.textures});}
+for(const def of buildingDefinitions()){const base=BLOCK_BY_ID.get(def.baseMaterial);if(base)BLOCK_BY_ID.set(def.id,{...def,textures:base.textures,...(base.cutout?{cutout:true}:{})});}
 
 
 

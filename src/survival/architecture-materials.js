@@ -1,15 +1,17 @@
+import {EXTRA_WOODS} from './wood-families.js?v=1';
 // Every finish has a fixed art palette, grain/panel pattern and hardware profile.
 export const FINISHES=Object.freeze([
   {key:'oak',material:'oak_planks',name:'Oak',shadow:'#443125',mid:'#9b7048',light:'#bb8f59',edge:'#e1b677',accent:'#ebbf76'},
   {key:'poplar',material:'poplar_planks',name:'Poplar',shadow:'#665035',mid:'#bca277',light:'#dec697',edge:'#f1ddaf',accent:'#819a75'},
   {key:'pine',material:'pine_planks',name:'Pine',shadow:'#302822',mid:'#674e39',light:'#977652',edge:'#bf9b6f',accent:'#b8a667'},
+  ...EXTRA_WOODS.map(([key,name,shadow,mid,light,edge,accent])=>({key,material:key+'_planks',name,shadow,mid,light,edge,accent})),
   {key:'iron',material:'iron_ingot',name:'Iron',shadow:'#303c3e',mid:'#536969',light:'#869c94',edge:'#c6d2bc',accent:'#a2bfac'},
 ]);
 const byKey=new Map(FINISHES.map(f=>[f.key,f]));
 export const materialTile=(finish,surface)=>'fixture_'+finish+'_'+surface;
 export const finishTiles=FINISHES.flatMap(({key})=>['frame','door_top','door_bottom','door_top_back','door_bottom_back','window','lantern'].map(surface=>materialTile(key,surface)));
 export function drawMaterialTile(name,g){
- const [,key,surface]=/^fixture_(oak|poplar|pine|iron)_(.+)$/.exec(name)??[];
+ const [,key,surface]=/^fixture_(.+?)_(frame|door_top|door_bottom|door_top_back|door_bottom_back|window|lantern)$/.exec(name)??[];
  const f=byKey.get(key);if(!f)return false;
  const {shadow:s,mid:m,light:l,edge:e,accent:a}=f;
  const r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
@@ -26,7 +28,7 @@ export function drawMaterialTile(name,g){
    const top=surface.startsWith('door_top'),back=surface.endsWith('_back'),hinge=back?13:2;
    r(s,0,0,16,16);r(m,1,0,14,16);r(l,1,0,1,16);r(s,14,0,1,16);
    for(const [x,y,h] of [[4,3,5],[8,7,4],[11,2,3],[12,10,5]])r(l,x,y,1,h);
-   if(key==='oak'){
+   if(key==='oak'||(key!=='poplar'&&key!=='pine'&&key!=='iron')){
      for(let x=3;x<14;x+=3){r(s,x,0,1,16);r(l,x+1,0,1,16);}
      bevel(1,top?2:10,14,3,l);
      if(!top)for(let i=0;i<8;i++){r(s,3+i,4+i,3,2);r(l,3+i,3+i,3,1);}

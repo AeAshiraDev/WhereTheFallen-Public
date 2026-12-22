@@ -1,3 +1,7 @@
+import {EXTRA_WOODS} from './wood-families.js?v=1';
+import {masonryRecipes} from './masonry.js?v=1';
+import {buildingFixtureRecipes} from './building-fixtures.js?v=1';
+import {dyeRecipes} from './dye-colors.js?v=1';
 import {buildingRecipes} from './building-shapes.js?v=3';
 import {PORTAL_FRAME,portalColors} from '../world/portals.js?v=portal1';
 import {ARCHITECTURE_FINISHES} from './architecture.js?v=3';
@@ -7,7 +11,11 @@ import {ARMOR} from './survival-armor.js?v=1';
 const pigments=['limestone','gravel','slate','coal','cinnabar','red_sand','sulfur','oak_leaves',
   'moss_block','packed_ice','snow_block','glass_block','witchglass_violet','wildberry','pink_petals','dirt'];
 export const RECIPES = [
+  ["stonecutter",1,[". iron_ingot .","stone stone stone"]],
   ...buildingRecipes(),
+  ...buildingFixtureRecipes(),
+  ...masonryRecipes(),
+  ...dyeRecipes(),
   [PORTAL_FRAME,6,['blackstone echo_shard blackstone']],
   ...portalColors.flatMap(([color],i)=>[
     ['color_block_'+color,4,['stone '+pigments[i]]],
@@ -27,6 +35,7 @@ export const RECIPES = [
   ['rig_warp_pad',1,['iron_ingot amber_lantern iron_ingot','cobble rig_base cobble']],
   ['rig_air_vent',1,['iron_ingot torch iron_ingot','plank rig_base plank']],
   ['deck_hatch',2,['iron_ingot plank iron_ingot','plank plank plank']],
+  ...EXTRA_WOODS.map(([key])=>[key+'_planks',4,[key+'_log']]),
   ['oak_planks',4,['oak_log']],
   ['poplar_planks',4,['poplar_log']],
   ['stick',4,['plank','plank']],
@@ -44,6 +53,9 @@ export const RECIPES = [
   ['glass_pane',16,['glass_block glass_block glass_block','glass_block glass_block glass_block']],
   ['amber_lantern',1,['iron_ingot iron_ingot','iron_ingot torch']],
   ['echo_lantern',1,['echo_shard amber_lantern']],
+  ['cast_iron_post',4,['iron_ingot','iron_ingot']],
+  ['cast_iron_plinth',2,['iron_ingot iron_ingot','stone stone']],
+  ['cast_iron_crown',2,['. iron_ingot .','iron_ingot . iron_ingot']],
   ['wooden_pickaxe',1,['plank plank plank','. stick .','. stick .']],
   ['stone_pickaxe',1,['cobble cobble cobble','. stick .','. stick .']],
   ['furnace',1,['cobble cobble cobble','cobble . cobble','cobble cobble cobble']],
@@ -84,7 +96,7 @@ export const RECIPES = [
   ]),
   ...ARMOR.map(({id,rows})=>[id,1,rows]),
   ['warp_coin',3,['iron_ingot echo_shard']],
-].map(([id,count,rows])=>({id,count,rows:rows.map(row=>row.split(' '))}));
+].map(([id,count,rows,shapeless=false])=>({id,count,rows:rows.map(row=>row.split(' ')),...(shapeless?{shapeless:true}:{})}));
 
 
 

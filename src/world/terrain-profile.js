@@ -1,3 +1,5 @@
+import {inCity,citySurfaceAt,CITY_GROUND} from './abandoned-city.js?v=1';
+import {seedHash} from './world-slots.js?v=overworld1024-flat200-mountainranges2-frontier1';
 import {WORLD_FLOOR,WORLD_CEILING} from './world-height.js?v=overworld1024-flat200-mountainranges2-frontier1';
 import {caveMouth} from './cave-mouth.js?v=2';
 import {organicGallery,variedGallery,CAVERN_VARIETY} from './organic-gallery.js?v=2';
@@ -47,7 +49,7 @@ export const CAVE_WALK_Y=3;
 export const normalizeProfile=profile=>profile==='legacy'?'legacy':profile?.name==='overworld'?profile:profile==='overworld'?'overworld':'highlands';
 const upgraded=p=>p==='overworld'||p?.name==='overworld';
 function chooseTerrain(x,z,profile){
-  if(profile?.flat)return {height:profile.flatY,biome:'plains',waterY:null};
+  if(profile?.flat)return {height:profile.flatY,biome:profile.city&&inCity(x,z)?'abandoned_city':'plains',waterY:null};
   const weight=upgraded(profile)?profile?.weightAt?.(x,z)??1:0;
   if(weight===0)return ecology(x,z);
   const s=(profile?.shape??shapeAt)(x,z), biome=pickBiome(s,x,z);
@@ -120,6 +122,7 @@ const vistaPalette={grass:[.38,.57,.27],dirt:[.49,.37,.25],coarse_dirt:[.47,.36,
   mud:[.32,.38,.29],clay:[.52,.57,.59],granite:[.48,.48,.49],stone:[.47,.50,.49],slate:[.38,.43,.49],
   snow_block:[.83,.87,.88],packed_ice:[.63,.78,.86],moss_block:[.33,.49,.24],water:[.22,.45,.58],water_cold:[.25,.46,.57]};
 export function vistaSurface(x,z,profile){
+  if(profile?.city){const city=citySurfaceAt(x,z,seedHash(profile.seed));if(city)return {...city,sub:city.id,stone:'stone',color:vistaPalette[city.id]??vistaPalette.stone,biome:'abandoned_city',weatherZone:'abandoned_city',wet:city.id==='water',...(city.id==='water'?{groundY:city.groundY??CITY_GROUND,depth:city.depth??1}: {})};}
   if(profile==='legacy')return {y:legacyHeight(x,z)+9,id:'grass',sub:'dirt',stone:'stone',color:vistaPalette.grass,wet:false};
   const c=chooseTerrain(x,z,profile),mouth=mouthAt(x,z,profile,c),top=mouth?.top??c.height,water=c.waterY>c.height;
   if(mouth){const id=WORLD_BIOMES[c.biome]?.stone??'stone';return {weatherZone:c.biome,y:top+1,id,sub:id,stone:id,color:vistaPalette[id]??vistaPalette.stone,wet:false};}
@@ -149,7 +152,7 @@ export function vistaTree(x,z,profile){
 // The tree planner and column generator use the same fixed natural shoreline.
 function terrainWater(climate){return climate.waterY>climate.height?climate.waterY:null;}
 export function terrainColumn(x,z,mode,profile){
-  if(profile?.flat)return {x,z,top:profile.flatY,biome:'plains',flat:true,gap:1,caveTop:0,caveLow2:1,caveTop2:0};
+  if(profile?.flat)return {x,z,top:profile.flatY,biome:profile.city&&inCity(x,z)?'abandoned_city':'plains',flat:true,gap:1,caveTop:0,caveLow2:1,caveTop2:0};
   if(profile==='legacy'){
     const top=legacyHeight(x,z)+8,c=mode==='survival'?caveCeiling(x,z)+8:7;
     return {x,z,top,biome:'legacy',gap:mode==='survival'?3:1,caveTop:c,caveLow2:1,caveTop2:0};

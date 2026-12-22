@@ -1,4 +1,4 @@
-// A creature in the void only exists while the camera's view plane clips rock.
+// A creature in the void only exists during an attempted opaque-wall peek.
 export const SWIMMER_EYE_DEPTH=.471;
 export const SWIMMER_NEAR_GAP=1;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -24,12 +24,13 @@ export function cameraClipsVoxel(eye,direction,aspect,solidAt){
 }
 export function stepVoidSwimmer(previous,clipped,now,eye,direction){
   if(!clipped)return null;
-  const prev=previous??{start:now,eye:[...eye],...voidBasis(direction),
+  const stable=previous&&previous.front.reduce((n,v,i)=>n+v*direction[i],0)>.93;
+  const prev=(stable?previous:null)??{start:now,eye:[...eye],...voidBasis(direction),
     phase:Math.sin(eye[0]*8.17+eye[2]*2.39)*5,
     side:Math.sin(eye[0]*3.63-eye[2]*7.82)<0?-1:1};
   const age=Math.max(0,now-prev.start);
-  const trust=smooth((age-.16)/.44);
-  const drift=smooth((age-.16)/5.05);
+  const trust=smooth((age-.65)/.44);
+  const drift=smooth((age-.65)/5.05);
   const near=SWIMMER_NEAR_GAP+SWIMMER_EYE_DEPTH;
   const forward=8.7-(8.7-near)*drift;
   const offset=prev.side*(1.16-.91*drift)+Math.sin(age*1.23+prev.phase)*(.30-.23*drift);
