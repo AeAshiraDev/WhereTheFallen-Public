@@ -4,6 +4,12 @@ Explore, build, and survive in a voxel world that runs in your browser.
 
 The game is still a work in progress. The character models were made by hand, without AI, using Customizable Player Models (CPM), a Minecraft mod. The bundled CPM viewer includes its [MIT license](vendor/cpm-native/LICENSE.txt).
 
+## Licensing
+
+- **Game source code:** [MIT License](LICENSE), limited to original code that the project creator has the right to license.
+- **Handmade CPM character models:** [Personal Use Only](model/LICENSE.txt). Feel free to play and experiment privately, but do not sell, commercially use, or redistribute the models or modified versions without written permission. The models are not MIT-licensed.
+- **Other artwork and assets:** Not automatically covered by MIT. Third-party materials retain their respective licenses; see [CPM runtime MIT license](vendor/cpm-native/LICENSE.txt), the notices in [vendor](vendor/), and [skin credits](assets/skin-credits.json).
+
 ## Features
 
 - **Open world** – Procedurally generated terrain, biomes, caves, floating islands, and ruins to explore.

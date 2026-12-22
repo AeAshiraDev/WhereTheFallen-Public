@@ -1,0 +1,40 @@
+Where the Fallen - Original CPM Model License
+Personal Use Only
+
+Copyright (c) 2026 AeAshiraDev. All rights reserved except as expressly granted below.
+
+Scope
+These terms apply to the creator-owned original character model content in the
+model directory, including Max, Scarlet, Dog of Warmachine, and A1-Serena, and
+to the original textures, geometry, rigs, and animations included in those
+models. They do not apply to the CPM software itself or to third-party material
+whose rights are held by others.
+
+Permitted
+- Download or clone the models and use them for personal, non-commercial play,
+  testing, and learning, including in Customizable Player Models (CPM).
+- Make private modifications and personal backups for the same purposes.
+- Run a non-commercial game session for yourself and friends, including
+  the incidental transfer needed for participants to render the models.
+- Exercise the rights to view and fork this public repository provided by
+  GitHub's Terms of Service. This does not grant additional distribution rights.
+
+Not permitted without prior written permission from the rights holder
+- Sell, resell, rent, license for payment, or otherwise use the models or their
+  creator-owned parts for commercial purposes.
+- Redistribute, reupload, or publish model files, extracted assets, conversions,
+  or derivative versions, whether for free or for payment, except for the
+  limited permissions above.
+- Include the models or their creator-owned parts in paid products, commercial
+  games, asset packs, paid commissions, or monetized services.
+- Misrepresent authorship or remove existing creator and license notices.
+
+These terms apply to the covered content whether used in the original format,
+converted, extracted, or modified. They do not impose restrictions on
+independently created works, third-party rights, or uses allowed by applicable
+law. No permission is granted for other uses.
+
+For any use outside these terms, request written permission from AeAshiraDev
+via the official WhereTheFallen repository.
+
+THE COVERED CONTENT IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND.
