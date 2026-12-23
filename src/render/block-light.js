@@ -122,7 +122,7 @@ export function makeFaceLightSampler(){
 // Keep normal light fields local and use flat byte storage instead of a Map
 // of coordinate strings. Bounds cover the radius of every emitter. Very
 // spread out or nonstandard fields retain the sparse/reference path.
-export function localBlockLight(sources,passable,levelOf=emitterLevel,seedInSolid=false){
+export function localBlockLight(sources,passable,levelOf=emitterLevel,seedInSolid=false,target=null){
   if(!sources.length)return blockLight(sources,passable,levelOf,seedInSolid);
   const strengths=new Uint8Array(sources.length);
   let lx=Infinity,ly=Infinity,lz=Infinity,hx=-Infinity,hy=-Infinity,hz=-Infinity;
@@ -137,11 +137,19 @@ export function localBlockLight(sources,passable,levelOf=emitterLevel,seedInSoli
   }
   const w=hx-lx+1,h=hy-ly+1,d=hz-lz+1,layer=w*h,size=layer*d;
   if(size>98304)return blockLight(sources,passable,levelOf,seedInSolid);
+  // A path that cannot reach a requested X/Z cell before its residual
+  // light expires cannot contribute to any rendered face in that chunk.
+  // The full reference is retained lazily for custom models sampling outside.
+  const clipped=!seedInSolid&&target&&target.length===4&&target.every(Number.isSafeInteger)&&target[0]<=target[2]&&target[1]<=target[3];
+  const distX=clipped?Uint16Array.from({length:w},(_,i)=>Math.min(65535,Math.max(0,target[0]-lx-i,lx+i-target[2]))):null;
+  const distZ=clipped?Uint16Array.from({length:d},(_,i)=>Math.min(65535,Math.max(0,target[1]-lz-i,lz+i-target[3]))):null;
   const levels=new Int8Array(size),queue=[];
+  let full=null;
   const index=(x,y,z)=>x-lx+(y-ly)*w+(z-lz)*layer;
   function offer(x,y,z,i,n){
     const old=levels[i];
     if(old===-1||old>=n)return;
+    if(clipped&&distX[x-lx]+distZ[z-lz]>=n)return;
     if(!passable(x,y,z)){
       // A seed placed in solid may already carry light; keep its value.
       if(!old)levels[i]=-1;
@@ -170,6 +178,10 @@ export function localBlockLight(sources,passable,levelOf=emitterLevel,seedInSoli
   return (x,y,z)=>{
     const a=x-lx,b=y-ly,c=z-lz;
     if(a<0||a>=w||b<0||b>=h||c<0||c>=d||!Number.isInteger(a)||!Number.isInteger(b)||!Number.isInteger(c))return 0;
+    if(clipped&&(x<target[0]||z<target[1]||x>target[2]||z>target[3])){
+      full??=localBlockLight(sources,passable,levelOf,seedInSolid);
+      return full(x,y,z);
+    }
     return Math.max(0,levels[a+b*w+c*layer]);
   };
 }

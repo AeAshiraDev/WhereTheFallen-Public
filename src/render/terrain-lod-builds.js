@@ -12,8 +12,8 @@ export function* vistaBuildSteps(patch,rows,surface,paint,shapes){
   function face(d,line,u,v,w,h,color,leaf){
     const at=(a,b)=>d<2?[line,b,a]:d<4?[a,line,b]:[a,b,line];
     const corners=[at(u,v),at(u,v+h),at(u+w,v+h),at(u+w,v)];
-    const shade=faces[d][3];
-    for(const i of [0,1,2,0,2,3]){const t=corners[i];verts.push(t[0],t[1],t[2],encodeFoliageRed(color[0]*shade,d===3?(leaf?leaf+3:3):leaf),color[1]*shade,color[2]*shade);minY=Math.min(minY,t[1]);maxY=Math.max(maxY,t[1]);}
+    const dir=[0,1,4,5,2,3][d],code=d===3?(leaf?leaf+3:3):8+dir+6*leaf;
+    for(const i of [0,1,2,0,2,3]){const t=corners[i];verts.push(t[0],t[1],t[2],encodeFoliageRed(color[0],code),color[1],color[2]);minY=Math.min(minY,t[1]);maxY=Math.max(maxY,t[1]);}
   }
   for(const [wx,y,wz,id] of rows){
     if(++visited%48===0)yield;
@@ -21,16 +21,16 @@ export function* vistaBuildSteps(patch,rows,surface,paint,shapes){
     const a=wx-x,c=wz-z;
     if(a<0||a>=16||c<0||c>=16||y<0||y>WORLD_CEILING)continue;
     const col=c*16+a;
-    let g=floor.get(col);if(!g){const s=surface(wx,wz);g={y:s.groundY??Math.ceil(s.y),id:s.id};floor.set(col,g);}
+    let g=floor.get(col);if(!g){const s=surface(wx,wz);g={y:s.groundY??Math.ceil(s.y),id:s.id,biome:s.biome};floor.set(col,g);}
     if(y<g.y-1||y===g.y-1&&g.id===id)continue; // Ignore buried edits and unchanged skins.
     const boxes=shapes?.[id];
-    occupied.set(pos(a,y,c),{a,y,c,id,boxes,skin:y===g.y-1});
+    occupied.set(pos(a,y,c),{a,y,c,id,boxes,skin:y===g.y-1,biome:g.biome});
   }
   for(const item of occupied.values()){
     if(++visited%48===0)yield;
-    const {a,y,c,id,boxes,skin}=item,leaf=foliageKind(id),colorFor=d=>{
-      const name=d===3?'top':'side',key=id+'/'+name;
-      let color=palette.get(key);if(!color){color=paint(id,name,undefined,[.53,.52,.5]);palette.set(key,color);}
+    const {a,y,c,id,boxes,skin,biome}=item,leaf=foliageKind(id),colorFor=d=>{
+      const name=d===3?'top':d===2?'bottom':'side',key=id+'/'+name+'/'+(biome??'');
+      let color=palette.get(key);if(!color){color=paint(id,name,biome,[.53,.52,.5]);palette.set(key,color);}
       return color;
     };
     if(boxes){
@@ -54,7 +54,7 @@ export function* vistaBuildSteps(patch,rows,surface,paint,shapes){
       // depth. Offset that top one packed position unit to retain its paint.
       const line=d<2?a+(d===1?1:0):d<4?y+(d===3?(skin?1+1/64:1):0):c+(d===5?1:0);
       const u=d<2?c:a,v=d===2||d===3?c:y;
-      const key=d+','+line+','+id;
+      const key=d+','+line+','+id+','+(biome??'');
       let g=groups.get(key);if(!g){g={d,line,color:colorFor(d),leaf,cells:new Set()};groups.set(key,g);}
       g.cells.add(v*16+u);
     }

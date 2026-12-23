@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {legacyPair} from './render/gl-profile.js';
+const app=fs.readFileSync(new URL('./app/main.js',import.meta.url),'utf8'),whale=fs.readFileSync(new URL('./render/sky-whale.js',import.meta.url),'utf8');
+assert.match(app,/float sootPatch=smoothstep/);
+assert.match(whale,/vec2 scalePatch=floor/);
+for(const s of [app,whale])assert.doesNotMatch(s,/\b(?:float|int|bool|vec[234]|mat[234])\s+patch\b/);
+const gl={texStorage3D(){},createVertexArray(){}};
+const [,frag]=legacyPair(gl,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}','precision mediump float;void main(){float sootPatch=0.5;gl_FragColor=vec4(sootPatch);gl_FragDepthEXT=1.;}');
+assert.match(frag,/^#version 300 es/);assert.match(frag,/gl_FragDepth=1/);assert.doesNotMatch(frag,/\bgl_FragDepthEXT\b/);
+console.log('GLSL 300 reserved patch identifiers removed; depth conversion preserved.');

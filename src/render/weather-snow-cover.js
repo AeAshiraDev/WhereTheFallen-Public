@@ -1,4 +1,5 @@
 // Visual snow, not snow blocks: sampled ground tops never modify the world or collision.
+import {snowGrainGLSL} from './seasonal-foliage.js?v=snow-pixels1';
 const MAX_RADIUS=24, MIN_RADIUS=6, STRIDE=11, VERTS=30;
 const PRINT_CAP=64, PIXELS=8, PRINT_VERTS=PIXELS*PIXELS*30, PRINT_LIFE=38;
 const DEFAULT_FOG=[.62,.70,.77], DEFAULT_RANGE=[18,90];
@@ -12,12 +13,13 @@ function hash(x,z){
   return ((n^(n>>>16))>>>0)/4294967296;
 }
 // Broad patches in world space, shared by every column at every grid corner.
-function patch(x,z){
+export function snowPatchThreshold(x,z){
   const gx=Math.floor(x/6),gz=Math.floor(z/6),tx=x/6-gx,tz=z/6-gz;
   const s=tx*tx*(3-2*tx),t=tz*tz*(3-2*tz);
   const drift=mix(mix(hash(gx,gz),hash(gx+1,gz),s),mix(hash(gx,gz+1),hash(gx+1,gz+1),s),t);
   return .045+(1-drift)*.32;
 }
+const patch=snowPatchThreshold;
 const ib=0,ie=1;
 // West/east/north/south neighbours for side faces, in the same order as faces.
 const edgeDx=[0,-1,1,0,0],edgeDz=[0,0,0,-1,1];
@@ -37,15 +39,17 @@ export function makeWeatherSnowCover(gl,link){
     attribute vec4 aLayer;
     attribute vec4 aThreshold;
     uniform mat4 uProjection,uView;
-    uniform vec2 uOriginShift,uEye;
+    uniform vec2 uOriginShift,uEye,uSnowOrigin;
     uniform float uAmount,uRadius,uPrintClock;
     varying mediump float vDepth, vShade, vThickness;
+    varying mediump vec2 vSnowXY;
     float snowAt(vec2 point,float cutoff){
       float range=1.-smoothstep(uRadius-5.,uRadius-1.,distance(point,uEye));
       return .494*clamp((uAmount-cutoff)/max(.001,1.-cutoff),0.,1.)*range;
     }
     void main(){
       vec2 pos=aBase.xz+uOriginShift, uv=aLayer.yz;
+      vSnowXY=pos+uSnowOrigin;
       vec2 corner=pos-uv;
       float thickness;
       if(uv.x==0.&&uv.y==0.)thickness=snowAt(pos,aThreshold.x);
@@ -81,6 +85,8 @@ export function makeWeatherSnowCover(gl,link){
     uniform vec2 uFogRange;
     uniform float uDaylight, uPrintClock;
     varying mediump float vDepth, vShade, vThickness;
+    varying mediump vec2 vSnowXY;
+    ${snowGrainGLSL}
     void main(){
       if(vThickness<.009) discard;
       float shade=vShade;
@@ -88,12 +94,12 @@ export function makeWeatherSnowCover(gl,link){
         float age=mod(uPrintClock+shade+1.+128.,128.);
         shade=mix(.70,1.,smoothstep(11.,38.,age));
       }
-      vec3 snow=mix(vec3(.17,.22,.31),vec3(.92,.95,.99),uDaylight)*shade;
+      vec3 snow=mix(vec3(.17,.22,.31),vec3(.92,.95,.99),uDaylight)*shade*wgSnowGrain(vSnowXY,vDepth);
       float fog=smoothstep(uFogRange.x,uFogRange.y,vDepth);
       gl_FragColor=vec4(mix(snow,uFogColor,fog),1.);
     }
   `);
-  const names=['uProjection','uView','uOriginShift','uEye','uAmount','uRadius','uFogColor','uFogRange','uDaylight','uPrintClock'];
+  const names=['uProjection','uView','uOriginShift','uEye','uSnowOrigin','uAmount','uRadius','uFogColor','uFogRange','uDaylight','uPrintClock'];
   const u=Object.fromEntries(names.map(k=>[k,gl.getUniformLocation(program,k)]));
   const base=gl.getAttribLocation(program,'aBase'),layer=gl.getAttribLocation(program,'aLayer'),threshold=gl.getAttribLocation(program,'aThreshold');
   const buffer=gl.createBuffer(),span=MAX_RADIUS*2+1,total=span*span;
@@ -278,6 +284,7 @@ export function makeWeatherSnowCover(gl,link){
     gl.enableVertexAttribArray(threshold);gl.vertexAttribPointer(threshold,4,gl.FLOAT,false,STRIDE*4,28);
     gl.uniformMatrix4fv(u.uProjection,false,projection);gl.uniformMatrix4fv(u.uView,false,view);
     gl.uniform2f(u.uOriginShift,anchorX-ox,anchorZ-oz);
+    gl.uniform2f(u.uSnowOrigin,ox%64,oz%64);
     gl.uniform2f(u.uEye,eye[0]-ox,eye[2]-oz);gl.uniform1f(u.uRadius,radius);
     gl.uniform1f(u.uPrintClock,wrap(t,128));
     gl.uniform1f(u.uAmount,clamp(amount,0,1));gl.uniform1f(u.uDaylight,clamp(daylight,0,1));

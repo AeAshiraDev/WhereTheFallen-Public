@@ -39,7 +39,7 @@ function validStation(s){
   if(s.version===2)return time(s.burn,MAX_BURN)&&time(s.burnMax,MAX_BURN)&&s.burn<=s.burnMax
     &&triple(s.input,v=>stack(v,legalInput))&&triple(s.out,v=>stack(v,OUTPUT_IDS.has.bind(OUTPUT_IDS)))
     &&triple(s.progress,v=>time(v,FINISH_SECONDS)&&v<FINISH_SECONDS)
-    &&uint(s.reserve,MAX_RESERVE)&&stack(s.fuelSlot,forgeFuelAccepts);
+    &&uint(s.reserve,MAX_RESERVE)&&stack(s.fuelSlot,forgeFuelAccepts)&&(s.burnSource===undefined||forgeFuelAccepts(s.burnSource));
   return s.version===undefined&&uint(s.fuel,64)&&uint(s.out,STACK_LIMIT)&&time(s.left,FINISH_SECONDS)
     &&!(s.out===STACK_LIMIT&&s.left>0)
     &&(s.input===undefined||Array.isArray(s.input)&&s.input.length===9&&s.input.every(n=>uint(n,STACK_LIMIT)))
@@ -85,6 +85,7 @@ export function forgeActiveLane(s){
 const fuelFactor=(p,id)=>(1+(p.fuel?.35:0)+(p.fuelBonus??0))*(p.kindling&&id!=='coal'&&id!=='charcoal'?1.25:1);
 function ignite(s,factor=1){
   if(s.burn>0||!s.fuelSlot||!s.input.some((_,i)=>forgeCanSmelt(s,i)))return false;
+  s.burnSource=s.fuelSlot.id;
   s.burn=s.burnMax=FUELS.get(s.fuelSlot.id)*factor;
   if(--s.fuelSlot.count===0)s.fuelSlot=null;
   return true;
@@ -312,6 +313,18 @@ export function makeFurnaces(storage,{skills=()=>({}),produced=()=>{}}={}){
   }
   const fuelTime=id=>{const s=get(id);return s.burn+(s.fuelSlot?.count??0)*forgeFuelSeconds(s.fuelSlot?.id)*fuelFactor(skills(),s.fuelSlot?.id);};
   const takeAll=(id,bag)=>[0,1,2].reduce((n,i)=>n+quickMove(id,bag,'out:'+i),0);
-  return {load,save,reset,remove,takeBrokenStation,relocateStations,step,move,spreadHeld,dropStack,quickMove,fuelTime,takeAll,canMove:(...args)=>!!plan(...args),get:id=>clone(get(id)),hasContents:id=>filled(get(id)),
+  // Read-only visual query: active burning stations, without cloning inventory.
+  function* burningKeys(){for(const id of active)if(stations.get(id)?.burn>0)yield id;}
+  function* burningSmokeRows(){
+    for(const id of burningKeys()){const s=stations.get(id),lane=forgeActiveLane(s);yield [id,lane<0?null:s.input[lane]?.id??null,s.burnSource??null];}
+  }
+  function* burningDisplayRows(){
+    for(const id of burningKeys()){
+      const s=stations.get(id),lane=forgeActiveLane(s);
+      const ids=s.input.map((item,i)=>item&&(i===lane||s.progress[i]>0)&&forgeCanSmelt(s,i)?item.id:null);
+      if(ids.some(Boolean))yield [id,ids];
+    }
+  }
+  return {load,save,reset,remove,takeBrokenStation,relocateStations,step,burningKeys,burningSmokeRows,burningDisplayRows,move,spreadHeld,dropStack,quickMove,fuelTime,takeAll,canMove:(...args)=>!!plan(...args),get:id=>clone(get(id)),hasContents:id=>filled(get(id)),
     get revision(){return revision;}};
 }

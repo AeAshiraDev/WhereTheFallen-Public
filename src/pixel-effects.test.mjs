@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {makePixelFlames,placedFlameAnchor,flameAnchorFromPose,FLAME_PARTICLE_LIMIT} from './render/pixel-effects.js';
+import {makePixelFlames,placedFlameAnchor,flameAnchorFromPose,furnaceSmokeAnchor,FLAME_PARTICLE_LIMIT} from './render/pixel-effects.js';
 import {makeFragments,MAX_FRAGMENTS} from './render/world-feedback.js';
 const world=makePixelFlames();
 assert.equal(placedFlameAnchor({type:'cast_iron_crown',x:1,y:2,z:3}),null);
@@ -21,3 +21,19 @@ f.sparks({x:1,y:2,z:3},1.4,'guard');assert.equal(f.pieces.length,20);assert.ok(f
 for(let i=0;i<80;i++)f.burst({x:0,y:0,z:0},[0,0,1,1],[1,1,1]);assert.equal(f.pieces.length,MAX_FRAGMENTS);
 f.step(1,()=>false);assert.equal(f.pieces.length,0);
 console.log('Pixel flames: deterministic animated squares, smoke/embers, 12-source cap, actual pose anchors; mining chips directed outside face, dust, pooled lifetime and limits.');
+
+const smoke=furnaceSmokeAnchor(-3,200,8);
+assert.deepEqual([smoke.x,smoke.y,smoke.z],[-2.5,201.03,8.5]);
+const vent=world.build([smoke],.42);
+assert.equal(vent.length,1);
+assert.equal(vent.filter(q=>q.uv[2]===-5).length,0);
+assert.ok(vent.every(q=>q.y>=201.03&&q.y<202&&q.size<=.18));
+assert.equal(world.build([smoke],.9,true).length,1);
+assert.ok(world.build(Array(200).fill(smoke),2).length<=FLAME_PARTICLE_LIMIT);
+const {makeFurnaces,FORGE_KEY}=await import('./survival/survival-furnace.js');
+const blank={version:2,burn:0,burnMax:0,input:[null,null,null],out:[null,null,null],progress:[0,0,0],reserve:0,fuelSlot:null};
+const state=new Map([[FORGE_KEY,JSON.stringify([['1,2,3',{...blank,burn:1,burnMax:1}],['4,5,6',{...blank,input:[{id:'sand',count:2},null,null]}]])]]);
+const furn=makeFurnaces({getItem:k=>state.get(k),setItem:(k,v)=>state.set(k,v)});
+furn.load();assert.deepEqual([...furn.burningKeys()],['1,2,3']);
+furn.step(1.1);assert.deepEqual([...furn.burningKeys()],[]);
+console.log('Burning-only furnace vent, shared pool, bounds, no cold furnace particle.');

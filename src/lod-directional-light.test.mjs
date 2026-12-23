@@ -1,0 +1,18 @@
+import A from 'node:assert/strict';
+import {vistaDirectionalLights,vistaMesh,packedVista,vistaSideCode} from './render/terrain-lod.js';
+import {vistaBuildMesh} from './render/terrain-lod-builds.js';
+import {emitVistaTrees} from './render/terrain-lod-trees.js';
+const out=new Float32Array(18),light=vistaDirectionalLights(out,[.7,.6,.2],1);
+A.ok(light[3]>light[0]&&light[9]>light[6]&&light[15]>light[12]);
+vistaDirectionalLights(out,[-.7,.6,-.2],1);A.ok(out[0]>out[3]&&out[6]>out[9]);
+vistaDirectionalLights(out,[0,1,0],0);A.deepEqual(Array.from(out).map(v=>+v.toFixed(2)),[.74,.74,.74,.82,.82,.82,.78,.78,.78,.88,.88,.88,.58,.58,.58,1,1,1]);
+const surface=(x,z)=>({id:'grass',sub:'dirt',stone:'stone',y:x===3&&z===3?20:10,color:[.5,.6,.3],biome:'plains'}),paint=(id,face,biome,f)=>f;
+const m=vistaMesh({x:0,z:0,size:16},surface,()=>null,paint),packed=packedVista(m.data,m.waterTops);
+const codes=new Set(Array.from({length:packed.length/10},(_,i)=>packed[i*10+9]));
+for(const n of [9,10,11,12])A.ok(codes.has(n));A.ok(codes.has(0)||codes.has(4));
+const b=vistaBuildMesh({x:0,z:0,size:16},[[5,10,5,'stone'],[6,10,5,'oak_leaves']],surface,paint,{});
+const bp=packedVista(b.data,b.waterTops),bc=new Set(Array.from({length:bp.length/10},(_,i)=>bp[i*10+9]));
+A.ok(bc.has(9)||bc.has(10));A.ok([...bc].some(x=>x>=15&&x<=19),'leaf side carries direction and season flags');A.ok(bc.has(5),'leaf top keeps snow/season');
+let treeCodes=[];emitVistaTrees({x:0,z:0,size:16},(x,z)=>x===8&&z===8?{top:10,height:4,trunk:'oak_log',leaves:'oak_leaves',color:[.3,.5,.2],pine:false}:null,paint,(a,b,c,d,col,k,code)=>treeCodes.push(code??0));
+A.ok(treeCodes.includes(vistaSideCode(0)));A.ok(treeCodes.some(c=>c>=14&&c<20));A.ok(treeCodes.includes(4));
+console.log('Unified LOD directional sunlight, night fallback, natural cliffs, placed blocks, tree sides and seasonal leaf flags passed.');

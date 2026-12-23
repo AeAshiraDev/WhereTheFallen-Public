@@ -1,3 +1,4 @@
+import {expansionGear} from '../art/catalog-expansion.js?v=1';
 import {cutterRecipe,cutterInputs} from '../survival/stonecutter.js?v=1';
 import {PLANK_IDS,isPlank} from '../survival/wood-families.js?v=1';
 import {MASONRY_IDS,MASONRY_ITEMS} from '../survival/masonry.js?v=1';
@@ -29,7 +30,7 @@ function recipeCategory(id){
   if(MASONRY_IDS.has(id)||isBuildingFixture(id)||buildingShape(id)||isStainedGlass(id)||id.startsWith('stained_pane_'))return 'building';
   if(isDye(id)||Object.hasOwn(MASONRY_ITEMS,id))return 'materials';
   if(id==='berry_seed'||id==='wooden_hoe')return 'farming';
-  if(armorItem(id)||toolLife(id)||id==='bucket')return 'gear';
+  if(expansionGear(id)||armorItem(id)||toolLife(id)||id==='bucket')return 'gear';
   if(id==='stick'||isPlank(id))return 'materials';
   if(id==='glass_block'||id==='glass_pane'||id==='outpost_door'||id==='frostglass_window'||id==='sandstone'||id==='slate'||['door','window'].includes(fixtureStyle(id)?.kind))return 'building';
   return 'utility';
@@ -195,7 +196,7 @@ export function createSurvivalInventory({
   let equipment=ARMOR.map(({id},i)=>{const slot=initial?.equipment?.[i];return slot?.id===id?clean(slot):null;});
   let offhand=clean(initial?.offhand);
   let held=clean(initial?.held), panel=null, mountedSize=2, splitMode=false, query="", category="all", dragUI=null, touchSource=null;
-  let inspecting=false, inspected=null, option=0;
+  let inspecting=false, inspected=null, option=0, creativeItems=null, creativeTab='items',creativeQuery='',creativeCategory='all';
   let chests=new Map();
   const groundPiles=new Map();
   if(Array.isArray(initial?.groundPiles))for(const row of initial.groundPiles.slice(0,432)){
@@ -988,7 +989,16 @@ export function createSurvivalInventory({
     grids[3].fill(null);
     changed();
   }
-  function mount(container,gridSize=2,{pocket=false}={}) {
+  function creativeSlots(changes,onlyEmpty=false){
+    const next=slots.map(copy);for(const [index,id] of changes){if(!Number.isInteger(index)||index<0||index>=slots.length||typeof id!=='string'&&!Object.is(id,null))return false;if(onlyEmpty&&next[index])continue;next[index]=id?{id,count:1}:null;}
+    if(!write(next))return false;slots.splice(0,slots.length,...next);render();onChange(slots);return true;
+  }
+  function creativePick(id,full=false){if(!creativeItems?.some(i=>i.id===id))return false;const count=full?Math.min(64,cap(id)):1;if(full)return addStack({id,count})<count;
+    if(held&&!stowHeld())return false;const next={id,count};if(!write(slots,chests,equipment,next))return false;held=next;render();return true;
+  }
+  function creativeDiscard(){if(!creativeItems||!held)return false;if(!write(slots,chests,equipment,null))return false;held=null;render();return true;}
+  function mount(container,gridSize=2,{pocket=false,creative=null}={}) {
+    creativeItems=creative;creativeTab='items';creativeQuery='';creativeCategory='all';
     if(panel!==container){unmount();panel=container;dragUI=bindDrag(panel);}
     query="";category="all";inspecting=false;inspected=null;option=0;
     mountedSize=gridSize===3 ? 3 : 2;
@@ -1001,7 +1011,7 @@ export function createSurvivalInventory({
     dragUI?.dispose();dragUI=null;touchSource=null;
     window.wildgridHomeAvatar?.releaseGear(panel);
     panel.replaceChildren();
-    panel=null;
+    panel=null;creativeItems=null;
     save();
   }
 
@@ -1247,7 +1257,16 @@ export function createSurvivalInventory({
     storage.append(el('h4','','Inventory'),pack,el('h4','','Hotbar'),hotbar);
     storage.append(status);work.append(bar,top,storage);
     const sidebar=el('aside','sv-recipe-card');sidebar.id='sv-recipe-book';
-    {
+    if(creativeItems){
+      const switcher=el('nav','sv-book-tabs sv-creative-switch');for(const [id,label] of [['items','Creative Items'],['recipes','Recipes']]){const b=button('sv-control sv-book-tab',label,'creative-tab-'+id);b.textContent=label;b.dataset.creativeTab=id;b.setAttribute('aria-pressed',String(creativeTab===id));b.onclick=()=>{creativeTab=id;render()};switcher.append(b);}sidebar.append(switcher);
+    }
+    if(creativeItems&&creativeTab==='items'){
+      const search=el('input','sv-search');search.type='search';search.placeholder='Find an item...';search.value=creativeQuery;search.dataset.svKey='creative-search';search.classList.add('sv-creative-search');search.setAttribute('aria-label','Search creative items');
+      const tabs=el('div','sv-book-tabs sv-creative-categories');const list=el('div','sv-book sv-creative-book');list.setAttribute('aria-label','Creative items');
+      const head=el('div','sv-book-heading'),count=el('span','sv-book-summary');const discard=button('sv-control','Discard cursor item','creative-discard');discard.textContent='Discard held';discard.disabled=!held;discard.onclick=creativeDiscard;head.append(count,discard);
+      const filter=()=>{const q=creativeQuery.trim().toLowerCase();let n=0;list.replaceChildren();for(const i of creativeItems){if(creativeCategory!=='all'&&i.category!==creativeCategory||q&&!i.id.includes(q)&&!describe(i.id).toLowerCase().includes(q))continue;n++;const b=button('sv-slot sv-creative-item',describe(i.id),'creative-'+i.id);b.dataset.catalogId=i.id;b.dataset.itemName=describe(i.id);b.title=describe(i.id);appendIcon(b,i.id);b.onclick=e=>creativePick(i.id,e.shiftKey);list.append(b);}count.textContent=n+' items';};
+      for(const [id,label] of [['all','All'],['blocks','Blocks'],['gear','Tools'],['nature','Nature'],['items','Items']]){const b=button('sv-control sv-book-tab',label,'creative-category-'+id);b.textContent=label;b.dataset.category=id;b.setAttribute('aria-pressed',String(id===creativeCategory));b.onclick=()=>{creativeCategory=id;for(const n of tabs.children)n.setAttribute('aria-pressed',String(n.dataset.category===id));filter()};tabs.append(b);}search.addEventListener('input',()=>{creativeQuery=search.value;filter()});filter();sidebar.append(search,tabs,head,list);
+    }else {
       const search=el('input','sv-search');search.type='search';search.placeholder='Find a recipe...';search.value=query;
       search.setAttribute('aria-label','Search recipes');search.dataset.svKey='recipe-search';
       search.addEventListener('keydown',e=>{if(e.code==='Escape'){e.preventDefault();sidebar.querySelector('.sv-book-tab[aria-pressed=true]')?.focus({preventScroll:true});}});
@@ -1449,7 +1468,7 @@ export function createSurvivalInventory({
       if(priorSearch&&focused?.type==='search')focused.setSelectionRange(...priorSearch);
     }
   }
-  return {slots,cutterStock,cutMaterial,npcPack,commitNpcPacks,npcChestPut,npcChestTake,npcDelivered,npcExchange,beginRoomTransfer,completeRoomTransfer,get roomTransfer(){return roomTransfer&&{...roomTransfer,stack:copy(roomTransfer.stack)};},pinRecipe,pinnedRecipe,cursorMove,cursorAccepts,spreadHeld,stationCursorExchange,stowHeld,isLocked,toggleSlotLock,add,addExact,consume,useTool,countCarried,clearCarried,transferDeathLoot,repairs,repairEquipment,chestSlots,roomChestWrite,roomChestQuickPut,takeBrokenChest,chestNonempty,relocateChests,transferChest,sortStorage,quickStackChest,mount,unmount,reset,save,transfer,moveStack,dropSlotStack,autofill,takeOutput,
+  return {slots,creativeSlots,creativePick,creativeDiscard,cutterStock,cutMaterial,npcPack,commitNpcPacks,npcChestPut,npcChestTake,npcDelivered,npcExchange,beginRoomTransfer,completeRoomTransfer,get roomTransfer(){return roomTransfer&&{...roomTransfer,stack:copy(roomTransfer.stack)};},pinRecipe,pinnedRecipe,cursorMove,cursorAccepts,spreadHeld,stationCursorExchange,stowHeld,isLocked,toggleSlotLock,add,addExact,consume,useTool,countCarried,clearCarried,transferDeathLoot,repairs,repairEquipment,chestSlots,roomChestWrite,roomChestQuickPut,takeBrokenChest,chestNonempty,relocateChests,transferChest,sortStorage,quickStackChest,mount,unmount,reset,save,transfer,moveStack,dropSlotStack,autofill,takeOutput,
     equip,wearArmor,swapOffhand,exchangeHand,refillHand,returnInputs,spend,withdraw,addStack,stationExchange,stationInsert,quickPack,swapPackHotbar,get offhand(){return copy(offhand);},get offhandId(){return offhand?.id;},get equipment(){return equipment.map(copy);},get armorMask(){return equipment.reduce((mask,item,i)=>item?mask|(1<<i):mask,0);},get guard(){return armorGuard(equipment);},
     get held(){return copy(held);},
     getGrid:(size=mountedSize)=>grids[size]?.map(copy),

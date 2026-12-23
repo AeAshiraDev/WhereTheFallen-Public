@@ -2,7 +2,7 @@
 // to an authorized server handler, never execute them on another client.
 import {medievalSites} from '../world/medieval-sites.js';
 const commandPaths=[
- 'help','npc spawn helper','npc spawn hunter','npc spawn player','npc list','npc clear','npc debug on','npc debug off','npc home','npc home list','npc wait','npc follow','npc come','npc come all','npc lamp','npc watch','npc track','npc go','npc rename','npc fetch','npc terrain','npc model','npc skin','time query',...['status','auto','clear','rain','fog','wind'].map(s=>'weather '+s),...['status','auto','spring','summer','autumn','winter'].map(s=>'season '+s),...['dawn','day','morning','noon','dusk','sunset','night','midnight'].map(s=>'time set '+s),
+ 'help','gamemode creative','gamemode survival','npc spawn helper','npc spawn hunter','npc spawn player','npc list','npc clear','npc debug on','npc debug off','npc home','npc home list','npc wait','npc follow','npc come','npc come all','npc lamp','npc watch','npc track','npc go','npc rename','npc fetch','npc terrain','npc model','npc skin','time query',...['status','auto','clear','rain','fog','wind'].map(s=>'weather '+s),...['status','auto','spring','summer','autumn','winter'].map(s=>'season '+s),...['dawn','day','morning','noon','dusk','sunset','night','midnight'].map(s=>'time set '+s),
  ...medievalSites.map(s=>'place structure '+s),
  ...['hostile','passive','all'].map(s=>'kill mobs '+s),'clear drops','clear inventory confirm',
  ...['kit','dock','stop','board','go','air','wheels','off'].map(s=>'platform '+s),
@@ -22,6 +22,7 @@ export function commandSuggestions(value){
 }
 export const CHAT_LIMIT=240;
 export const CHAT_HELP=[
+ '/gamemode creative | survival (single-player, same world and inventory)',
  '/npc spawn helper | hunter | player (offline). /npc debug on to see routes; /npc for more.',
  '/npc fetch <helper ID> [4-14] (offline Survival): collect one loose item pile and bring it back.',
  '/place structure <name> (single-player, on the ground ahead)',
@@ -54,6 +55,7 @@ export function runGameCommand(line,api){
  const reply=text=>messages.push({kind:'system',text});
  try{
    if((verb==='help'||verb==='?')&&args.length===0){for(const row of CHAT_HELP)reply(row);}
+   else if(verb==='gamemode'){const next={creative:'creative',survival:'survival',c:'creative',s:'survival','1':'creative','0':'survival'}[args[0]];if(args.length!==1||!next)return [error('Usage: /gamemode creative | survival')];reply(api.gameMode(next));}
    else if(verb==='time'){
      if(args.length===1&&args[0]==='query')reply(api.getTime());
      else{

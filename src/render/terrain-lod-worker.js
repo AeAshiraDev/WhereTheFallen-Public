@@ -1,7 +1,7 @@
 import {memoSeedColumns} from '../world/seed-column-cache.js?v=1';
-import {vistaMesh,packedVista,indexedVista,vistaRequestPatch} from './terrain-lod.js?v=snowhorizon1-zone2-index1';
-import {vistaBuildMesh} from './terrain-lod-builds.js?v=snowhorizon1';
-import {vistaSurface,vistaTree} from '../world/terrain-profile.js?v=overworld1024-flat200-frontier1-zone2';
+import {vistaMesh,packedVista,indexedVista,vistaRequestPatch} from './terrain-lod.js?v=directional-all1';
+import {vistaBuildMesh} from './terrain-lod-builds.js?v=directional-all1';
+import {vistaSurface,vistaTree} from '../world/terrain-profile.js?v=city-material1';
 import {overworldProfile} from '../world/overworld-select.js?v=overworld1024-flat200-mountainranges2-frontier1';
 
 let profile,palette,shapes,surface,trees,indexedLOD;

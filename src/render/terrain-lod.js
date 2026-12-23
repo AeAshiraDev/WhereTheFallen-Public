@@ -2,11 +2,12 @@ import {snowZone} from '../world/weather-climate.js?v=weather1-zone2';
 import {WORLD_CEILING} from '../world/world-height.js?v=overworld1024-flat200-mountainranges2-frontier1';
 import {mergeVistaClips} from './terrain-lod-clips.js?v=1';
 import {waterNormalShader,waterSurfaceShader} from './water-normal.js?v=wateroverhead1-swell1';
-import {cloudShader} from './shader-clouds.js?v=blocklod1';
-import {emitVistaTreeSteps} from './terrain-lod-trees.js?v=snowhorizon1';
-import {vistaBuildSteps} from './terrain-lod-builds.js?v=snowhorizon1';
-import {emitVistaRuins} from './terrain-lod-ruins.js?v=snowhorizon1';
+import {cloudShader} from './shader-clouds.js?v=layers2';
+import {emitVistaTreeSteps} from './terrain-lod-trees.js?v=directional-all1';
+import {vistaBuildSteps} from './terrain-lod-builds.js?v=directional-all1';
+import {emitVistaRuins} from './terrain-lod-ruins.js?v=directional-all1';
 import {chunkFadeShader} from './chunk-fade.js?v=1';
+import {cityWearKind,cityWearLodColor} from './city-weathering.js?v=2';
 import {encodeFoliageRed,foliageColorGLSL,snowSurfaceGLSL} from './seasonal-foliage.js?v=snowhorizon1';
 const IDENTITY_LEAF=new Float32Array([1,1,1,0]);
 // The distance field is scenery only. It never creates voxel chunks, lighting,
@@ -41,7 +42,8 @@ export function vistaPlan(cx,cz,near,radius,omitNear=1){
 // between samples: exposed vertical faces are what keep a distant voxel look.
 export const vistaPitch=size=>Math.max(1,size/16);
 const directions=[[-1,0],[1,0],[0,-1],[0,1]];
-const shades=[.79,.88,.83,.91];
+// Face codes 8.. encode direction and optional foliage class in existing metadata.
+export const vistaSideCode=(side,leaf=0)=>8+side+6*leaf;
 const keyAt=(x,z,s)=>Math.floor(x/s)*s+','+Math.floor(z/s)*s+','+s;
 function tileTopology(plan,extended){
   const tiles=new Map(plan.map(p=>[p.id,p]));
@@ -81,18 +83,23 @@ export function* vistaMeshSteps(patch,surface,trees,paint=(id,face,biome,fallbac
     if(!fetched.has(id))fetched.set(id,surface(u,v));
     return fetched.get(id);
   };
-  const tint=(c,face)=>c.wet ? c.color : paint(c.id,face,c.biome,c.color);
+  const cityTint=(c,id,face)=>{
+    const color=paint(id,face,c.biome,c.color),kind=cityWearKind(id);
+    return c.biome==='abandoned_city'&&kind?(p)=>cityWearLodColor(color,kind,face,x+p[0],p[1],z+p[2]):color;
+  };
+  const tint=(c,face)=>c.wet ? c.color : cityTint(c,c.id,face);
   function rect(a,b,c,d,col,k=1,leaf=0){
-    const r=encodeFoliageRed(col[0]*k,leaf),g=col[1]*k,h=col[2]*k;
-    for(const p of [a,b,c,a,c,d]){verts.push(...p,r,g,h);low=Math.min(low,p[1]);high=Math.max(high,p[1]);}
+    if(typeof col!=='function'){const r=encodeFoliageRed(col[0]*k,leaf),g=col[1]*k,h=col[2]*k;for(const p of [a,b,c,a,c,d]){verts.push(...p,r,g,h);low=Math.min(low,p[1]);high=Math.max(high,p[1]);}return;}
+    const corners=[a,b,c,d],colors=corners.map(col);
+    for(const i of [0,1,2,0,2,3]){const p=corners[i],rgb=colors[i];verts.push(...p,encodeFoliageRed(rgb[0]*k,leaf),rgb[1]*k,rgb[2]*k);low=Math.min(low,p[1]);high=Math.max(high,p[1]);}
   }
   function top(a,b,c,d,y,col,land){
     rect([a,y,b],[a,y,d],[c,y,d],[c,y,b],col,1,land?3:0);
   }
-  function wall(axis,line,a,b,lo,hi,col,k){
+  function wall(axis,line,a,b,lo,hi,col,k,shadeCode=0){
     if(hi-lo<.0005||b<=a)return;
-    if(axis===0)rect([line,lo,a],[line,hi,a],[line,hi,b],[line,lo,b],col,k);
-    else rect([a,lo,line],[a,hi,line],[b,hi,line],[b,lo,line],col,k);
+    if(axis===0)rect([line,lo,a],[line,hi,a],[line,hi,b],[line,lo,b],col,k,shadeCode);
+    else rect([a,lo,line],[a,hi,line],[b,hi,line],[b,lo,line],col,k,shadeCode);
   }
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
     grid.push(sample(x+i*step,z+j*step));
@@ -117,11 +124,24 @@ export function* vistaMeshSteps(patch,surface,trees,paint=(id,face,biome,fallbac
   function cliff(axis,line,a,b,lower,c,side){
     if(c.y<=lower)return;
     if(c.wet){wall(axis,line,a,b,lower,c.y,c.color,.84);return;}
-    const topBase=c.y-1,deepEnd=c.y-4,k=shades[side];
-    wall(axis,line,a,b,Math.max(lower,topBase),c.y,tint(c,'side'),k);
+    if(c.biome==='abandoned_city'&&c.bands){
+      // The ground is still a continuous mass. Above it, actual facade
+      // materials (rather than roof-material stripes) follow generated runs.
+      const base=Math.min(c.y,c.baseY??c.y),draw=(lo,hi,id)=>wall(axis,line,a,b,Math.max(lower,lo),Math.min(c.y,hi),cityTint(c,id,'side'),1,8+side);
+      if(lower<base)draw(lower,base,c.baseId??c.id);
+      let y=base;
+      for(const [lo,hi,id] of c.bands){
+        if(lo>y)draw(y,lo,c.wallId??c.baseId??id); // keep the height proxy closed; avoid sky holes
+        draw(lo,hi,id);y=Math.max(y,hi);
+      }
+      if(y<c.y)draw(y,c.y,c.wallId??c.id);
+      return;
+    }
+    const topBase=c.y-1,deepEnd=c.y-4,code=vistaSideCode(side);
+    wall(axis,line,a,b,Math.max(lower,topBase),c.y,tint(c,'side'),1,code);
     const under=c.sub??c.id,rock=c.stone??under;
-    wall(axis,line,a,b,Math.max(lower,deepEnd),topBase,paint(under,'side',c.biome,c.color),k*.92);
-    wall(axis,line,a,b,lower,deepEnd,paint(rock,'side',c.biome,c.color),k*.87);
+    wall(axis,line,a,b,Math.max(lower,deepEnd),topBase,paint(under,'side',c.biome,c.color),.92,code);
+    wall(axis,line,a,b,lower,deepEnd,paint(rock,'side',c.biome,c.color),.87,code);
     // When only the top half block is visible, the two deeper wall segments
     // are automatically empty (wall() checks their height).
   }
@@ -225,16 +245,23 @@ export function vistaGroundMood(out,mood,lighting,direct){
   for(let i=0;i<3;i++)out[i]=mood[i]*(1+(VISTA_SUN_GAIN[i]-1)*gain);
   return out;
 }
+// Apply the detailed terrain's ambient and diffuse formula once per face per frame.
+export function vistaDirectionalLights(out,sun,direct){
+ const shades=[.74,.82,.78,.88,.58,1],dots=[-sun[0],sun[0],-sun[2],sun[2],-sun[1],sun[1]],ambient=[.54,.61,.72],diffuse=[.64,.52,.36];
+ const gain=Math.max(0,Math.min(1,direct));
+ for(let face=0;face<6;face++)for(let i=0;i<3;i++)out[face*3+i]=shades[face]*(1-gain)+(ambient[i]*(.56+.44*shades[face])+diffuse[i]*Math.max(0,dots[face]))*gain;
+ return out;
+}
 export function makeTerrainVista(gl,link,onFree,cloudField,workerConfig,{cacheBytes=48*1024*1024,coverBytes=12*1024*1024,fastLOD=new URLSearchParams(globalThis.location?.search??'').get('lodFast')==='1',indexedLOD=new URLSearchParams(globalThis.location?.search??"").get("lodmesh")!=="legacy"}={}){
   const precision=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision?'highp':'mediump';
   const vertex=
-    'attribute vec3 aPos,aVistaColor;attribute float aVistaWater;uniform mat4 uProjection,uView;uniform vec2 uTile;varying float vVistaWater;'+
-    'varying vec3 vVistaPos,vVistaColor;void main(){vVistaPos=aPos*.015625+vec3(uTile.x,0.0,uTile.y);vVistaColor=aVistaColor;vVistaWater=aVistaWater;gl_Position=uProjection*uView*vec4(vVistaPos,1.0);}';
+    'attribute vec3 aPos,aVistaColor;attribute float aVistaWater;uniform mat4 uProjection,uView;uniform vec2 uTile;uniform vec3 uVistaFaceLight[6];varying float vVistaWater;varying vec3 vVistaFaceLight;'+
+    'varying vec3 vVistaPos,vVistaColor;void main(){vVistaPos=aPos*.015625+vec3(uTile.x,0.0,uTile.y);vVistaColor=aVistaColor;vVistaWater=aVistaWater;float face=aVistaWater>=9.?mod(aVistaWater-9.,6.):5.;vVistaFaceLight=face<.5?uVistaFaceLight[0]:face<1.5?uVistaFaceLight[1]:face<2.5?uVistaFaceLight[2]:face<3.5?uVistaFaceLight[3]:face<4.5?uVistaFaceLight[4]:uVistaFaceLight[5];gl_Position=uProjection*uView*vec4(vVistaPos,1.0);}';
   const clipTests=
     'if(dot(vec4(vVistaPos,1.),uVistaPortalClip)<0.)discard;if(uVistaClip>.5&&(any(lessThan(vVistaPos.xz,uVistaRect.xy))||any(greaterThanEqual(vVistaPos.xz,uVistaRect.zw))))discard;'+
     'if(uVistaDetail>0.0&&wgChunkMask(gl_FragCoord.xy)<uVistaDetail)discard;';
   const fragment=(mask)=>
-    'precision '+precision+' float;varying vec3 vVistaPos,vVistaColor;uniform vec3 uVistaEye,uHorizon,uMood;uniform vec2 uVistaFog,uVistaSnow;uniform float uBrightness,uVistaDetail,uVistaClip;uniform vec4 uVistaRect,uVistaPortalClip;varying float vVistaWater;'+
+    'precision '+precision+' float;varying vec3 vVistaPos,vVistaColor;uniform vec3 uVistaEye,uHorizon,uMood;uniform vec2 uVistaFog,uVistaSnow;uniform float uBrightness,uVistaDetail,uVistaClip;uniform vec4 uVistaRect,uVistaPortalClip;varying float vVistaWater;varying vec3 vVistaFaceLight;'+
     chunkFadeShader+cloudShader+waterNormalShader+waterSurfaceShader+foliageColorGLSL+snowSurfaceGLSL+
     'uniform vec3 uVistaZenith,uVistaCloudEye,uVistaSun;uniform vec2 uVistaWaveOrigin;uniform float uVistaWaterTime,uVistaDirect,uVistaClouds,uVistaReflect;'+
     'void main(){'+mask+
@@ -255,13 +282,16 @@ export function makeTerrainVista(gl,link,onFree,cloudField,workerConfig,{cacheBy
         gl_FragColor=vec4(mix(ink,uHorizon,wgWaterHaze(d,uVistaFog)),1.0);return;
       }
       float fog=smoothstep(uVistaFog.x,uVistaFog.y,d);
-      float leaf=vVistaWater>4.5?vVistaWater-4.:(vVistaWater>1.5&&vVistaWater<3.5?vVistaWater-1.:0.);
+      bool hasFace=vVistaWater>=9.;
+      float leaf=hasFace?floor((vVistaWater-9.)/6.):vVistaWater>4.5?vVistaWater-4.:(vVistaWater>1.5&&vVistaWater<3.5?vVistaWater-1.:0.);
       vec3 ink=leaf>0.?wgSeasonLeaf(vVistaColor,leaf):vVistaColor;
-      if(vVistaWater>3.5&&uVistaSnow.x>.015){
+        float snowCoat=0.;
+      if(!hasFace&&vVistaWater>3.5&&uVistaSnow.x>.015){
         float coat=wgSnowSurface(vVistaPos,uVistaSnow.x,uVistaSnow.y);
-        ink=mix(ink,wgSnowAlbedo,coat*(leaf>0.?.82:1.));
+        snowCoat=coat*(leaf>0.?.82:1.);
       }
-      gl_FragColor=vec4(mix(ink*uMood*uBrightness,uHorizon,fog),1.0);}`;
+      vec3 mood=uMood*vVistaFaceLight;
+      gl_FragColor=vec4(mix(mix(ink*mood,wgSnowDay(uMood.g)*wgSnowGrain(vVistaPos.xz+mod(uVistaWaveOrigin,64.),d),snowCoat)*uBrightness,uHorizon,fog),1.0);}`;
   const program=link(vertex,fragment(clipTests));
   // Unclipped tiles can depth-test before running the water/terrain shader.
   // Never use this variant for portal planes, coverage clips or LOD fades.
@@ -269,9 +299,9 @@ export function makeTerrainVista(gl,link,onFree,cloudField,workerConfig,{cacheBy
   if(typeof gl.createVertexArray==='function'&&fastLOD){
     try{fast=link(vertex,fragment(''));}catch(error){console.warn('Fast LOD unavailable:',error);}
   }
-  const describe=(program)=>({a:['aPos','aVistaColor','aVistaWater'].map(n=>gl.getAttribLocation(program,n)),u:Object.fromEntries(['uProjection','uView','uTile','uVistaEye','uHorizon','uMood','uVistaFog','uVistaSnow','uSeasonLeaf','uBrightness','uVistaDetail','uVistaClip','uVistaRect','uVistaPortalClip','uVistaZenith','uVistaCloudEye','uVistaSun','uVistaWaveOrigin','uVistaWaterTime','uVistaDirect','uVistaClouds','uVistaReflect','uCloudField','uCloudBase'].map(n=>[n,gl.getUniformLocation(program,n)])),program});
+  const describe=(program)=>({a:['aPos','aVistaColor','aVistaWater'].map(n=>gl.getAttribLocation(program,n)),u:Object.fromEntries(['uProjection','uView','uTile','uVistaEye','uHorizon','uMood','uVistaFog','uVistaSnow','uSeasonLeaf','uBrightness','uVistaDetail','uVistaClip','uVistaRect','uVistaPortalClip','uVistaZenith','uVistaCloudEye','uVistaSun','uVistaWaveOrigin','uVistaWaterTime','uVistaDirect','uVistaFaceLight[0]','uVistaClouds','uVistaReflect','uCloudField','uCloudBase'].map(n=>[n,gl.getUniformLocation(program,n)])),program});
   const general=describe(program),unclipped=fast?describe(fast):null,attributes=new Set([...general.a,...(unclipped?.a??[])]);
-  const groundMood=new Float32Array(3);
+  const faceLight=new Float32Array(18);
   const cache=new Map(),byTile=new Map(),childCount=new Map(),coarse=new Map(),builds=new Map();
   const buildRev=new Map();let buildPlan=[],buildStamp='',buildWork=null,buildShapes=null,buildDraws=0,buildWrites=0;
   let plan=[],topology=null,work=null,stamp='',currentProfile=null,bytes=0,landmarkSubmits=0;
@@ -315,7 +345,7 @@ export function makeTerrainVista(gl,link,onFree,cloudField,workerConfig,{cacheBy
       if(!config||workerDisabled||typeof Worker!=='function')return;
       const count=(globalThis.navigator?.hardwareConcurrency??4)>=8&&config.parallel!==false?2:1;
       for(let i=0;i<count;i++){
-        const worker=new Worker(new URL('./terrain-lod-worker.js?v=snowhorizon1-zone2-index1',import.meta.url),{type:'module'});
+        const worker=new Worker(new URL('./terrain-lod-worker.js?v=directional-all1',import.meta.url),{type:'module'});
         const slot={worker,busy:0};workers.push(slot);
         worker.onmessage=({data})=>{
           const job=pending.get(data.id);if(!job||job.slot!==slot)return;
@@ -570,7 +600,7 @@ export function makeTerrainVista(gl,link,onFree,cloudField,workerConfig,{cacheBy
       gl.uniformMatrix4fv(u.uProjection,false,projection);gl.uniformMatrix4fv(u.uView,false,view);
       gl.uniform3f(u.uVistaEye,camera[0]-ox,camera[1],camera[2]-oz);
       if(portalClip)gl.uniform4fv(u.uVistaPortalClip,portalClip);else gl.uniform4f(u.uVistaPortalClip,0,0,0,0);
-      gl.uniform3fv(u.uHorizon,horizon);gl.uniform3fv(u.uMood,vistaGroundMood(groundMood,mood,groundLighting,water.direct));
+      gl.uniform3fv(u.uHorizon,horizon);gl.uniform3fv(u.uMood,mood);gl.uniform3fv(u["uVistaFaceLight[0]"],vistaDirectionalLights(faceLight,water.sun,water.direct));
       gl.uniform2f(u.uVistaFog,fogRange?.[0]??radius*16*.16,fogRange?.[1]??radius*16);gl.uniform4fv(u.uSeasonLeaf,foliage);gl.uniform2f(u.uVistaSnow,snowAmount,snowLine);gl.uniform1f(u.uBrightness,brightness);
       gl.uniform3fv(u.uVistaZenith,water.zenith);
       gl.uniform3fv(u.uVistaSun,water.sun);gl.uniform3fv(u.uVistaCloudEye,water.cloudEye);

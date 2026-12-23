@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {smokeProfile} from './render/smoke-material.js';
+import {makeWildfireSmoke,FURNACE_SMOKE_LIMIT,FURNACE_SMOKE_LOW_LIMIT} from './render/wildfire-smoke.js';
+import {makeFurnaces,FORGE_KEY,validFurnaces} from './survival/survival-furnace.js';
+assert.equal(smokeProfile('sand','coal').label,'white');
+assert.equal(smokeProfile('iron_ore','coal').label,'mineral grey');
+assert.equal(smokeProfile('coal_ore','oak_planks').label,'black');
+assert.equal(smokeProfile(null,'charcoal').label,'black');
+assert.equal(smokeProfile('oak_log').label,'wood grey');
+assert.equal(smokeProfile('oak_leaves').label,'leaf grey');
+assert.ok(smokeProfile('oak_log').start>smokeProfile('oak_planks').start);
+assert.ok(smokeProfile('pine_log').start<smokeProfile('birch_log').start);
+const furnace=makeWildfireSmoke(()=>.5,true);
+const sources=['sand','iron_ore','coal_ore'].map((material,i)=>({x:i*2,y:1,z:0,plumeKey:''+i,material,fuel:'coal'}));
+for(let i=0;i<=20;i++)furnace.update(sources,i/10,[0,2,0]);
+const puffs=furnace.points,tones=sources.map(a=>puffs.find(p=>p.material===a.material)?.tint[0]);
+assert.ok(tones[0]>.70&&tones[1]>.28&&tones[2]<.15);
+assert.ok(puffs.every(p=>p.duration<8&&p.size<1));
+const old=puffs.find(p=>p.material==='sand');sources[0].material='coal_ore';furnace.update(sources,2.2,[0,2,0]);assert.ok(old.tint[0]>.7);
+for(let t=3;t<35;t+=.2){furnace.update(sources,t);assert.ok(furnace.count<=FURNACE_SMOKE_LIMIT)}
+furnace.update(sources,36,[0,0,0],true);assert.ok(furnace.count<=FURNACE_SMOKE_LOW_LIMIT);
+furnace.update([],50);assert.equal(furnace.count,0);
+const state={version:2,burn:0,burnMax:0,input:[{id:'sand',count:3},null,null],out:[null,null,null],progress:[0,0,0],reserve:0,fuelSlot:{id:'coal',count:1}};
+const data=new Map([[FORGE_KEY,JSON.stringify([['1,2,3',state]])]]);
+let forge=makeFurnaces({getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)});
+forge.load();forge.step(.2);assert.deepEqual([...forge.burningSmokeRows()],[['1,2,3','sand','coal']]);assert.ok(validFurnaces(JSON.parse(data.get(FORGE_KEY))));
+forge.save();forge=makeFurnaces({getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)});forge.load();assert.deepEqual([...forge.burningSmokeRows()],[['1,2,3','sand','coal']]);
+console.log('Material smoke: white sand, medium ore, black coal, tree leaf/log/wood distinct; real furnace fuel recorded and preserved, persistent puff tint and separate bounds.');

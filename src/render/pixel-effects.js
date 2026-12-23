@@ -15,6 +15,11 @@ export function placedFlameAnchor(t){
  return {x:t.x+.5,y:t.y+(t.type==='torch'?.63:.96),z:t.z+.5,scale:t.type==='torch'?1:1.16,
   seed:t.x*17+t.y*31+t.z*47};
 }
+// Furnace vents use the same pool and draw as flames, with no fake light.
+export function furnaceSmokeAnchor(x,y,z,dir=0,vent=true,front=false){
+ const d=[[0,1],[-1,0],[0,-1],[1,0]][dir&3];
+ return {x:x+.5,y:y+1.03,z:z+.5,scale:1,seed:x*17+y*31+z*47,kind:'furnace',vent,front,dx:d[0],dz:d[1]};
+}
 export function makePixelFlames(){
  const pool=Array.from({length:FLAME_PARTICLE_LIMIT},()=>({x:0,y:0,z:0,uv:[0,0,-4,0],tint:[1,1,1],age:0,life:1,size:.1}));
  const points=[];
@@ -24,12 +29,38 @@ export function makePixelFlames(){
    if(points.length>=pool.length)return;
    const p=pool[points.length],s=a.scale??1;
    p.x=a.x+dx*s;p.y=a.y+dy*s;p.z=a.z+dz*s;p.size=size*s;
-   p.uv[2]=style;p.tint[0]=color[0];p.tint[1]=color[1];p.tint[2]=color[2];p.age=1-fade/7;p.life=1;
-   points.push(p);
+   p.uv[2]=style;p.uv[3]=0;p.tint[0]=color[0];p.tint[1]=color[1];p.tint[2]=color[2];p.age=1-fade/7;p.life=1;
+   points.push(p);return p;
   };
+  let fires=0;
+  for(const a of anchors)if(a?.kind==='wildfire'&&!a.volumeOnly&&fires++<32){
+    const phase=time+rand(a.seed,0)*2;
+    const p=add(a,0,0,0,.82,[1,1,1],-8,1);if(p)p.uv[3]=phase%64;
+    if(!low&&!a.essentialOnly){
+      const offset=.28*Math.sin(a.seed*1.41);
+      const q=add(a,a.sideX*offset,-.06,a.sideZ*offset,.48,[1,1,1],-8,1);
+      if(q)q.uv[3]=(phase+.62)%64;
+    }
+  }
   for(let n=0;n<Math.min(anchors.length,low?6:FLAME_SOURCE_LIMIT);n++){
    const a=anchors[n];if(!a)continue;
    const seed=a.seed??n,phase=time+rand(seed,0)*2;
+   if(a.kind==='wildfire'){
+    if(a.essentialOnly)continue;
+    const v=fract(phase*1.32+.4);
+    add(a,(rand(seed,20)-.5)*v*.30,.26+v*.55,(rand(seed,21)-.5)*v*.2,.038,[1,.56,.15],-4,(1-v)*.95);
+    continue;
+   }
+   if(a.kind==='furnace'){
+    // A few tiny embers at the vent, not a floating torch.
+    const u=fract(phase*1.45+.2);
+    if(a.vent)add(a,(rand(seed,27)-.5)*.12,.04+u*.29,(rand(seed,38)-.5)*.12,.038*(1-u*.45),[1,.48,.12],-4,(1-u)*.75);
+    if(a.front){
+      // Pixel flame silhouette is formed in the fragment shader, not a texture flipbook.
+      const p=add(a,a.dx*.507,-.78,a.dz*.507,.205,[1,1,1],-7,1);if(p)p.uv[3]=phase%64;
+    }
+    continue;
+   }
    const sway=Math.sin(phase*10.4)*.027;
    // Hot attached core stays visible even if every rising spark is in its fade.
    add(a,sway*.4,.027,0,.108,[1,.53,.11],-4,.99);

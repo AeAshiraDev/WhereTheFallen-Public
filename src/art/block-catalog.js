@@ -1,3 +1,5 @@
+import {EXPANSION_BLOCKS} from './catalog-expansion.js?v=1';
+import {FURNACE_VISUAL_TILES} from '../render/stone-furnace.js?v=1';
 import {EXTRA_WOODS} from '../survival/wood-families.js?v=1';
 import {MASONRY} from '../survival/masonry.js?v=1';
 import {buildingDefinitions} from '../survival/building-shapes.js?v=3';
@@ -134,7 +136,7 @@ BLOCK_BY_ID.set('bedrock',{id:'bedrock',name:'Bedrock',textures:{all:'deep_rock'
 BLOCK_BY_ID.set('coal_ore',{id:'coal_ore',name:'Coal Ore',textures:{all:'coal_ore'}});
 BLOCK_BY_ID.set('iron_ore',{id:'iron_ore',name:'Iron Ore',textures:{all:'iron_ore'}});
 BLOCK_BY_ID.set(FRACTURE_ORE,{id:FRACTURE_ORE,name:'Fractured Stone Ore',textures:{all:'deep_rock'},internal:true});
-BLOCK_BY_ID.set('furnace',{id:'furnace',name:'Furnace',textures:{front:'furnace_front',side:'furnace_side',top:'furnace_top',bottom:'furnace_side'}});
+BLOCK_BY_ID.set('furnace',{id:'furnace',name:'Furnace',textures:{front:'stone_furnace_front',side:'stone_furnace_side',top:'stone_furnace_top',bottom:'stone_furnace_side'}});
 BLOCK_BY_ID.set('tilled_soil',{id:'tilled_soil',name:'Tilled Soil',textures:{top:'tilled_soil',side:'dirt',bottom:'dirt'}});
 const cropNames=['Berry Sprout','Young Berry Bush','Ripe Berry Bush'];
 for(const [i,id] of CROPS.entries())BLOCK_BY_ID.set(id,{id,name:cropNames[i],textures:{all:id},plant:CROP_HEIGHTS[i],cutout:true});
@@ -164,9 +166,11 @@ for(const id of REPAIR_BENCH_PARTS)BLOCK_BY_ID.set(id,{...BLOCK_BY_ID.get(REPAIR
 for(const id of BED_PARTS)BLOCK_BY_ID.set(id,{...BLOCK_BY_ID.get(BED_ITEM),id,internal:true});
 for(const block of FIXTURES)BLOCK_BY_ID.set(block.id,block);
 for(const [id,item] of FIXTURE_PARTS)BLOCK_BY_ID.set(id,{...BLOCK_BY_ID.get(item),id,internal:true});
-for(const tile of ['furnace_top',...FURNITURE_TILES,...CABINET_TILES,...FIXTURE_TILES,...PEBBLE_SURFACES,...logEndNames,...HIGHLAND_TEXTURE_NAMES,...BIOME_MATERIAL_NAMES,...Object.keys(BIOME_DECOR)])if(!BLOCK_TEXTURE_NAMES.includes(tile))BLOCK_TEXTURE_NAMES.push(tile);
+for(const tile of ['furnace_top',...FURNACE_VISUAL_TILES,...FURNITURE_TILES,...CABINET_TILES,...FIXTURE_TILES,...PEBBLE_SURFACES,...logEndNames,...HIGHLAND_TEXTURE_NAMES,...BIOME_MATERIAL_NAMES,...Object.keys(BIOME_DECOR)])if(!BLOCK_TEXTURE_NAMES.includes(tile))BLOCK_TEXTURE_NAMES.push(tile);
 
 for(const block of portalBlocks)BLOCK_BY_ID.set(block.id,block);
+
+for(const block of EXPANSION_BLOCKS){if(BLOCK_BY_ID.has(block.id))throw Error('Duplicate expansion block '+block.id);BLOCK_BY_ID.set(block.id,block);}
 
 // A catalog entry must reserve every face it refers to in the shared atlas.
 const registeredTiles=new Set(BLOCK_TEXTURE_NAMES);

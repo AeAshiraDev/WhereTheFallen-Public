@@ -28,7 +28,7 @@ vec3 wgFarClouds(vec3 sky,vec3 ray,vec3 eye,vec3 sun,float light,vec2 span){
   float rim=clamp(.56-dot(body.gb-.5,sun.xz)*4.1,.23,.92);
   return mix(sky,wgCloudColor(rim,light,sun,ray),alpha*(1.0-smoothstep(770.0,1640.0,t/wgCloudDistanceScale(eye)))*.94);
 }
-vec3 wgSoftClouds(vec3 sky,vec3 ray,vec3 eye,vec3 sun,float light,float quality){
+vec3 wgSoftCloudLayer(vec3 sky,vec3 ray,vec3 eye,vec3 sun,float light,float quality){
   float distanceScale=wgCloudDistanceScale(eye);
   vec2 span=wgCloudSpan(ray,eye,uCloudBase,uCloudBase+34.0,1670.0*distanceScale);
   if(span.y<=span.x)return sky;
@@ -61,34 +61,51 @@ vec3 wgSoftClouds(vec3 sky,vec3 ray,vec3 eye,vec3 sun,float light,float quality)
   }
   return mix(mix(sky,wgCloudColor(weightedShade/max(alpha,.001),light,sun,ray),alpha*haze),farCol,approx);
 }
-const float WG_BLOCK_CLOUD_FAR=8192.0;
-float wgBlockOccupied(vec2 cell){
-  return texture2D(uCloudField,(cell+.5)*(1.0/256.0)).a;
+// A second, thinner cloud deck has a different seed and height. Use one
+// field sample for the upper soft deck rather than a second volume march.
+vec3 wgHighSoftClouds(vec3 sky,vec3 ray,vec3 eye,vec3 sun,float light){
+  vec2 span=wgCloudSpan(ray,eye,uCloudBase+72.0,uCloudBase+89.0,2800.0);
+  if(span.y<=span.x)return sky;
+  float t=mix(span.x,span.y,.45);
+  vec3 p=wgPuffs(eye.xz+ray.xz*t*.0105+vec2(11.7,17.3));
+  float a=smoothstep(.56,.71,p.r)*(1.0-smoothstep(1050.0,2600.0,t));
+  return mix(sky,wgCloudColor(clamp(.67-dot(p.gb-.5,sun.xz)*3.,.38,.96),light,sun,ray),a*.65);
+}
+vec3 wgSoftClouds(vec3 sky,vec3 ray,vec3 eye,vec3 sun,float light,float quality){
+  // Composite back to front, including when flying above/between decks.
+  if(ray.y>=0.0)return wgSoftCloudLayer(wgHighSoftClouds(sky,ray,eye,sun,light),ray,eye,sun,light,quality);
+  return wgHighSoftClouds(wgSoftCloudLayer(sky,ray,eye,sun,light,quality),ray,eye,sun,light);
+}
+const float WG_BLOCK_CLOUD_FAR=3200.0;
+float wgBlockOccupied(vec2 cell,float high){
+  vec4 field=texture2D(uCloudField,(cell+.5)*(1.0/256.0));
+  return high>.5?step(.615,field.r):field.a;
 }
 vec3 wgBlockHit(vec3 sky,vec3 ray,vec3 sun,float light,float shade,float dist){
-  float fog=1.0-smoothstep(1600.0,WG_BLOCK_CLOUD_FAR,dist);
+  float fog=1.0-smoothstep(620.0,WG_BLOCK_CLOUD_FAR,dist);
   return mix(sky,wgCloudColor(shade,light,sun,ray),fog*.98);
 }
-vec2 wgBlockSurface(vec3 ray,vec3 eye,vec3 sun,float quality){
+vec2 wgBlockLayer(vec3 ray,vec3 eye,vec3 sun,float quality,float high){
   float distanceScale=wgCloudDistanceScale(eye);
-  vec2 span=wgCloudSpan(ray,eye,uCloudBase,uCloudBase+13.0,WG_BLOCK_CLOUD_FAR);
+  float base=uCloudBase+high*72.0;
+  vec2 span=wgCloudSpan(ray,eye,base,base+mix(13.0,8.0,high),WG_BLOCK_CLOUD_FAR);
   if(span.y<=span.x)return vec2(-1.0);
   vec2 dir=ray.xz*(.0105*8.0);
   float entry=min(span.x+.002,span.y);
-  vec2 p=mod(eye.xz,32.0)*8.0+dir*entry;
+  vec2 p=mod(eye.xz+high*vec2(11.75,17.25),32.0)*8.0+dir*entry;
   vec2 cell=floor(p);
-  float t=span.x,shade=ray.y>0.0?.53:1.0;
-  if(wgBlockOccupied(cell)>.5)return vec2(t,shade);
+  float t=span.x,shade=ray.y>0.0?mix(.53,.67,high):1.0;
+  if(wgBlockOccupied(cell,high)>.5)return vec2(t,shade);
   // Reflections retain the silhouette without making each reflected ray expensive.
   if(quality<-.5)return vec2(-1.0);
   // Distant clouds share the same deck, but only probe a few near-entry
   // cells instead of walking an exact sequence of side faces at the horizon.
-  if(span.x/distanceScale>1450.0){
+  if(high>.5||span.x/distanceScale>1450.0){
     float run=min(42.0,span.y-entry);
     for(int j=1;j<=3;j++){
       if(quality<.5&&j==3)break;
       float delta=run*float(j)/3.0;
-      if(wgBlockOccupied(floor(p+dir*delta))>.5)return vec2(entry+delta,mix(.73,shade,.48));
+      if(wgBlockOccupied(floor(p+dir*delta),high)>.5)return vec2(entry+delta,mix(.73,shade,.48));
     }
     return vec2(-1.0);
   }
@@ -104,9 +121,17 @@ vec2 wgBlockSurface(vec3 ray,vec3 eye,vec3 sun,float quality){
       t=entry+next.y;next.y+=inc.y;cell.y+=stepCell.y;
       shade=.77+.11*max(0.0,-stepCell.y*sun.z);
     }
-    if(wgBlockOccupied(cell)>.5)return vec2(t,shade);
+    if(wgBlockOccupied(cell,high)>.5)return vec2(t,shade);
   }
   return vec2(-1.0);
+}
+vec2 wgBlockSurface(vec3 ray,vec3 eye,vec3 sun,float quality){
+  // The nearer layer is always tested first; opaque clouds occlude the next.
+  // Upper layer uses at most three cheap probes, including in grazing rays.
+  float first=ray.y<0.0?1.0:0.0;
+  vec2 hit=wgBlockLayer(ray,eye,sun,quality,first);
+  if(hit.x>=0.0)return hit;
+  return wgBlockLayer(ray,eye,sun,quality,1.0-first);
 }
 vec3 wgBlockClouds(vec3 sky,vec3 ray,vec3 eye,vec3 sun,float light,float quality){
   vec2 hit=wgBlockSurface(ray,eye,sun,quality);
@@ -119,8 +144,16 @@ vec3 wgCloudDeck(vec3 sky,vec3 ray,vec3 eye,vec3 sun,float light,float style,flo
 }
 `;
 // Power-of-two noise octaves wrap with the base-cell grid; wrap drift without seams.
-export function cloudOffset(x,y,z,seconds){
-  return [((x*.0105+seconds*.032)%1024+1024)%1024,y,((z*.0105+seconds*.013)%1024+1024)%1024];
+export function cloudOffset(x,y,z,seconds,drift=null){
+  return [((x*.0105+(drift?.[0]??seconds*.032))%1024+1024)%1024,y,((z*.0105+(drift?.[1]??seconds*.013))%1024+1024)%1024];
+}
+export function advanceCloudDrift(drift,dt,windX,windZ){
+  // Integrate displacement; changing wind never teleports the procedural field.
+  // Sampling shifts opposite to travel. Calm skies still drift gently.
+  dt=Math.max(0,Math.min(0.15,dt||0));
+  drift[0]=(drift[0]+(.008-.092*windX)*dt)%1024;
+  drift[1]=(drift[1]+(.003-.092*windZ)*dt)%1024;
+  return drift;
 }
 
 export const CLOUD_HEIGHT_DEFAULT=320,CLOUD_HEIGHT_MIN=144,CLOUD_HEIGHT_MAX=640;
@@ -165,3 +198,4 @@ export function makeCloudField(gl){
   gl.activeTexture(gl.TEXTURE0);
   return tex;
 }
+

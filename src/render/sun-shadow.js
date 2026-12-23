@@ -232,10 +232,11 @@ export function makeSunShadow(gl,link,lookAt,{mobile=false,enabled=true}={}){
   if(enabled&&!allocate(terrain))return null;
   let p;
   try{p=link(`
-    attribute vec3 aPosition;attribute vec2 aUv;
+    attribute vec3 aPosition;attribute vec2 aUv;attribute float aGrassTint;
     uniform mat4 uLightMatrix,uItemModel;uniform float uUseItemModel;uniform vec3 uOrigin;uniform float uYaw,uNative,uTilt,uImpactRoll;
     varying vec2 vUv;
     void main(){
+      if(aGrassTint<=-2.){gl_Position=vec4(2.,2.,2.,1.);vUv=aUv;return;}
       if(uUseItemModel>.5){gl_Position=uLightMatrix*uItemModel*vec4(aPosition,1.0);vUv=aUv;return;}
       vec3 v=aPosition;
       if(uNative>.5)v=vec3(.5-v.z,v.y,v.x-.5);
@@ -252,7 +253,7 @@ export function makeSunShadow(gl,link,lookAt,{mobile=false,enabled=true}={}){
       float d=min(gl_FragCoord.z,.999999)*255.0;
       gl_FragColor=vec4(floor(d)/255.0,fract(d),0.0,1.0);
     }`);}catch(e){release(terrain);throw e;}
-  const a=['aPosition','aUv'].map(k=>gl.getAttribLocation(p,k));
+  const a=['aPosition','aUv','aGrassTint'].map(k=>gl.getAttribLocation(p,k));
   const u=Object.fromEntries(['uLightMatrix','uItemModel','uUseItemModel','uOrigin','uYaw','uNative','uTilt','uImpactRoll','uTex','uAlpha'].map(k=>[k,gl.getUniformLocation(p,k)]));
   let depth=120,matrix=IDENTITY,signature='',farSignature='',hullSignature='',hullIdentity=null,farMatrix=IDENTITY,hullMatrix=IDENTITY;
   const actorTransform=new Float32Array(4),farTransform=new Float32Array(4),hullTransform=new Float32Array(4);
@@ -285,11 +286,13 @@ export function makeSunShadow(gl,link,lookAt,{mobile=false,enabled=true}={}){
     gl.useProgram(p);gl.uniformMatrix4fv(u.uLightMatrix,false,transform);gl.uniform1i(u.uTex,0);
     let itemMode=false;gl.uniform1f(u.uUseItemModel,0);
     try{
-      draw((buffer,count,stride,uv,material,x,y,z,yaw=0,native=false,index=null,cutout=.42,tilt=0,first=0,model=null,impactRoll=0)=>{
+      draw((buffer,count,stride,uv,material,x,y,z,yaw=0,native=false,index=null,cutout=.42,tilt=0,first=0,model=null,impactRoll=0,indexType=gl.UNSIGNED_SHORT,terrainGrass=false)=>{
         if(!count)return;
         if(Boolean(model)!==itemMode){itemMode=Boolean(model);gl.uniform1f(u.uUseItemModel,itemMode?1:0);}
         if(model)gl.uniformMatrix4fv(u.uItemModel,false,model);
         gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+        if(terrainGrass){gl.enableVertexAttribArray(a[2]);gl.vertexAttribPointer(a[2],1,gl.FLOAT,false,stride,24);}
+        else{gl.disableVertexAttribArray(a[2]);gl.vertexAttrib1f(a[2],0.);}
         gl.enableVertexAttribArray(a[0]);gl.vertexAttribPointer(a[0],3,gl.FLOAT,false,stride,0);
         if(material){
           gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,material);
@@ -297,10 +300,10 @@ export function makeSunShadow(gl,link,lookAt,{mobile=false,enabled=true}={}){
         }else{gl.disableVertexAttribArray(a[1]);gl.vertexAttrib2f(a[1],0,0);}
         gl.uniform1f(u.uAlpha,material?cutout:0);
         gl.uniform3f(u.uOrigin,x,y,z);gl.uniform1f(u.uYaw,yaw);gl.uniform1f(u.uNative,native?1:0);gl.uniform1f(u.uTilt,tilt);gl.uniform1f(u.uImpactRoll,impactRoll);
-        if(index){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,index);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,first*2);}
+        if(index){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,index);gl.drawElements(gl.TRIANGLES,count,indexType,first*(indexType===gl.UNSIGNED_INT?4:2));}
         else gl.drawArrays(gl.TRIANGLES,first,count);
       },planes);
-    }finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,width,height);}
+    }finally{gl.disableVertexAttribArray(a[2]);gl.vertexAttrib1f(a[2],0.);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,width,height);}
   }
   let nearLayout='',nearCasterKey=null,nearAtlas=null;
   function render({target,focus=target,originX,originZ,revision,width,height,light=SUN,extent=mobile?24:40,

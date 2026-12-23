@@ -3,7 +3,7 @@
 const RADIUS=10, BELOW=6, ABOVE=9, HEIGHT=BELOW+ABOVE;
 const RAIN=1120, SNOW=650, IMPACTS=144, COUNT=RAIN+SNOW, STRIDE=5;
 const clamp01=n=>Math.max(0,Math.min(n,1));
-const wrap=(x,span)=>x-span*Math.floor(x/span);
+const wrap=(x,span)=>x>=0&&x<span?x:x-span*Math.floor(x/span);
 const slot=(x,z)=>(x&31)+((z&31)<<5);
 
 // roofAt(integer X,integer Z) returns the first exposed Y, or Infinity if unloaded.
@@ -35,7 +35,7 @@ export function makeWeatherPrecipitation(gl,link){
   const ages=new Float32Array(COUNT),lastTop=new Float64Array(COUNT);
   const impacts=Array.from({length:IMPACTS},()=>({life:0}));
   let impactHead=0, rainBudget=0,snowBudget=0;
-  const stats={rainHits:0,snowHits:0,flecks:0,roofQueries:0};
+  const stats={rainHits:0,snowHits:0,flecks:0,roofQueries:0,staleRoofs:0};
   const roofX=new Float64Array(1024),roofZ=new Float64Array(1024);
   const expires=new Float64Array(1024),roofY=new Float64Array(1024);
   let seed=0xc01df00d;
@@ -58,7 +58,12 @@ export function makeWeatherPrecipitation(gl,link){
   function surface(x,z,force=false){
     const i=slot(x,z);
     if(!force&&roofX[i]===x&&roofZ[i]===z&&expires[i]>time)return roofY[i];
-    if(budget<=0)return Infinity;
+    if(budget<=0){
+      // Retain a recent measurement for this exact column, not a collision
+      // from another column in the ring. Stops brief holes under heavy rain.
+      if(roofX[i]===x&&roofZ[i]===z&&expires[i]>=time-.4){stats.staleRoofs++;return roofY[i];}
+      return Infinity;
+    }
     budget--;stats.roofQueries++;
     const top=query(x,z);
     roofX[i]=x;roofZ[i]=z;roofY[i]=Number.isFinite(top)?top:Infinity;
@@ -87,14 +92,15 @@ export function makeWeatherPrecipitation(gl,link){
       p.size=flake?.035:.023;p.alpha=(flake?.52:.67)*a;p.flake=flake;
     }
   }
-  function draw({projection,view,eye,ox=0,oz=0,dt=0,rain=0,snow=0,daylight=1,underwater=false,roofAt,mobile=false}){
-    stats.rainHits=stats.snowHits=stats.flecks=stats.roofQueries=0;
+  function draw({projection,view,eye,ox=0,oz=0,dt=0,rain=0,snow=0,daylight=1,underwater=false,roofAt,mobile=false,windX=0,windZ=0}){
+    stats.rainHits=stats.snowHits=stats.flecks=stats.roofQueries=stats.staleRoofs=0;
     if(underwater||!(rain>.002||snow>.002)||typeof roofAt!=='function'){
       if(prevX!==Infinity)reset();
       return 0;
     }
     rain=clamp01(rain);snow=clamp01(snow);daylight=clamp01(daylight);
     const [ex,ey,ez]=eye,step=Math.max(0,Math.min(.10,dt));
+    windX=Number.isFinite(windX)?Math.max(-1,Math.min(1,windX)):0;windZ=Number.isFinite(windZ)?Math.max(-1,Math.min(1,windZ)):0;
     if(Math.abs(ex-prevX)>RADIUS||Math.abs(ey-prevY)>HEIGHT||Math.abs(ez-prevZ)>RADIUS){
       reset();
       for(let i=0;i<COUNT;i++){
@@ -112,13 +118,14 @@ export function makeWeatherPrecipitation(gl,link){
     for(let pass=0;pass<2;pass++){
       const flake=pass===1,intensity=flake?snow:rain;
       if(intensity<.002)continue;
-      const start=flake?RAIN:0;
+      const start=flake?RAIN:0,rootIntensity=Math.sqrt(intensity),windGain=flake?2.5:9.0;
+      const wx=windX*windGain,wz=windZ*windGain;
       const end=start+Math.ceil((flake?SNOW:RAIN)*(mobile?.55:1));
       for(let i=start;i<end;i++){
-        const strength=clamp01(1+5*(intensity-rank[i]))*Math.sqrt(intensity);
+        const strength=clamp01(1+5*(intensity-rank[i]))*rootIntensity;
         if(strength<=0){ages[i]=0;lastTop[i]=Infinity;continue;}
-        const t=phase[i]+time*speed[i];
-        const dx=flake?.38*Math.sin(t*1.55):0,dz=flake?.34*Math.cos(t*1.39):0;
+        const t=flake?phase[i]+time*speed[i]:0;
+        const dx=wx+(flake?.38*Math.sin(t*1.55):0),dz=wz+(flake?.34*Math.cos(t*1.39):0);
         const fall=(flake?1.45:19)*speed[i];
         const oldX=xs[i],oldY=ys[i],oldZ=zs[i],nextY=oldY-fall*step;
         const x=xs[i]=ex-RADIUS+wrap(oldX+dx*step-ex+RADIUS,2*RADIUS);
@@ -144,7 +151,7 @@ export function makeWeatherPrecipitation(gl,link){
         if(flake){
           emit(x-ox,y,z-oz,.85*a,.039*speed[i]);
         }else{
-          emit(x-ox,y,z-oz,.58*a,0);emit(x-ox,y+fall*.023,z-oz,.11*a,0);
+          emit(x-ox,y,z-oz,.58*a,0);emit(x-ox-dx*.023,y+fall*.023,z-oz-dz*.023,.11*a,0);
         }
       }
       if(!flake)rainVertices=cursor/STRIDE;

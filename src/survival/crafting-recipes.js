@@ -1,6 +1,7 @@
 import {EXTRA_WOODS} from './wood-families.js?v=1';
 import {masonryRecipes} from './masonry.js?v=1';
 import {buildingFixtureRecipes} from './building-fixtures.js?v=1';
+import {DYE_COLORS} from './dye-colors.js?v=1';
 import {dyeRecipes} from './dye-colors.js?v=1';
 import {buildingRecipes} from './building-shapes.js?v=3';
 import {PORTAL_FRAME,portalColors} from '../world/portals.js?v=portal1';
@@ -11,7 +12,21 @@ import {ARMOR} from './survival-armor.js?v=1';
 const pigments=['limestone','gravel','slate','coal','cinnabar','red_sand','sulfur','oak_leaves',
   'moss_block','packed_ice','snow_block','glass_block','witchglass_violet','wildberry','pink_petals','dirt'];
 export const RECIPES = [
+  ['string',2,['leaf_fiber'],true],
+  ['fishing_rod',1,['. . stick','. stick string','stick . string']],
+  ['paper',3,['reeds reeds reeds']],
+  ['white_wool',1,['string string','string string']],
+  ['iron_block',1,['iron_ingot iron_ingot iron_ingot','iron_ingot iron_ingot iron_ingot','iron_ingot iron_ingot iron_ingot']],
+  ['iron_ingot',9,['iron_block']],
+  ['coal_block',1,['coal coal coal','coal coal coal','coal coal coal']],
+  ['coal',9,['coal_block']],
+  ['coarse_dirt',4,['dirt gravel','gravel dirt']],
+  ['clay',1,['clay_ball clay_ball','clay_ball clay_ball']],
+  ['bookshelf',1,['plank plank plank','book book book','plank plank plank']],
+  ...DYE_COLORS.flatMap(c=>[...(c.key==='white'?[]:[[c.key+'_wool',1,['white_wool '+c.dye],true]]),[c.key+'_terracotta',8,['terra_cotta terra_cotta terra_cotta','terra_cotta '+c.dye+' terra_cotta','terra_cotta terra_cotta terra_cotta']],[c.key+'_concrete_powder',8,['sand gravel sand','gravel '+c.dye+' gravel','sand gravel sand']]]),
   ["stonecutter",1,[". iron_ingot .","stone stone stone"]],
+  ['fire_starter',2,['stick coal'],true],
+  ['fire_starter',2,['stick charcoal'],true],
   ...buildingRecipes(),
   ...buildingFixtureRecipes(),
   ...masonryRecipes(),

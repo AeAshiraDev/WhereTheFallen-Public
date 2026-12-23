@@ -1,4 +1,9 @@
-import {makePixelFlames,placedFlameAnchor,flameAnchorFromPose} from '../render/pixel-effects.js?v=1';
+import {EXPANSION_NAMES,drawExpansionTile,expansionGear,expansionPlaceholder} from '../art/catalog-expansion.js?v=1';
+import {makeWildfireSmoke} from '../render/wildfire-smoke.js?v=2';
+import {makeWorldFireVolumeRenderer} from '../render/world-fire-volume.js?v=4';
+import {makeWorldFire,encodeScorchRed,fireFuel,fireAirPassable,projectFireState} from '../world/world-fire.js?v=1';
+import {stoneFurnaceMesh} from '../render/stone-furnace.js?v=1';
+import {makePixelFlames,placedFlameAnchor,flameAnchorFromPose,furnaceSmokeAnchor} from '../render/pixel-effects.js?v=2';
 import {cityWearKind,cityWearTint,encodeCityWear,cityWearAverage,cityWearGLSL} from '../render/city-weathering.js?v=1';
 import {makeSignRenderer} from '../render/sign-text-renderer.js?v=1';
 import {SIGN_KEYS,cleanSignLines,makeSignText} from '../survival/sign-text.js?v=1';
@@ -13,11 +18,13 @@ import { bindWorldTopbar as wgBindWorldTopbar } from "../ui/world-topbar.js?v=to
 import {createCreativePack} from '../ui/creative-pack.js?v=slots45';
 import {buildingShape,buildingItem,buildingHitboxes,buildingPreviewEdges,buildingPreviewFaces,slabPlacement,stairPlacement,resolveStair,mergeSlab,mergePlacedSlab,placementHalf} from '../survival/building-shapes.js?v=4';
 import {appendBlob,makeBlobShadows} from '../render/blob-shadows.js?v=2';
-import {makeFall,advanceFall,fallPose,landing,planRest,timberPose,timberLocal,timberWorld,timberLineEnter,timberOverlap,releaseTimber} from '../world/tree-fall.js?v=5-woodaim1-seam1';
+import {makeFall,advanceFall,fallPose,landing,planRest,timberPose,timberLocal,timberWorld,timberLineEnter,timberOverlap,releaseTimber,makeFireFalls,landingParts} from '../world/tree-fall.js?v=5-woodaim1-seam1';
 import {columnZone,snowZone,weatherAt,WEATHER_PRESETS,SEASONS,SEASON_DAYS} from '../world/weather-climate.js?v=weather1-zone2-mist1';
-import {createWeatherView,weatherFogRange,weatherFogStrength,weatherSky} from '../render/weather-scene.js?v=snowhorizon1-windfog1-mist2';
-import {makeWeatherPrecipitation} from '../render/weather-precipitation.js?v=impacts1';
-import {makeWeatherSnowCover} from '../render/weather-snow-cover.js?v=snowhorizon1-softstep1';
+import {createWeatherView,weatherFogRange,weatherFogStrength,weatherSky} from '../render/weather-scene.js?v=atmo2-snowhorizon1-windfog1-mist2';
+import {makeWeatherPrecipitation} from '../render/weather-precipitation.js?v=wind2';
+import {makeWeatherSnowCover,snowPatchThreshold} from '../render/weather-snow-cover.js?v=snowhorizon1-softstep1';
+import {grassGroundColor,softGrassSurface,grassGradient,grassBladeColorScale,packGrassGreen,packGrassFace} from '../render/grass-color.js?v=1';
+import {GRASS_TURF_HEIGHT,GRASS_RIBBON_HEIGHT,isTurfSurface,isBladePlant,turfBladeCount,plantBladeCount,grassSettings,forGrassBlade,forGrassCarpet,grassBand,grassLodCount,grassBandKey} from '../render/wind-grass.js?v=1';
 import {foliageKind,encodeFoliageRed,foliageColorGLSL,foliageWindGLSL,snowSurfaceGLSL,stepSnowAmount} from '../render/seasonal-foliage.js?v=snowhorizon1-bakesky1';
 import {HOOK_ITEM,HOOK_RANGE,makeTraversal,clearTraversal,findGripWall,leaveGrip,stepGrip,recoverGrip,attachHook,stepHook,wallGripPose} from '../player/wall-traversal.js?v=hook1';
 import {portalRay,portalSegment,portalEditRay,portalDropMotion} from '../world/portal-interactions.js?v=pair1';
@@ -102,7 +109,7 @@ import {RITUAL_ALTAR,RITUAL_CACHE,RITUAL_BLOCKS,ritualAt,ritualOpen,ritualAction
 import {packCaveLight,makeCaveFaceLightSampler} from '../world/cave-light-colors.js?v=facebatch1';
 import {RIG_TIRE_MESH,octagonTireMesh} from '../render/rig-tire.js?v=oct1';
 import {fractureSurfaceShader} from '../render/fracture-draw.js?v=5';
-import {makeSkyWhaleDraw,makeSkyWhaleFlight,skyWhaleBasis} from '../render/sky-whale.js?v=farfog1';
+import {makeSkyWhaleDraw,makeSkyWhaleFlight,skyWhaleBasis} from '../render/sky-whale.js?v=farfog1-gl2reserved1';
 import {farActorSight,makeFarHullRenderer,SKY_ACTOR_RANGE,SKY_ACTOR_MOBILE_RANGE} from '../render/far-actors.js?v=1';
 import {makeVoidSwimmerDraw} from '../render/void-swimmer.js?v=2';
 import {cameraClipsVoxel,stepVoidSwimmer} from '../mobs/void-swimmer.js?v=2';
@@ -123,7 +130,7 @@ import {MOB_ART,MOB_KEYS,defaultMobSource,readMobArtManifest,publishedMobSource}
 import { makeTerrainVista, vistaChunks } from '../render/terrain-lod.js?v=overworld1024-flat200-mountainranges2-frontier1-clouddepth2-groundmatch1-portalclip1-snowhorizon1-zone2-index1-swell1-lodfast1-workload1';
 import { advanceChunkFade,chunkFadeShader } from '../render/chunk-fade.js?v=1';
 import { vistaSurface, vistaTree, naturalMobSpawnY } from '../world/terrain-profile.js?v=overworld1024-flat200-mobground1-frontier1-zone2';
-import { blockLight, localBlockLight, sampleFaceLight, shapeCornerAO, faceLightPlan, makeFaceLightSampler } from '../render/block-light.js?v=shapeao1-facecache1-localflood1';
+import { blockLight, localBlockLight, sampleFaceLight, shapeCornerAO, faceLightPlan, makeFaceLightSampler } from '../render/block-light.js?v=shapeao1-facecache1-localflood2';
 import { buildSkylight } from '../render/sky-light.js?v=1-bakesky1-paged1-densecols1';
 import {cpmVoxelBlockLight,cpmLightChannels} from '../render/cpm-light-meter.js?v=1';
 import { terrainVariantNames, terrainVariantBase, isTerrainVariant, terrainFaceTile, makeTerrainFacePicker, paintTerrainVariant } from '../render/terrain-tiles.js?v=facepick1';
@@ -155,9 +162,9 @@ import {makeSkillPanel} from '../ui/skill-panel.js?v=roomskills1';
 import {makeWorldMap} from '../ui/world-map.js?v=overworld1024-flat200-mountainranges2-whale4-frontier1-npc-track1-recall1-status1-labels1-tap1-orders1-path1-behavior1-marksfit1';
 import {pinCenter,showWorldPing} from '../ui/waypoint-ping.js?v=livecore1';
 import {EXPEDITION_KEY,makeExpedition} from '../world/expedition.js?v=overworld1024';
-import { makeSurvivalSky } from '../render/survival-sky.js?v=weather1-mist1-gl2a';
+import { makeSurvivalSky } from '../render/survival-sky.js?v=variants1';
 import { createVistaVisibility } from '../render/vista-visibility.js?v=1';
-import {cloudOffset,cloudShader,makeCloudField} from '../render/shader-clouds.js?v=blocklod1';
+import {cloudOffset,advanceCloudDrift,cloudShader,makeCloudField} from '../render/shader-clouds.js?v=layers2';
 import {UNDERWATER_FOG,marineFog,underwaterFogShader} from '../render/underwater-fog.js?v=depth3';
 import {waterNormalShader,waterSurfaceShader} from '../render/water-normal.js?v=wateroverhead1-swell1-extinction2';
 import {makeWaterReflection,mirroredView} from '../render/water-reflection.js?v=1';
@@ -228,7 +235,7 @@ import {makeFramePacer,renderPixelSize} from '../render/frame-pacing.js?v=retro1
 
 import {makeTerrainSubmission} from '../render/terrain-submission.js?v=3-gl2a';
 import {isGL2,legacyPair,unlitSun} from '../render/gl-profile.js?v=1';
-import {nearIndexMesh} from '../render/near-index-mesh.js?v=1-unroll1';
+import {nearIndexMesh,localIndexMesh} from '../render/near-index-mesh.js?v=2';
 
 import {makeBodyImpact} from '../player/body-impact.js?v=1';
 import {makeVisualRope} from '../render/visual-rope.js?v=1';
@@ -248,10 +255,12 @@ const contextOptions={alpha:true,antialias:false,depth:true,stencil:false,preser
 const gl=(glParams.get('renderer')==='gl2'?canvas.getContext('webgl2',contextOptions):null)??canvas.getContext('webgl',contextOptions);
 const nativeGL2=isGL2(gl);
 const nearIndexEnabled=glParams.get('nearMesh')==='index';
+const wideGrassIndex=glParams.get('nearMesh')==='index32'&&(nativeGL2||!!gl.getExtension('OES_element_index_uint'));
 const meshAssemblyEnabled=glParams.get('meshAssembly')==='fast';
 const faceCacheEnabled=glParams.get('meshLight')!=='legacy';
 const caveFaceBatchEnabled=glParams.get('caveLight')!=='legacy';
 const terrainLightFlood=glParams.get('lightFlood')==='legacy'?blockLight:localBlockLight;
+const clippedTerrainLight=glParams.get('lightFlood')!=='unbounded';
 const pagedSkyEnabled=glParams.get('meshLight')==='paged';
 const denseSkyColumnsEnabled=glParams.get('skyColumns')!=='legacy';
 const meshLightCodeEnabled=glParams.get('meshLightCode')==='1';
@@ -296,7 +305,7 @@ const ui = {
 const STORAGE_KEY = 'minecraft-java-26.3-web-spike-world-v2';
 const SURVIVAL_WORLD='wildgrid-survival-world-v1';
 const SURVIVAL_POS=WORLD_SAVE_FIELDS.survivalPosition,CREATIVE_POS=WORLD_SAVE_FIELDS.creativePosition;
-let mode='creative',profile='highlands',archivedEdits=[],separateHighlands=false,activeWorld=null;
+let mode='creative',storageMode='creative',runtimeModeActive=false,profile='highlands',archivedEdits=[],separateHighlands=false,activeWorld=null;
 let roomCoreAccess=null,roomEditActor=null,coreRevision=0,coreIndex=null,corePrefs=null,remoteOwnedCores=[];
 let roomConnection=null,roomWorld=null,worldAnchors=[];
 const roomStore=new Map(),roomEditKeys=new Set();
@@ -465,7 +474,7 @@ const gameStorage={
 };
 const primaryProfile=which=>JSON.parse(localStorage.getItem(HEIGHT_FIELDS[which+'Profile'])||'"highlands"');
 const worldSlotKey=key=>activeWorld?slotKey(activeWorld.id,key):separateHighlands?highlandsKey(key):key;
-const anchorStorageKey=()=>activeWorld?worldSlotKey(WORLD_SAVE_FIELDS[mode+'Worldgen']):WORLD_SAVE_FIELDS[mode+'Worldgen'];
+const anchorStorageKey=()=>activeWorld?worldSlotKey(WORLD_SAVE_FIELDS[storageMode+'Worldgen']):WORLD_SAVE_FIELDS[storageMode+'Worldgen'];
 const hotbarKey=()=>activeWorld?worldSlotKey(HOTBAR_STORAGE_KEY):HOTBAR_STORAGE_KEY;
 const groundHeight=(x,z)=>terrainHeight(x,z,profile);
 let skyWhaleTime=0,skyWhaleProfile,skyWhaleRoute,skyWhaleAt=-1,skyWhalePose;
@@ -484,7 +493,8 @@ function currentSkyWhale(){
   if(skyWhaleAt!==skyWhaleTime){skyWhaleAt=skyWhaleTime;skyWhalePose=skyWhaleRoute(skyWhaleTime);}
   return skyWhalePose;
 }
-const inventoryScope=key=>mode==='creative'?(key==='mcweb-survival-inventory-v1'?'wildgrid-creative-cargo-v1':key==='wildgrid-survival-furnaces-v1'?'wildgrid-creative-forges-v1':key==='wildgrid-survival-drops-v1'?'wildgrid-creative-drops-v1':key):key;
+const creativeSurvivalKeys=new Set(['wildgrid-survival-vitals-v1','wildgrid-survival-clock-v1','wildgrid-survival-farm-v1',SKILL_KEY,EXPEDITION_KEY,'wildgrid-survival-grass-v1','wildgrid-survival-position-v1','wildgrid-survival-favorite-recipes-v1','wildgrid-craft-tracker-v1']);
+const inventoryScope=key=>storageMode==='creative'?(key==='mcweb-survival-inventory-v1'?'wildgrid-creative-cargo-v1':key==='wildgrid-survival-furnaces-v1'?'wildgrid-creative-forges-v1':key==='wildgrid-survival-drops-v1'?'wildgrid-creative-drops-v1':creativeSurvivalKeys.has(key)?'wildgrid-creative-play:'+key:key):[CREATIVE_POS,CREATIVE_CLOCK_KEY,'wildgrid-creative-weather-time-v1'].includes(key)?'wildgrid-survival-play:'+key:key;
 const personalRoomKeys=new Set([SKILL_KEY,'mcweb-survival-inventory-v1','wildgrid-creative-cargo-v1','wildgrid-craft-tracker-v1','wildgrid-survival-vitals-v1','wildgrid-survival-drops-v1']);
 const roomPersonalKey=key=>inRoomSave()&&activeWorld?.guestWorldKey&&personalRoomKeys.has(inventoryScope(key))?'wildgrid-coop:'+activeWorld.guestWorldKey+':'+inventoryScope(key):null;
 const survivalStorage={
@@ -496,7 +506,7 @@ const coreOwnersKey=()=>worldKey()+':core-owners-v1';
 function readCoreOwners(){try{const rows=JSON.parse(localStorage.getItem(coreOwnersKey()));return Array.isArray(rows)?rows:[];}catch{return [];}}
 function saveCoreOwners(rows){try{localStorage.setItem(coreOwnersKey(),JSON.stringify(rows));}catch{}}
 function sharedSaveId(){
-  const key=worldSlotKey(mode==='survival'?'wildgrid-coop-id-v1':'wildgrid-creative-coop-id-v1');let value=localStorage.getItem(key);
+  const key=worldSlotKey(storageMode==='survival'?'wildgrid-coop-id-v1':'wildgrid-creative-coop-id-v1');let value=localStorage.getItem(key);
   if(!/^[a-f0-9]{32}$/.test(value??'')){
     value=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
     localStorage.setItem(key,value);
@@ -1744,7 +1754,7 @@ function tryNpcOrder(){
   return !!npcAim&&npcOrder.open(npcAim);
 }
 let npcRosterKey=null,npcRosterJSON=null,npcCheckpoint=0,npcLookQueue=Promise.resolve();
-const npcRosterStorageKey=()=>worldSlotKey(NPC_SAVE_KEYS[mode]);
+const npcRosterStorageKey=()=>worldSlotKey(NPC_SAVE_KEYS[storageMode]);
 const presetNpcSkin=ref=>ref&&Object.hasOwn(SKIN_PRESETS,ref)?{ref}:null;
 function saveNpcRoster(){
   if(!started||roomWorld||inRoomSave()||!npcRosterKey||npcRosterKey!==npcRosterStorageKey())return;
@@ -2599,20 +2609,20 @@ let lastFood=-1,lastBuffer=-1,lastFoodHeld=false,lastFoodThai=false;
 const deathPanel=document.querySelector('#death-panel'),deathReason=document.querySelector('#death-reason');
 const respawnButton=document.querySelector('#respawn-button');
 const isDead=()=>mode==='survival'&&vitals.dead;
-const signText=makeSignText(),signSaveKey=()=>worldSlotKey(SIGN_KEYS[mode]);
-const worldKey=()=>worldSlotKey(mode==='survival'?SURVIVAL_WORLD:STORAGE_KEY);
+const signText=makeSignText(),signSaveKey=()=>worldSlotKey(SIGN_KEYS[storageMode]);
+const worldKey=()=>worldSlotKey(storageMode==='survival'?SURVIVAL_WORLD:STORAGE_KEY);
 const HOTBAR_STORAGE_KEY = 'minecraft-java-26.3-web-spike-hotbar-v1';
 const FOG_COLOR = [0.66, 0.83, 0.85];
-const TEXTURE_NAMES=[...BLOCK_TEXTURE_NAMES,...CONNECTED_GLASS_TILES];
+const TEXTURE_NAMES=[...BLOCK_TEXTURE_NAMES,...CONNECTED_GLASS_TILES,'wind_grass_blade'];
 const placeableBlock=id=>id!==FRACTURE_ORE&&id!=='bedrock'&&!BLOCK_BY_ID.get(id)?.fluid&&BLOCK_BY_ID.has(id)&&(!BLOCK_BY_ID.get(id).plant||BLOCK_BY_ID.get(id).placeable);
 const solidBlock=block=>!!block&&!isLadder(block.type)&&!BLOCK_BY_ID.get(block.type)?.plant&&!BLOCK_BY_ID.get(block.type)?.fluid;
-const NON_BLOCK_NAMES={...MASONRY_ITEMS,...DYE_NAMES,...GEAR_NAMES,[HOOK_ITEM]:'Grappling Hook',leaf_fiber:'Plant Fiber',warp_coin:'Warp Coin',[RIG_SELECTOR]:'Vehicle Selector',echo_shard:'Echo Shard',[FRACTURE_DROP]:'Fractured Shard',stone_sword:'Stone Sword',iron_sword:'Iron Sword',wooden_axe:'Wooden Axe',stone_axe:'Stone Axe',iron_axe:'Iron Axe',wooden_shovel:'Wooden Shovel',stone_shovel:'Stone Shovel',iron_shovel:'Iron Shovel',shears:'Shears',bucket:'Bucket',water_bucket:'Water Bucket',lava_bucket:'Lava Bucket',berry_seed:'Berry Seeds',wooden_hoe:'Wooden Hoe',coal:'Coal',charcoal:'Charcoal',raw_iron:'Raw Iron',iron_ingot:'Iron Ingot',iron_pickaxe:'Iron Pickaxe',wildberry:'Wildberries',stick:'Stick',wooden_pickaxe:'Wooden Pickaxe',stone_pickaxe:'Stone Pickaxe'};
+const NON_BLOCK_NAMES={...EXPANSION_NAMES,fire_starter:'Fire Starter',...MASONRY_ITEMS,...DYE_NAMES,...GEAR_NAMES,[HOOK_ITEM]:'Grappling Hook',leaf_fiber:'Plant Fiber',warp_coin:'Warp Coin',[RIG_SELECTOR]:'Vehicle Selector',echo_shard:'Echo Shard',[FRACTURE_DROP]:'Fractured Shard',stone_sword:'Stone Sword',iron_sword:'Iron Sword',wooden_axe:'Wooden Axe',stone_axe:'Stone Axe',iron_axe:'Iron Axe',wooden_shovel:'Wooden Shovel',stone_shovel:'Stone Shovel',iron_shovel:'Iron Shovel',shears:'Shears',bucket:'Bucket',water_bucket:'Water Bucket',lava_bucket:'Lava Bucket',berry_seed:'Berry Seeds',wooden_hoe:'Wooden Hoe',coal:'Coal',charcoal:'Charcoal',raw_iron:'Raw Iron',iron_ingot:'Iron Ingot',iron_pickaxe:'Iron Pickaxe',wildberry:'Wildberries',stick:'Stick',wooden_pickaxe:'Wooden Pickaxe',stone_pickaxe:'Stone Pickaxe'};
 const armorHud=document.querySelector("#armor-hud");
 let fieldSurveyCache=null;
 const inventoryBlock=id=>{const item=buildingItem(furnitureInventoryBlock(rigPart(id)));return BLOCK_BY_ID.get(item)?.legacyWindow?'glass_pane':item;};
 const isKnownItem=id=>(BLOCK_BY_ID.has(id)&&!BLOCK_BY_ID.get(id).internal)||Object.hasOwn(NON_BLOCK_NAMES,id)||Boolean(armorItem(id));
 const offhandHud=document.querySelector('#offhand-hud');
-const describeItem=id=>BLOCK_BY_ID.get(id)?.name??NON_BLOCK_NAMES[id]??armorItem(id)?.name??id;
+const describeItem=id=>(BLOCK_BY_ID.get(id)?.name??NON_BLOCK_NAMES[id]??armorItem(id)?.name??id)+(expansionPlaceholder(id)?' (Preview)':'');
 const selectedItem=()=>mode==='survival'?survival.slots[selectedSlot]?.id:hotbarBlocks[selectedSlot];
 const selectedVisual=()=>!emptyHand&&selectedItem();
 const offhandItem=()=>mode==='survival'?survival.offhandId:null;
@@ -2656,7 +2666,7 @@ const newInventory=()=>createSurvivalInventory({onChestMove:localChestMove,stora
 },craftBonus:match=>craftSkillPlan(match,skill,Math.random,skillBonus),crafted:(r,batches)=>{
   foley.play('craft',r.id,Math.min(1, .61 + Math.log2(Math.max(1,batches??1))*.1));
   if(mode==='survival'&&!r.recovery&&!r.refinish)craftActivity(r,batches);
-},describeItem,drawIcon:drawItemIcon,iconSource:itemIconSource,blockIcon:isBlockThumbnail,onDrop:throwFromMenu,onPin:()=>paintPinnedRecipe(),onChange:()=>{if(mode==='survival'){makeHotbar();paintArmor();storageSearch.refresh();paintPinnedRecipe();}}});
+},describeItem,drawIcon:drawItemIcon,iconSource:itemIconSource,blockIcon:isBlockThumbnail,onDrop:throwFromMenu,onPin:()=>paintPinnedRecipe(),onChange:()=>{if(mode==='creative')syncCreativeHotbar();makeHotbar();if(mode==='survival'){paintArmor();storageSearch.refresh();paintPinnedRecipe();}}});
 let survival=newInventory();
 const gameOptions=createGameOptions({
   roomActive:()=>!!roomWorld,
@@ -2670,8 +2680,26 @@ const gameOptions=createGameOptions({
     if(key==='lighting'){lightingEnabled=values.lighting;sunShadow?.setEnabled(lightingEnabled);}
     if(key==='renderDistance')lastChunkWindow='';
     if(key==='renderScale')dynamicResolution.reset();
+    if(key.startsWith('grass')&&key!=='grassThroughSnow')scheduleGrassMesh();
   }
 });
+let activeGrassSettings=grassSettings(gameOptions.values),grassMeshTimer=0,grassWindowKey='';
+function refreshGrassWindow(x,z){
+ const key=x+','+z;if(key===grassWindowKey)return;grassWindowKey=key;
+ for(const chunk of world.chunks.values()){
+   const band=grassBand(chunk.cx,chunk.cz,x,z,activeGrassSettings),signature=grassBandKey(chunk.cx,chunk.cz,x,z,activeGrassSettings);
+   if(chunk.grassBand!==undefined&&signature!==chunk.grassBandSignature){chunk.grassBand=band;chunk.grassBandSignature=signature;chunk.dirty=true;chunk.meshEpoch=(chunk.meshEpoch??0)+1;world.syncMeshDirty(chunk);}
+ }
+}
+function scheduleGrassMesh(){
+  clearTimeout(grassMeshTimer);
+  grassMeshTimer=setTimeout(()=>{
+    activeGrassSettings=grassSettings(gameOptions.values);
+    for(const chunk of world.chunks.values()){
+      chunk.dirty=true;chunk.meshEpoch=(chunk.meshEpoch??0)+1;world.syncMeshDirty(chunk);
+    }
+  },200);
+}
 const ATLAS_COLUMNS = 8;
 const DEFAULT_HOTBAR = ['grass', 'dirt', 'stone', 'cobble', 'oak_log', 'oak_planks', 'poplar_planks', 'red_leaves','crafting_table'];
 const hotbarBlocks = [...DEFAULT_HOTBAR];
@@ -2726,6 +2754,7 @@ let activeChestLids=[];
 
 const remoteStationDisplays=new Map(),lastChestTrays=new Map(),stationDisplayBuffers=new Map(),peerChestDisplays=new Map(),peerCraftDisplays=new Map();
 let guestCraftDisplayKey='',guestCraftDisplayAt=0,localChestDisplayAt=0,localChestDisplaySlots=[];
+let furnaceDisplayCache={until:0,rows:[]};
 const chestLidKey=(x,y,z,v)=> (v?'vehicle/':'chest/')+platformKey(x,y,z);
 function stationDisplayWorld(v,x,y,z){
   return v?(v.assembled?vehicleOrigin(v,x,y,z):[v.x+x-2.5,v.y+y,v.z+z-1.5]):[x,y,z];
@@ -2761,6 +2790,7 @@ function localStationRows(now){
   return rows;
 }
 function clearStationDisplays(){
+  furnaceDisplayCache={until:0,rows:[]};
   remoteStationDisplays.clear();lastChestTrays.clear();peerChestDisplays.clear();peerCraftDisplays.clear();
   for(const b of stationDisplayBuffers.values())b.renderer.freeBaked(b.mesh);
   stationDisplayBuffers.clear();guestCraftDisplayKey='';guestCraftDisplayAt=localChestDisplayAt=0;localChestDisplaySlots=[];
@@ -2783,6 +2813,22 @@ function receiveStationDisplays(rows,now=performance.now()){
 function drawStationDisplays(now,projection,view,ox,oz,eye,lighting,lightAt){
   if(!heldRenderer)return;
   const records=new Map();
+  if(!roomWorld||roomWorld.isHost){
+    if(now>=furnaceDisplayCache.until){
+      const rows=[];
+      for(const [key,ids] of furnaces.burningDisplayRows()){
+        const [x,y,z]=key.split(',').map(Number),d=(eye[0]-x-.5)**2+(eye[1]-y-1)**2+(eye[2]-z-.5)**2;
+        if(d>STATION_VIEW_DISTANCE**2||!world.loaded(x,z))continue;
+        const id=world.getMeshType(x,y,z);
+        if(stationItem(id)!=='furnace'||cubeVisualIds.has('furnace')||customAssetModels.has('furnace'))continue;
+        const dir=stationInfo(id)?.dir??0,[dx,dz]=[[0,1],[-1,0],[0,-1],[1,0]][dir];
+        if(world.getMeshType(x+dx,y,z+dz))continue;
+        rows.push({row:['furnace',x,y,z,null,ids],v:null,id,dir,d});
+      }
+      rows.sort((a,b)=>a.d-b.d);furnaceDisplayCache={until:now+150,rows:rows.slice(0,6)};
+    }
+    for(const rec of furnaceDisplayCache.rows)records.set(displayKey(rec.row),rec);
+  }
   for(const rec of localStationRows(now))records.set(displayKey(rec.row),rec);
   for(const [key,row] of remoteStationDisplays){
     if(records.has(key))continue;
@@ -2822,14 +2868,14 @@ function drawStationDisplays(now,projection,view,ox,oz,eye,lighting,lightAt){
     const basis=v?.assembled?[[1,0,0],[0,1,0],[0,0,1]].flatMap(([a,b,c])=>[...vehicleOrigin(v,x+a,y+b,z+c).map((n,i)=>n-pos[i]),0]):[1,0,0,0,0,1,0,0,0,0,1,0];
     const pose=new Float32Array([...basis,pos[0]-ox,pos[1],pos[2]-oz,1]);
     let drawLight=lighting,sample=pose;
-    if(kind==='craft'){
+    if(kind==='craft'||kind==='furnace'){
       // Probe the air over the tabletop, not the opaque cube below the recipe.
       sample=pose.slice();
       for(let axis=0;axis<3;axis++)sample[12+axis]+=pose[axis]*.5+pose[4+axis]*.98+pose[8+axis]*.5;
       drawLight=null; // Flat recipe icons must not shadow themselves against the table.
     }
     const lit=lightAt(sample);
-    if(kind==='craft'&&lit.ambientLight)lit.ambientLight=lit.ambientLight.map((v,i)=>Math.max(v,[.74,.74,.76][i]));
+    if((kind==='craft'||kind==='furnace')&&lit.ambientLight)lit.ambientLight=lit.ambientLight.map((v,i)=>Math.max(v,[.74,.74,.76][i]));
     heldRenderer.draw('stone',projection,view,pose,atlasTexture,drawLight,lit,0,false,null,0,baked.mesh);
   }
   for(const [key,baked] of stationDisplayBuffers)if(!records.has(key)){
@@ -3002,7 +3048,7 @@ const portalIndex=makePortalIndex((x,y,z)=>{
   // Structural edits remain readable even if a distant gate's chunks have retired.
   return edit?edit.type:world.getMeshType(x,y,z);
 });
-const portalSlot=()=>worldSlotKey(WORLD_SAVE_FIELDS[mode+'Portals']);
+const portalSlot=()=>worldSlotKey(WORLD_SAVE_FIELDS[storageMode+'Portals']);
 const portalThai=()=>document.documentElement.lang==='th';
 const localPortals=()=>started&&!roomWorld&&!inRoomSave()&&!titlePanorama;
 function linkedPortalRay(origin,dir,limit){
@@ -3153,7 +3199,9 @@ function setTimberGroup(key,group){
 function clearTimberGroups(){timberChunks.clear();timberGroupRoots.clear();timberGroupEdges.clear();timberRevision++;timberGroups.clear();timberGroupCells.clear();timberCanopyChecks.clear();timberSeamChecks.clear();}
 let releasingTimber=false;
 const portableTables=new Map();
+let worldFire=null;
 const world = makeWorld(()=>mode,()=>profile,(x,y,z,id,old,renewed)=>{
+  if(id!==old)worldFire?.replace(x,y,z,id);
   if(id!==old&&portableTables.size)portableTables.delete([x,y,z].join());
   if(id!==old&&timberAngles.size){
     const k=[x,y,z].join(),cutTimber=deleteTimberAngle(k,x,z);
@@ -3176,6 +3224,89 @@ const world = makeWorld(()=>mode,()=>profile,(x,y,z,id,old,renewed)=>{
   worldMap?.edit(x,y,z,id);waypointRoute.edit(x,y,z);
   if(roomWorld?.isHost){if(roomRigEdits)roomRigEdits.push([x,y,z,id]);else{roomEditKeys.add([x,y,z].join(','));roomWorld.publish([[x,y,z,id]]);}}
 });
+const fireFaces=[[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,-1,0]];
+const fireSaveKey=()=>worldKey()+':fire-v1';
+function fireWet(x,y,z){
+  if(fireFaces.some(([dx,dy,dz])=>world.getMeshType(x+dx,y+dy,z+dz)==='water'))return true;
+  const raining=weatherSample?.rain>.2||weatherSample?.snow>.3;
+  return !!raining&&precipitationRoof(x,z)<=y+1;
+}
+const wildfireSmoke=makeWildfireSmoke(),furnaceSmoke=makeWildfireSmoke(Math.random,true);
+let fireSaveElapsed=0,fireHurtElapsed=0,fireVisualCache={until:0,rev:-1,rows:[]};
+worldFire=makeWorldFire({read:world.getMeshType,loaded:world.loaded,wet:fireWet,
+  canCollapse:(x,y,z,type)=>!!saplingForLog(type)&&(!world.getEdit(x,y,z)||forestry.isManaged(x,y,z)),
+  consume:(x,y,z,type)=>{
+    if(world.getMeshType(x,y,z)!==type)return false;
+    const plan=saplingForLog(type)?forestry.planFell(x,y,z,type):null;
+    if(!setEditedBlock(x,y,z,null))return false;
+    if(plan)collapseBurnedTree(plan,[x,y,z],type);
+    if(CROPS.includes(type))farm.remove(x,y,z);
+    if(world.getMeshType(x,y+1,z)==='torch')setEditedBlock(x,y+1,z,null);
+    return true;
+  },
+  dirty:(x,y,z)=>world.markVisual(x,z),
+  lightDirty:(x,y,z)=>{world.markVisualLight(x,z);actorLightRegions.clear();fireVisualCache.until=0;}
+});
+world.setFireLightProvider((cx,cz)=>{
+  if(roomWorld||titlePanorama||!worldFire.activeCount)return [];
+  const rows=[],seen=new Set();
+  for(const f of worldFire.burning()){
+    if(Math.abs(chunkCoord(f.x)-cx)>1||Math.abs(chunkCoord(f.z)-cz)>1||!world.loaded(f.x,f.z))continue;
+    const face=fireFaces.find(([a,b,c])=>!world.getMeshType(f.x+a,f.y+b,f.z+c));
+    if(!face)continue;
+    const pair=Math.floor(f.x/4)+','+Math.floor(f.y/4)+','+Math.floor(f.z/4);
+    if(seen.has(pair))continue;seen.add(pair);
+    rows.push({x:f.x+face[0],y:f.y+face[1],z:f.z+face[2],type:'world_fire'});
+  }
+  return rows.slice(0,8);
+});
+function resetFireCache(){wildfireSmoke.clear();furnaceSmoke.clear();fireSaveElapsed=fireHurtElapsed=0;fireVisualCache={until:0,rev:-1,rows:[]};}
+function stepWorldFire(dt){
+  if(roomWorld||!started||titlePanorama||!worldFire.activeCount&&!worldFire.markCount)return;
+  const changed=worldFire.step(dt);
+  if(worldFire.activeCount)fireSaveElapsed+=dt;
+  if(changed||fireSaveElapsed>=5){fireSaveElapsed=0;queueSave(false);}
+  if(mode!=='survival'||isDead()||!worldFire.activeCount)return;
+  fireHurtElapsed+=dt;
+  if(fireHurtElapsed<1)return;
+  fireHurtElapsed=0;
+  for(const f of worldFire.burning()){
+    if(Math.abs(player.x-f.x-.5)<1.02&&Math.abs(player.z-f.z-.5)<1.02&&player.y<f.y+1.4&&player.y+1.65>f.y){
+      if(!ambientWaterAt(player.x,player.y+.45,player.z))hurtSurvival(1,'fire');
+      break;
+    }
+  }
+}
+function nearbyWildfires(eye,essentialOnly=false){
+  if(!started||debugFlight||roomWorld||!worldFire.activeCount)return [];
+  const now=performance.now();
+  if(now>=fireVisualCache.until||fireVisualCache.rev!==worldFire.revision||fireVisualCache.essentialOnly!==essentialOnly){
+    const rows=[];
+    for(const f of worldFire.burning()){
+      if(!world.loaded(f.x,f.z))continue;
+      const d=(eye[0]-f.x-.5)**2+(eye[1]-f.y-.5)**2+(eye[2]-f.z-.5)**2;
+      // Burning cells are capped globally at 64. Keep flames throughout the loaded terrain; distant cells use fewer sheets.
+      let best=null,score=Infinity,mask=0;
+      for(let j=0;j<5;j++){
+        const [dx,dy,dz]=fireFaces[j],nx=f.x+dx,ny=f.y+dy,nz=f.z+dz;
+        const neighbor=world.getMeshType(nx,ny,nz);
+        if(!fireAirPassable(neighbor)||worldFire.has(nx,ny,nz))continue;
+        mask|=1<<j;
+        const x=f.x+.5+dx*.64,y=f.y+(dy?1.22:.83),z=f.z+.5+dz*.64;
+        const dist=(eye[0]-x)**2+(eye[1]-y)**2+(eye[2]-z)**2;
+        if(dist<score){score=dist;best={x,y,z,kind:'wildfire',scale:1,seed:f.x*17+f.y*31+f.z*47,sideX:dy?1:-dz,sideZ:dy?0:dx,essentialOnly};}
+      }
+      if(best)rows.push({a:{...best,bx:f.x,by:f.y,bz:f.z,mask,material:f.type,connectedAbove:worldFire.has(f.x,f.y+1,f.z),distant:d>32**2,volumeOnly:!!drawFireVolume},d});
+    }
+    rows.sort((a,b)=>a.d-b.d);const visible=rows.slice(0,64).map((r,i)=>({...r.a,distant:r.a.distant||(rows.length>=32&&i>=16&&r.d>10**2)})),plumes=[],regions=new Set();
+    if(!essentialOnly)for(const a of visible.slice().sort((a,b)=>Number(!!(b.mask&1))-Number(!!(a.mask&1))||b.by-a.by)){
+      const key=Math.floor(a.bx/2)+','+Math.floor(a.bz/2);if(regions.has(key))continue;regions.add(key);
+      plumes.push({...a,x:a.mask&1?a.bx+.5:a.x,y:a.mask&1?a.by+1.2:a.y+.22,z:a.mask&1?a.bz+.5:a.z,kind:'wildfireSmoke',plumeKey:key});if(plumes.length>=5)break;
+    }
+    fireVisualCache={until:now+180,rev:worldFire.revision,essentialOnly,rows:visible,plumes};
+  }
+  return fireVisualCache.rows;
+}
 const blocksGrassSky=id=>Boolean(id&&!BLOCK_BY_ID.get(id)?.plant);
 const grassWorld={chunks:world.chunks,loaded:world.loaded,type:(x,y,z)=>world.getBlock(x,y,z)?.type,
   top:(x,z)=>world.getTop(x,z,blocksGrassSky),write:world.edit};
@@ -3206,6 +3337,7 @@ function stopMining(){clearMiningAim();miningHeld=false;pendingMobClick=null;pen
 function startMining(deferMob=false){
   if(rigPick){rigPickAction('a');return;}
   if(!playing||debugFlight)return;updateTarget();
+  if(!roomWorld&&currentTarget&&!currentTarget.platform&&!currentTarget.portal&&!selectedVisual()&&worldFire.extinguish(currentTarget.x,currentTarget.y,currentTarget.z)){stopMining();swingMain();queueSave(false);return;}
   if(currentDrop){const item=currentDrop.item;stopMining();if(deferMob)pendingDropClick=item;else drops.collectAt(item,player);return;}
   swingMain();
   if(currentWild){stopMining();reactWild(currentWild.mob,"startle");return;}
@@ -3276,6 +3408,7 @@ let toastTimer = 0;
 let saveTimer = 0;
 let worldTime = 0, lastSplashTime=-Infinity;
 let previewClock = 0, sprintToggled=false;
+const cloudDrift=[0,0];let lastCloudSeconds=0;
 const traversal=makeTraversal();
 const actionDodge=createDodge(),actionOrbitFacing=createActionOrbitFacing(),actionReticle=document.querySelector('#action-reticle');
 let actionLock=null,actionLostSight=0,actionOrbitBefore=false;
@@ -3327,7 +3460,8 @@ try{
 }catch{}
 const foley=makeFoley(),fragments=makeFragments(Math.random,floatingWaterline);
 let swimSoundDistance=0,swimWakeDistance=0;
-let drawFragments=null,drawSwimMotes=null,drawWaterDistortion=null;
+let drawFragments=null,drawFireVolume=null,drawSwimMotes=null,drawWaterDistortion=null;
+let lastFireVolumeVertices=0;
 const worldFlames=makePixelFlames(),viewFlames=makePixelFlames();
 let flameCache={key:'',until:0,rows:[]};
 function lowEffects(){const q=gameOptions.values.debrisQuality;return q==='low'||q==='auto'&&touch?.enabled;}
@@ -3342,8 +3476,20 @@ function nearbyFlames(eye){
       if(d>(low?14:23)**2||ambientWaterAt(a.x,a.y,a.z))continue;
       near.push({a,d});
     }
+    // Only real burning world furnaces; exclude client-side guest/vehicle state.
+    if(!roomWorld||roomWorld.isHost)for(const [id,material,fuel] of furnaces.burningSmokeRows()){
+      const [x,y,z]=id.split(',').map(Number),type=world.getMeshType(x,y,z);
+      const d=(x+.5-eye[0])**2+(y+1-eye[1])**2+(z+.5-eye[2])**2;
+      if(d>(low?14:23)**2||!world.loaded(x,z)||stationItem(type)!=='furnace')continue;
+      const dir=stationInfo(type)?.dir??0;
+      const [dx,dz]=[[0,1],[-1,0],[0,-1],[1,0]][dir];
+      const vent=!world.getMeshType(x,y+1,z)&&!ambientWaterAt(x+.5,y+1.03,z+.5);
+      const front=!world.getMeshType(x+dx,y,z+dz)&&!ambientWaterAt(x+.5+dx*.53,y+.25,z+.5+dz*.53);
+      if(!vent&&!front)continue;
+      near.push({a:{...furnaceSmokeAnchor(x,y,z,dir,vent,front),material,fuel,plumeKey:'furnace/'+id},d});
+    }
     near.sort((a,b)=>a.d-b.d);
-    flameCache={key,until:now+180,rows:near.slice(0,low?5:10).map(r=>r.a)};
+    flameCache={key,until:now+180,rows:near.slice(0,low?5:10).map(r=>r.a),furnaceRows:near.filter(r=>r.a.kind==='furnace'&&r.a.vent).slice(0,6).map(r=>r.a)};
   }
   return flameCache.rows;
 }
@@ -3695,7 +3841,7 @@ const player = {
 };
 
 const getBlock=world.getBlock;
-const forestrySaveKey=()=>worldSlotKey(mode==='survival'?FORESTRY_KEY:'wildgrid-creative-forestry-v1');
+const forestrySaveKey=()=>worldSlotKey(storageMode==='survival'?FORESTRY_KEY:'wildgrid-creative-forestry-v1');
 const forestry=createForestry({read:(x,y,z)=>getBlock(x,y,z)?.type,loaded:world.loaded,edited:(x,y,z)=>!!world.getEdit(x,y,z),profile:()=>profile,skill,
   obstructed:(x,y,z)=>started&&blockIntersectsPlayer(x,y,z),write:setEditedBlock,
   drop:(x,y,z,item)=>{if(mode==='survival'&&!roomWorld&&drops.normalCount()<MAX_WORLD_DROPS)drops.spawn(item,{x:x+.5,y:y+.45,z:z+.5,vy:.36,delay:.25});},
@@ -3713,6 +3859,14 @@ function startTreeFall(plan,cut,id){
   const f=makeFall(plan,cut,id,player);
   if(!f||!landing(f,treeObstacle))return;
   launchFall(f);
+}
+function collapseBurnedTree(plan,cut,id){
+  const solid=(x,y,z)=>{const type=world.getMeshType(x,y,z);return !!type&&!saplingForLeaf(type)&&solidBlock({type});};
+  for(const f of makeFireFalls(plan,cut,id,player,solid,world.loaded)){
+    if(!landing(f,treeObstacle))continue;
+    f.fireFall=true;for(let i=0;i<f.logs.length;i++)f.parts[i].burn=worldFire.capture(...f.logs[i]);
+    launchFall(f);
+  }
 }
 function launchFall(f){
   f.group??=newTimberGroup();timberGroupRoots.set(f.group,{x:f.x,y:f.y,z:f.z});if(f.job)f.job.id=f.group;
@@ -3822,7 +3976,7 @@ function stepTreeFalls(dt){
       const leaf=f.leaves[j],pose=fallPose(f,leaf,f.x,f.z);
       const x=f.x+Math.floor(pose[12]),z=f.z+Math.floor(pose[14]),y=Math.floor(pose[13]-.48);
       if(!settled&&y>0&&!world.getMeshType(x,y,z))continue;
-      forestry.shedLeaf([x,Math.max(1,y+1),z],leaf.id);
+      if(!f.fireFall)forestry.shedLeaf([x,Math.max(1,y+1),z],leaf.id);
       f.leaves.splice(j,1);
     }
     if(!settled)continue;
@@ -3832,8 +3986,10 @@ function stepTreeFalls(dt){
     if(!f.start&&f.rest==null&&(f.contact==null||f.parts.some(p=>f.y-p.along-12*(f.age-f.contact)**2>p.floor)))continue;
     // Do not snap upward onto the player, or place a solid log inside them.
     if(rows.some(([x,y,z])=>blockIntersectsPlayer(x,y,z)))continue;
-    for(const [x,y,z,id,rotation] of rows){
+    const sourceParts=landingParts(f);
+    for(let j=0;j<rows.length;j++){const [x,y,z,id,rotation]=rows[j];
       world.edit(x,y,z,id);
+      if(sourceParts[j]?.burn)worldFire.restore(x,y,z,sourceParts[j].burn);
       const k=[x,y,z].join();putTimberAngle(k,rotation);
       setTimberGroup(k,f.group??(f.group=newTimberGroup()));
       timberChanges.push({x,y,z,check:true});
@@ -3859,15 +4015,17 @@ function stepTreeFalls(dt){
 }
 // Save a settled snapshot without cutting the animation short on autosave.
 function timberAnchorRows(groups,map){return [...new Set(groups.values())].flatMap(id=>{const r=map.get(id);return r?[[id,[r.x,r.y,r.z]]]:[];});}
-function treeSaveRows(angles=new Map(),groups=new Map()){
+function treeSaveRows(angles=new Map(),groups=new Map(),fireState=null){
   const rows=world.serialize();
   if(!fallingTrees.length)return rows;
   const key=([x,y,z])=>x+','+y+','+z;
   const edits=new Map(rows.map(row=>[key(row),row])),reserved=new Set();
   for(const f of [...fallingTrees].reverse()){
-    const projected=treeLandingRows({...f,parts:f.parts.map(p=>({...p}))},reserved);
+    const copy={...f,parts:f.parts.map(p=>({...p}))},projected=treeLandingRows(copy,reserved);
     if(!projected)throw Error('No landing space for tree');
-    for(const row of projected){
+    const parts=landingParts(copy);
+    for(let j=0;j<projected.length;j++){const row=projected[j];
+      if(fireState&&parts[j]?.burn)projectFireState(fireState,row[0],row[1],row[2],parts[j].burn);
       reserved.add(key(row));edits.set(key(row),row.slice(0,4));angles.set(key(row),row[4]);if(f.group)groups.set(key(row),f.group);
     }
   }
@@ -3955,7 +4113,7 @@ function visibleExteriorMote(x,y,z){
 }
 const exteriorSwimWater=(x,y,z)=>ambientWaterAt(x,y,z)&&visibleExteriorMote(x,y,z);
 let nextWaterTick=0,nextLavaTick=0,nextLavaSave=0,nextHeatDamage=0;
-const lavaSaveKey=()=>worldSlotKey(WORLD_SAVE_FIELDS[mode+'LavaFlow']);
+const lavaSaveKey=()=>worldSlotKey(WORLD_SAVE_FIELDS[storageMode+'LavaFlow']);
 let debugFlight=null,playerStepRamp=null,creativeFlying=false;
 const runMomentum=createRunMomentum();
 const landingTiming=createLandingTiming();
@@ -4045,6 +4203,7 @@ function generateWorld(){
   worldAnchors=activeWorld?.roomAnchors??anchors;
   profile=overworldProfile(worldAnchors,activeWorld?.seed,activeWorld?.generation);
   loadWorldEdits();
+  resetFireCache();try{worldFire.load(inRoomSave()?null:JSON.parse(gameStorage.getItem(fireSaveKey())||'null'));}catch{worldFire.reset();}
   const rows=world.serialize();worldMap?.reset(rows);restoreForestry(rows);
   player.x=7.5;player.z=.5;player.y=groundHeight(7,0)+1.001;
   updateChunkWindow();
@@ -4092,7 +4251,7 @@ function findTitlePortrait(){
 const titleRotationRate=2*Math.PI/110;
 const titleReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function prepareTitlePanorama(){
-  titlePanorama=true;
+  titlePanorama=true;worldFire.reset();resetFireCache();
   titleYaw=0;
   titlePortrait=null;titlePortraitRetry=0;
   platformDemo=null;
@@ -4136,6 +4295,7 @@ function updateChunkWindow(){
   // around a temporary position before a saved position is restored.
   if(worldLoad)return;
   const focus=rigPick?.camera??player,x=chunkCoord(focus.x),z=chunkCoord(focus.z),radius=renderRadius();
+  refreshGrassWindow(x,z);
   const id=x+','+z+','+radius;
   let keep=keepUnattendedVehicleChunks(x,z,radius);
   if(localPortals()&&portalStreamKeys.size){
@@ -4411,6 +4571,7 @@ function installGameChat(){
   const survivalOnly=()=>{localOnly();if(mode!=='survival')throw Error('Carried inventory only exists in Survival.');};
   const clockLabel=()=>mode==='survival'?dayLabel(dayClock.seconds):dayLabel(creativeMinute===null?DAY_LENGTH*.24:daySecondForMinute(creativeMinute)).slice(8);
   const api={
+    gameMode(next){return changeGameMode(next);},
     placeStructure(kind){
       localOnly();
       const [cx,cz]=nearCoreDestination(11);
@@ -4912,12 +5073,12 @@ function pilotedVehicleForWarp(){
   const v=platformDemo;
   return started&&!roomWorld&&!inRoomSave()&&!debugFlight&&!isDead()&&v?.assembled&&v.pilot&&rigOnDeck(v,player)?v:null;
 }
-function vehicleHomeKey(){return WORLD_SAVE_FIELDS[mode+'VehicleHome'];}
+function vehicleHomeKey(){return WORLD_SAVE_FIELDS[storageMode+'VehicleHome'];}
 function getVehicleHome(){
   try{const p=JSON.parse(survivalStorage.getItem(vehicleHomeKey()));return validVehicleHome(p)?p:null;}
   catch{return null;}
 }
-const recoveryKey=()=>WORLD_SAVE_FIELDS[mode+'VehicleRecovery'];
+const recoveryKey=()=>WORLD_SAVE_FIELDS[storageMode+'VehicleRecovery'];
 function readVehicleRecovery(){
   const raw=survivalStorage.getItem(recoveryKey());
   if(raw===null)return [];
@@ -5243,7 +5404,7 @@ function prepareVehicleWarp(v,x,z,y,riders=[],checkRiders=false,bystanders=[],ar
   });
 }
 const corePrefsKey=()=>inRoomSave()?'wildgrid-online-core-marks:'+(activeWorld?.coreWorldKey??activeWorld?.id):
-  worldSlotKey(WORLD_SAVE_FIELDS[mode+'CoreMarks']);
+  worldSlotKey(WORLD_SAVE_FIELDS[storageMode+'CoreMarks']);
 function currentCorePrefs(){
   const key=corePrefsKey();
   if(corePrefs?.key===key)return corePrefs.data;
@@ -5507,9 +5668,9 @@ function switchWorld(next,worldChoice=null){
   if(titlePanorama||next!==mode||worldChoice?.id!==activeWorld?.id||worldChoice?.id?.startsWith('room:')||separate!==separateHighlands){
     if(saveTimer||world.lavaDirty||platformDemo?.assembled)saveWorld(false);
     platformDemo=null;
-    titlePanorama=false;clearChunks();world.clearEdits();mode=next;activeWorld=worldChoice;separateHighlands=separate;generateWorld();
-    if(mode==='creative')loadHotbar();
+    titlePanorama=false;clearChunks();world.clearEdits();mode=storageMode=next;runtimeModeActive=false;activeWorld=worldChoice;separateHighlands=separate;generateWorld();
     survival=newInventory();
+    if(mode==='creative')migrateCreativePack();
   }
   furnaces.load();
   creativeWeatherSeconds=creativeWeatherSave=0;
@@ -5568,7 +5729,7 @@ let mobChunkSession=null,nextMobCheckpoint=0,backupRestoring=false,worldDeleting
 function saveMobState(){
   if(!started||inRoomSave()||roomWorld&&!roomWorld.isHost)return;
   try{
-    const key=worldSlotKey(MOB_SAVE_KEYS[mode]);
+    const key=worldSlotKey(MOB_SAVE_KEYS[storageMode]);
     void wildlife.checkpoint();
     const saved={version:1,wildlife:mobChunkSession?.ready?[]:wildlife.snapshot(),night:mode==='survival'?mobs.snapshot():[]};
     if(saved.wildlife.length||saved.night.length||localStorage.getItem(key)!==null)localStorage.setItem(key,JSON.stringify(saved));
@@ -5576,10 +5737,10 @@ function saveMobState(){
 }
 function restoreMobState(){
   if(inRoomSave())return;
-  const key=worldSlotKey(MOB_SAVE_KEYS[mode]);
+  const key=worldSlotKey(MOB_SAVE_KEYS[storageMode]);
   let saved;
   try{saved=JSON.parse(localStorage.getItem(key));}catch{}
-  if(!validMobSave(saved,mode))saved={wildlife:[],night:[]};
+  if(!validMobSave(saved,'survival'))saved={wildlife:[],night:[]};
   wildlife.restore(saved.wildlife);
   mobChunkSession=makeMobChunkSession(key,saved.wildlife,localStorage,()=>{});
   wildlife.setPersistence(mobChunkSession);
@@ -5630,10 +5791,33 @@ function restoreCreativePosition(){
     updateChunkWindow();return true;
   }catch{}
 }
+function playModeKey(){return worldSlotKey('wildgrid-'+storageMode+'-play-mode-v1');}
+function writePlayMode(next=mode){
+  if(inRoomSave()||!runtimeModeActive)return true;const feet=[player.x,player.y,player.z];if(!validCreativeFeet(feet))return false;try{gameStorage.setItem(playModeKey(),JSON.stringify({mode:next,feet,flying:next==='creative'&&creativeFlying,yaw:player.yaw,pitch:player.pitch}));return true;}catch{return false;}
+}
+function restoreStoredGameMode(){
+  let saved;try{saved=JSON.parse(gameStorage.getItem(playModeKey()));}catch{return;}if(!saved||!['survival','creative'].includes(saved.mode)||!validCreativeFeet(saved.feet))return;
+  runtimeModeActive=true;if(saved.mode!==mode)changeGameMode(saved.mode,true);
+  if(isDead())return;const [x,y,z]=saved.feet;for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)world.ensure(chunkCoord(x)+dx,chunkCoord(z)+dz);if(!playerCollides(x,y,z,PLAYER_HEIGHT)){player.x=x;player.y=y;player.z=z;creativeFlying=mode==='creative'&&saved.flying===true;if(Number.isFinite(saved.yaw))player.yaw=saved.yaw;if(Number.isFinite(saved.pitch))player.pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,saved.pitch));updateChunkWindow();}
+}
+function changeGameMode(next,restoring=false){
+  if(!['survival','creative'].includes(next))throw Error('Invalid game mode.');if(next===mode)return 'Already in '+next+' mode.';
+  if(!restoring&&(!started||roomWorld||inRoomSave()||debugFlight||isDead()||platformDemo?.pilot||platformDemo&&!platformDemo.assembled||!ui.inventory.hidden||pendingVehicleJump||personalWarpJob))throw Error('Switch modes in a single-player world, outside vehicles and menus.');
+  if(!restoring){if(!saveWorld(false)||!survival.save())throw Error('Could not save the world. Mode was not changed.');savePosition();runtimeModeActive=true;if(!writePlayMode(next))throw Error('Could not save the new mode.');}
+  const prior=mode;const minute=prior==='survival'?(Math.floor(dayClock.seconds/DAY_LENGTH*1440)+360)%1440:creativeMinute;
+  if(prior==='survival'){mastery.save();vitals.save();dayClock.save();farm.save();grassGrowth.save();}else saveCreativeWeather();
+  cancelThrow();stopMining();cancelBuildLine();resetCombatGear();clearRunAndMantle();pressed.clear();creativeFlying=false;flightTap.reset();player.gliding=false;player.jumpOrigin=null;player.velocityX=player.velocityY=player.velocityZ=0;vitals.resetFall();
+  mode=next;if(next==='survival'){mastery.load();vitals.load();dayClock.load();farm.load();grassGrowth.load();if(!restoring&&minute!==null)dayClock.setMinute(minute);if(vitals.dead&&!restoring)vitals.restore();}
+  else{creativeWeatherSeconds=prior==='survival'?dayClock.seconds:creativeWeatherSeconds;creativeMinute=minute;syncCreativeHotbar();}
+  // Origin mode still owns edits, storage, NPCs and all existing world identifiers.
+  chunkPrime.clear();chunkPrimeMode=chunkPrimeIdentity=null;lastChunkWindow='';glideTestButton.hidden=next==='survival';emptyHand=false;makeHotbar();paintGameMenu(false);if(!restoring){showGameHud(true);savePosition();touch?.sync();}return 'Game mode: '+(next==='creative'?'Creative':'Survival');
+}
 function savePosition(){
   if(inRoomSave()){saveGuestProgress();return;}
   if(debugFlight||!started)return;
+  if(runtimeModeActive&&!isDead())writePlayMode();
   if(mode==='creative'){
+    survival.save();
     saveCreativeWeather();
     const feet=[player.x,player.y,player.z];
     if(!platformDemo?.assembled&&platformDemo&&onPlatform(platformDemo,player))return;
@@ -5652,7 +5836,7 @@ function saveCard(capture=false){
     drawScene(0);picture=makeWorldCardImage(canvas);
   }catch{}
   const day=Math.floor((mode==='survival'?dayClock.seconds:creativeWeatherSeconds)/DAY_LENGTH)+1;
-  if(saveWorldCard(localStorage,activeWorld?.id??'',mode,cardPlaySeconds,day,picture)){
+  if(saveWorldCard(localStorage,activeWorld?.id??'',storageMode,cardPlaySeconds,day,picture)){
     cardPlaySeconds=0;
     if(capture)document.dispatchEvent(new Event('wildgrid:world-card'));
   }
@@ -5715,7 +5899,7 @@ function startWorld(next='creative',id='',room=null,initial=null) {
     if(worldLoad!==job)return;
     if(room){roomStore.clear();roomEditKeys.clear();remoteAvatars?.clear();}
     switchWorld(next,choice);
-    if(!room)restoreMobState();
+    if(!room){restoreStoredGameMode();restoreMobState();}
     if(room){
       activateRoom(room);
       if(initial?.rows)applyRoomRows(initial.rows);
@@ -5763,7 +5947,7 @@ function tickWorldLoad(job){
     document.querySelector("#host-room-panel").hidden=!!roomWorld;
     ui.intro.hidden=ui.pause.hidden=true;
     cardPlaySeconds=0;
-    started=playing=true;if(!job.room&&!roomWorld)restoreNpcRoster();showGameHud(true);
+    started=playing=true;if(!job.room&&!roomWorld)restoreNpcRoster();paintGameMenu(!!roomWorld);showGameHud(true);
     loadScreen.step(100,'World ready','Entering the world.');
     worldLoad=null;loadScreen.hide();
     if(isDead()){showDeath();return;}
@@ -6000,14 +6184,15 @@ function saveWorld(notify) {
   saveTimer=0;
   if(titlePanorama||inRoomSave())return false;
   try {
-    const angles=new Map(timberAngles),groups=new Map(timberGroups);
-    gameStorage.setItem(worldKey(), JSON.stringify([...treeSaveRows(angles,groups),...archivedEdits,...(platformDemo?.assembled?[packRig(platformDemo)]:[])]));
+    const angles=new Map(timberAngles),groups=new Map(timberGroups),fireState=worldFire.snapshot();
+    gameStorage.setItem(worldKey(), JSON.stringify([...treeSaveRows(angles,groups,fireState),...archivedEdits,...(platformDemo?.assembled?[packRig(platformDemo)]:[])]));
     if(world.lavaDirty){
       gameStorage.setItem(lavaSaveKey(),JSON.stringify(world.serializeLava()));
       world.lavaSaved();
     }
     try{gameStorage.setItem(forestrySaveKey(),JSON.stringify({...forestry.snapshot(),angles:[...angles],piles:[...groups],pileRoots:timberAnchorRows(groups,timberGroupRoots),pileEdges:timberAnchorRows(groups,timberGroupEdges)}));}catch{}
     gameStorage.setItem(signSaveKey(),JSON.stringify(signText.serialize()));
+    gameStorage.setItem(fireSaveKey(),JSON.stringify(fireState));
     saveNpcRoster();
     if(notify)showToast('World saved in this browser');
     return true;
@@ -6158,8 +6343,13 @@ function fallbackTile(name) {
 
 async function loadTile(name) {
   const art=document.createElement('canvas');art.width=art.height=16;
+  if(name==='wind_grass_blade'){
+    const ctx=art.getContext('2d');
+    for(const [y,c] of grassGradient([95,135,56]).entries()){ctx.fillStyle='rgb('+c.join(',')+')';ctx.fillRect(0,y,16,1);}
+    return art;
+  }
   if(CABINET_TILES.includes(name))return fallbackTile(name);
-  if(drawAstraBlock(name,art.getContext('2d'))||drawPortalTile(name,art.getContext('2d')))return art;
+  if(drawExpansionTile(name,art.getContext('2d'))||drawAstraBlock(name,art.getContext('2d'))||drawPortalTile(name,art.getContext('2d')))return art;
   if(name.startsWith('repair_bench_')||RIG_CORE_TILES.includes(name)||name===MOSAIC||isPuzzleBlock(name)||blockArtNames.has(name)||FIXTURE_TILES.includes(name)||LIMINAL_LIGHTS.includes(name)||CABINET_TILES.includes(name))return fallbackTile(name);
   if(name.startsWith('forestry_sapling')||HIGHLAND_TEXTURE_NAMES.includes(name)||BIOME_MATERIAL_NAMES.includes(name)||(Object.hasOwn(BIOME_DECOR,name)||PEBBLE_SURFACES.includes(name)))return fallbackTile(name);
   try {
@@ -6176,11 +6366,11 @@ async function loadTile(name) {
 const vistaAtlasColors=new Map(),vistaFaceColors=new Map(),opaqueAtlasTiles=new Set();
 function vistaWorkerConfig(p){
   const colors={};
-  for(const id of BLOCK_BY_ID.keys())for(const face of ['top','side']){
+  for(const id of BLOCK_BY_ID.keys())for(const face of ['top','side','bottom']){
     const color=vistaFaceColor(id,face,null,null);if(color)colors[id+'/'+face+'/']=color;
     if(p?.city){const aged=vistaFaceColor(id,face,'abandoned_city',null);if(aged)colors[id+'/'+face+'/abandoned_city']=aged;}
   }
-  for(const biome of Object.keys(WORLD_BIOMES))for(const face of ['top','side']){
+  for(const biome of Object.keys(WORLD_BIOMES))for(const face of ['top','side','bottom']){
     const color=vistaFaceColor('grass',face,biome,null);if(color)colors['grass/'+face+'/'+biome]=color;
   }
   const shapes={};
@@ -6344,6 +6534,21 @@ async function createAtlas() {
   }
   const loaded = new Map(await Promise.all(TEXTURE_NAMES.filter(n=>!n.startsWith('item:')&&!isTerrainVariant(n)&&!isConnectedGlassTile(n)&&!/^cabinet_row_/.test(n)).map(async (name) => [name,textureOverrides.get(name)??await loadTile(name)])));
   const pixelTile=()=>Object.assign(document.createElement('canvas'),{width:16,height:16});
+  const grassGround=loaded.get('grass_block_top');
+  if(grassGround){
+    const sample=pixelTile(),read=sample.getContext('2d',{willReadFrequently:true});
+    read.imageSmoothingEnabled=false;read.drawImage(grassGround,0,0,16,16);
+    let groundData=read.getImageData(0,0,16,16);
+    if(!textureOverrides.has('grass_block_top')){
+      groundData.data.set(softGrassSurface(groundData.data));read.putImageData(groundData,0,0);
+      loaded.set('grass_block_top',sample);
+    }
+    const colors=grassGradient(grassGroundColor(groundData.data));
+    gameOptions.setGrassPreviewPalette(groundData.data);
+    const blade=pixelTile(),ctx=blade.getContext('2d');
+    for(const [y,c] of colors.entries()){ctx.fillStyle='rgb('+c.join(',')+')';ctx.fillRect(0,y,16,1);}
+    loaded.set('wind_grass_blade',blade);
+  }
   const glassBase=loaded.get('clear_glass');
   for(const name of CONNECTED_GLASS_TILES)loaded.set(name,paintConnectedGlass(pixelTile(),glassBase,name));
   for(const name of CABINET_TILES){
@@ -6548,6 +6753,7 @@ function thumbnailModel(id){
   if(buildingShape(id))return furnitureMesh(id);
   if(cubeVisualIds.has(id)||isFullGlass(id))return cubeThumbnail;
   if(id===BED_ITEM)return bedItemMesh();
+  if(id==='furnace')return stoneFurnaceMesh(id);
   if(id==='chest'||isRepairBench(id))return furnitureMesh(id);
   return fixtureItemMesh(id)??(block&&!block.plant&&!block.cutout&&!block.rock?cubeThumbnail:null);
 }
@@ -6644,7 +6850,7 @@ function moveCreativeCursor(e){creativePack.move(e);}
 function hideItemTip(){creativeTip.hidden=true;}
 function showItemTip(button){
   const name=button.dataset.itemName;
-  if(!name||ui.inventory.hidden||(mode==='creative'?creativePack.carrying:survival.held))return;
+  if(!name||ui.inventory.hidden||survival.held)return;
   creativeTip.textContent=name;creativeTip.hidden=false;
   const r=button.getBoundingClientRect(), w=creativeTip.offsetWidth,h=creativeTip.offsetHeight;
   creativeTip.style.left=Math.max(4,Math.min(innerWidth-w-4,r.left+(r.width-w)/2))+'px';
@@ -6670,7 +6876,8 @@ function paintPinnedRecipe(){
 const creativeTabs=[['all','All',''],['blocks','Blocks','cobblestone'],['gear','Tools and armor','iron_pickaxe'],['nature','Nature','meadow_grass'],['items','Items','iron_ingot']];
 let creativeCategory='all';
 function catalogCategory(id){
-  if(id===RIG_SELECTOR||toolLife(id)||/(?:sword|helmet|boots|chestplate|leggings|bucket|shears|shovel)$/.test(id))return 'gear';
+  if(expansionGear(id))return 'gear';
+  if(id===RIG_SELECTOR||id==='fire_starter'||toolLife(id)||/(?:sword|helmet|boots|chestplate|leggings|bucket|shears|shovel)$/.test(id))return 'gear';
   if(/grass|flower|seed|sapling|leav|mushroom|berry|petal|sand|water|log|pebble|fern/.test(id))return 'nature';
   return BLOCK_BY_ID.has(id)?'blocks':'items';
 }
@@ -6730,8 +6937,13 @@ function updateInventoryItems(){
   for(const item of ui.inventoryItems.children)item.classList.toggle('assigned',hotbarBlocks.includes(item.dataset.blockId));
 }
 function assignInventoryBlock(id){
-  if(mode!=='creative'||!creativePack.assign(selectedSlot,id))return;
+  if(mode!=='creative'||!isKnownItem(id)||!survival.creativeSlots([[selectedSlot,id]]))return;
   emptyHand=false;handButton.textContent='Hand: Hotbar';updateSelectedName();
+}
+function syncCreativeHotbar(){hotbarBlocks.splice(0,9,...survival.slots.slice(0,9).map(s=>s?.id??null));}
+function migrateCreativePack(){
+  const key=worldSlotKey('wildgrid-creative-shared-pack-v1');let done=false;try{done=gameStorage.getItem(key)==='true';}catch{}
+  if(!done){let saved=null;try{saved=JSON.parse(gameStorage.getItem(hotbarKey()));}catch{}const ids=Array.isArray(saved)&&[9,36,45].includes(saved.length)?saved:DEFAULT_HOTBAR;const rows=[],used=survival.slots.map(s=>s?.id??null);let full=false;for(const [i,id] of ids.slice(0,45).entries()){if(!id||!isKnownItem(id)||used[i]===id)continue;const at=used[i]===null?i:used.indexOf(null);if(at<0){full=true;break;}used[at]=id;rows.push([at,id]);}if(!full&&survival.creativeSlots(rows,true))try{gameStorage.setItem(key,'true');}catch{}else if(full)showToast('Free inventory space to import your older Creative pack.'); }syncCreativeHotbar();
 }
 function loadHotbar(){
   let saved=null;try{saved=JSON.parse(gameStorage.getItem(hotbarKey()));}catch{}
@@ -6857,13 +7069,14 @@ function openInventory(size=2,forge=null,chest=null,table=null,vessel=null,chest
   ui.inventory.hidden = false;
   ui.inventorySlot.textContent = String(selectedSlot + 1);
   platformStation=vessel;
-  const craftMode=mode==='survival'||!!vessel;
+  const creativeMenu=mode==='creative'&&!vessel&&!forge&&!chest;
+  const craftMode=true;
   document.querySelector('#platform-cargo').hidden=!vessel||mode==='survival';
   cargoStatus.textContent='';
   const supply=cargoSource();
   cargoLoad.disabled=!supply;
   cargoLoad.textContent=supply?'Copy '+describeItem(supply)+' to cargo pack':'Select a hotbar item first';
-  fieldControls.hidden=!!vessel||!craftMode;
+  fieldControls.hidden=!!vessel||creativeMenu||!craftMode;
   fieldControls.querySelector('[data-storage-open]').hidden=!craftMode||!!roomWorld;
   fieldControls.querySelector('[data-lock-mode]').hidden=!craftMode;
   packLockMode=false;lockToggle.setAttribute('aria-pressed','false');storageSearch.close();
@@ -6872,17 +7085,18 @@ function openInventory(size=2,forge=null,chest=null,table=null,vessel=null,chest
   furnacePanel.hidden=!furnaceSelection;chestPanel.hidden=!chestSelection;
   pocketTabs.hidden=!craftMode||!touch?.enabled||!!furnaceSelection||!!chestSelection;
   pocketTabs.querySelector('[data-pocket="craft"]').hidden=!craftMode;
+  pocketTabs.querySelector('[data-pocket="craft"]').textContent=creativeMenu?'Items / Craft':'Craft';
   pocketTabs.querySelector('[data-pocket="tools"]').hidden=fieldControls.hidden;
   selectPocket(craftMode&&size===3&&!pocketTabs.hidden?'craft':'pack');
   for(const el of ui.inventory.querySelectorAll('.inventory-summary,#creative-catalog'))el.hidden=craftMode;
-  ui.inventory.classList.toggle('creative-open',!craftMode);
+  ui.inventory.classList.remove('creative-open');
   if(!craftMode){if(!ui.inventoryItems.firstChild)makeInventory();creativePack.setView('catalog');creativeCategory='all';creativeSearch.value='';filterCreative();paintCreativeBar();}
   survivalPanel.hidden=!craftMode||!!furnaceSelection||!!chestSelection;
-  document.querySelector('#inventory-title').textContent=chestSelection?(Array.isArray(chestSelection)&&chestSelection.length>1?'Storage Cabinet':'Storage Chest'):furnaceSelection?'Furnace':craftMode?(size===3?'Crafting Table':'Inventory'):'Creative Inventory';
+  document.querySelector('#inventory-title').textContent=chestSelection?(Array.isArray(chestSelection)&&chestSelection.length>1?'Storage Cabinet':'Storage Chest'):furnaceSelection?'Furnace':creativeMenu?'Creative Inventory':craftMode?(size===3?'Crafting Table':'Inventory'):'Creative Inventory';
   ui.inventory.querySelector('.panel-eyebrow').textContent=vessel?'WILDGRID / VEHICLE CARGO':craftMode?'WILDGRID / SURVIVAL':'WILDGRID / CREATIVE';
   if(chestSelection){if(chestCells){startChestLids(chestCells,vessel);chestMenuSound=true;}chestMenu.reset();chestMenu.paint();ui.closeInventory.focus({preventScroll:true});}
   else if(furnaceSelection){paintFurnace();ui.closeInventory.focus({preventScroll:true});}
-  else if(craftMode)stationBag().mount(survivalPanel,size===3?3:2,{pocket:!!touch?.enabled});
+  else if(craftMode)stationBag().mount(survivalPanel,size===3?3:2,{pocket:!!touch?.enabled,creative:creativeMenu?[...new Set([...BLOCK_BY_ID.keys(),...ICON_TILES])].filter(id=>isKnownItem(id)&&!BLOCK_BY_ID.get(id)?.legacyWindow).map(id=>({id,category:catalogCategory(id)})):null});
   paintPinnedRecipe();
   if (pointerLocked) document.exitPointerLock();
 }
@@ -6896,7 +7110,7 @@ function closeInventory(resume = false) {
   stopChestLids();closeGuestStation();storageSearch.close();packLockMode=false;
   hideItemTip();clearCreativeCursor();
   pressed.clear();
-  if(mode==='survival'){
+  if(!platformStation){
     if(!survival.stowHeld()&&resume)showToast('Pack full / Cursor stack kept for next time.');
     if(!survivalPanel.hidden){
       survival.returnInputs(undefined,true);
@@ -6995,10 +7209,23 @@ function initPrograms() {
     varying vec3 vLocalWorld;varying float vTorchFace;
     void main() {
       vec4 world=vec4(aPosition+vec3(uChunk.x,0.0,uChunk.y),1.0);
-      if(aTint.x<0.0||aTint.y<0.0)
+      bool grassBlade=aTint.y<=-2.;
+      vec4 shadowWorld=world;
+      float grassGreen=abs(aTint.y);
+      if(aTint.y<=-2.0){
+        float grassCode=-aTint.y-2.;
+        grassGreen=floor(grassCode)/64.;
+        float flex=fract(grassCode)*4.;
+        vec2 field=wgGrassSway(world.xyz);
+        float gustLength=length(field),bend=flex*uWindMotion/(1.+1.25*gustLength);
+        world.xz+=field*bend;
+        world.y-=min(flex*.12,gustLength*bend*.18);
+      }else if(aTint.x<0.0||aTint.y<0.0)
         world.xz+=wgLeafSway(world.xyz)*(aTint.y<0.0?1.55:1.0)*uWindMotion;
       bool kelp=aFace<0.0;
       float packedFace=kelp?-aFace-1.0:aFace;
+      float bladeNormalCode=grassBlade?floor(packedFace/2048.):0.;
+      if(grassBlade)packedFace=mod(packedFace,2048.);
       if(kelp){
         vec2 root=(floor(world.xz)+uKelpOrigin)*(6.2831853/4096.0);
         float phase=dot(root,vec2(79.0,53.0))-world.y*.23;
@@ -7028,13 +7255,20 @@ function initPrograms() {
       float strange=floor(packedFace/2048.0);vWitch=vec3(mod(strange,8.0)/7.0,mod(floor(strange/8.0),8.0)/7.0,mod(floor(strange/64.0),4.0)/3.0);
       // Water has no emissive block tint. Reuse that varying for the two slopes and height.
       if(uLiquid>.5)vWitch=waveData;
-      vLight=uLightMatrix*world;vSun=max(0.0,dot(normal,uSunDirection));
+      vLight=uLightMatrix*(grassBlade?shadowWorld:world);vSun=max(0.0,dot(normal,uSunDirection));
+      if(grassBlade){
+        vec2 bladeNormal=vec2(mod(bladeNormalCode,8.),floor(bladeNormalCode/8.))*(2./7.)-1.;
+        float side=min(1.,abs(dot(bladeNormal,uSunDirection.xz)));
+        float facing=min(1.,side/max(.20,length(uSunDirection.xz)));
+        vSun=clamp(vSun*(.82+.18*facing)+.24*side,0.,1.);
+      }
       gl_Position = uProjection * viewPosition;
       vUv = aUv;
       // Store corner occlusion in spare shade magnitude, preserving the ice sign.
       float ao=floor(abs(aShade)*.25);
-      vTint=vec4(aTint.x,abs(aTint.y),aTint.z,ao);
-      vShade=kelp?.90:sign(aShade)*(abs(aShade)-4.*ao);
+      float bladeY=abs(aShade)-4.*ao;
+      vTint=vec4(aTint.x,grassGreen,aTint.z,grassBlade?-(1.+ao+bladeY*.25):ao);
+      vShade=grassBlade?.86+.13*clamp(bladeY/.43,0.,1.):kelp?.90:sign(aShade)*(abs(aShade)-4.*ao);
       vec3 distanceToEye=world.xyz-uEye;
       vDistance=uSubmerged>.5?length(distanceToEye):length(distanceToEye.xz)+.012*abs(distanceToEye.y);
     }
@@ -7091,6 +7325,7 @@ function initPrograms() {
     ${foliageColorGLSL}
     ${snowSurfaceGLSL}
     uniform vec3 uSnowSkin;
+    uniform float uGrassSnow;
     uniform vec4 uMovingTorches[3];
     ${shadowUniforms}
     varying float vSun,vBlockLight,vCave; varying vec3 vWitch;
@@ -7110,6 +7345,31 @@ function initPrograms() {
     }
     ${terrainSampling}
     ${cityWearGLSL}
+    // Thin decorative grass is fully opaque, non-emissive and never fractured.
+    // Keep exact local shadows; use a cheaper single shadow lookup on distant blades.
+    float grassSun(float bias){
+      if(uLighting<.5)return 1.;
+      vec3 p=vLight.xyz/vLight.w;
+      if(vDistance<8.||uHullShadowData.w>.5)return worldSun(bias);
+      if(uPlayerShadowOn>.5&&wgShadowCoverage(wgShadowPosition(p,uPlayerShadowTransform,1.),.94)>.001)return worldSun(bias);
+      vec3 uv=p*.5+.5;
+      float nearWeight=wgShadowCoverage(uv,.70),sun=1.;
+      if(nearWeight<.999&&uFarShadowData.w>.5){
+        vec3 f=wgShadowPosition(p,uFarShadowTransform,uFarShadowData.x);
+        float w=wgShadowCoverage(f,.82);
+        if(w>.001)sun=mix(1.,wgCompare(f.z,wgShadowDepth(texture2D(uFarShadowMap,f.xy).rg),vec2(0.),vec3(0.),bias*uFarShadowData.y,uFarShadowData.y,uShadowFootprint.y),w);
+      }
+      if(nearWeight>.001){
+        float n;
+        #ifdef WG_HARDWARE_PCF
+        n=texture(uShadowMap,vec3(uv.xy,uv.z-bias*uShadowDepthScale-uShadowFootprint.x*uShadowDepthScale-.00004));
+        #else
+        n=wgCompare(uv.z,wgShadowDepth(texture2D(uShadowMap,uv.xy).rg),vec2(0.),vec3(0.),bias*uShadowDepthScale,uShadowDepthScale,uShadowFootprint.x);
+        #endif
+        sun=mix(sun,n,nearWeight);
+      }
+      return sun;
+    }
     void main() {
       float blockLod=terrainLod();
       float lavaFootprint=0.;
@@ -7247,6 +7507,35 @@ function initPrograms() {
         gl_FragColor=vec4(mix(molten,wetView>.5?viewFog:mix(viewFog,vec3(.045,.060,.085),vCave),fog),1.0);
         return;
       }
+      if(vTint.w<-.5&&wetView<.5){
+        float grassSnowData=-vTint.w-1.;
+        float snowCode=floor(grassSnowData+.0001),bladeY=fract(grassSnowData+.0001)*4.;
+        float depth=snowCode>.5?wgSnowDepth(uSnowSkin.x,snowCode/64.):0.;
+        if(depth>.009&&(uGrassSnow<.5||bladeY<depth))discard;
+        vec4 leafTex=texture2D(uAtlas,vUv);if(leafTex.a<.42)discard;
+        vec3 pigment=leafTex.rgb*vec3(vTint.x,vTint.y,abs(vTint.z));
+        if(depth>.009){float frost=smoothstep(.015,.13,depth)*(.48+.52*smoothstep(depth,depth+.09,bladeY));pigment=mix(pigment,wgSnowAlbedo,frost*.86);}
+        float shade=abs(vShade),skyLevel=1.-vCave;
+        float daylight=vSun*grassSun(mix(.004,.0016,vSun))*skyLevel*skyLevel;
+        vec3 sunlit=vec3(.54,.61,.72)*mix(.56,1.,shade)+(vec3(.64,.52,.36)+vec3(.16,.13,.05)*clamp(bladeY/.43,0.,1.))*daylight;
+        // Low-angle sunlight transmits warm colour through exposed leaf tips.
+        // The term is bounded by the existing daylight and shadow contribution.
+        float golden=smoothstep(.08,.20,uWaterSun.y)*(1.-smoothstep(.28,.65,uWaterSun.y));
+        sunlit+=vec3(1.05,.63,.16)*golden*daylight*smoothstep(.05,.43,bladeY);
+        vec3 day= pigment*mix(vec3(shade),sunlit,uDayDirect)*uDayTint*mix(.28,1.,smoothstep(0.,.78,skyLevel));
+        float lantern=0.;
+        for(int i=0;i<3;i++){
+          if(uMovingTorches[i].w<=0.)continue;
+          vec3 ray=uMovingTorches[i].xyz-vLocalWorld;float dist=length(ray);
+          lantern=max(lantern,(1.-smoothstep(.25,8.8,dist))*smoothstep(-.02,.32,ray.y)*uMovingTorches[i].w);
+        }
+        float torchGlow=max(vBlockLight,lantern);
+        vec3 flames=pigment*vec3(1.,.77,.49)*(.88*torchGlow+.42*torchGlow*torchGlow);
+        float fog=smoothstep(viewRange.x,viewRange.y,vDistance);
+        vec3 color=mix(max(day,flames)*uBrightness,mix(viewFog,vec3(.045,.060,.085),vCave),fog);
+        float dark=max(wgCaveBlackout(vLocalWorld),groundVeil(vLocalWorld,1.));
+        gl_FragColor=vec4(color*(1.-dark),1.);return;
+      }
       vec4 texel=terrainSample(blockLod);
       if(vTint.y>2.){if(wgChunkMask(gl_FragCoord.xy)>=texel.a)discard;}
       else if(texel.a<.42)discard;
@@ -7261,19 +7550,48 @@ function initPrograms() {
       float contact=clamp(vTint.w/3.,0.,1.);
       float ao=1.-uSmoothLighting*(.53*contact+.27*contact*contact);
       float leaf=floor(max(0.,-vTint.x)*.5);
-      float cityDirt=step(2.,vTint.x);
-      vec3 localTint=vec3(leaf>0.?-vTint.x-2.*leaf:vTint.x-2.*cityDirt,vTint.y>2.?1.:vTint.y,abs(vTint.z));
+      float scorch=floor(max(0.,vTint.x)*.25);
+      float baseRed=vTint.x-4.*scorch;
+      float cityDirt=step(2.,baseRed);
+      float snowTintData=vTint.z<=-2.?-vTint.z-2.:0.;
+      float blueTint=vTint.z<=-2.?fract(snowTintData)*4.:abs(vTint.z);
+      vec3 localTint=vec3(leaf>0.?-vTint.x-2.*leaf:baseRed-2.*cityDirt,vTint.y>2.?1.:vTint.y,blueTint);
       vec3 pigment=albedo*localTint;
       if(leaf>0.)pigment=wgSeasonLeaf(pigment,leaf);
       if(cityDirt>.5)pigment=wgCityDirt(pigment,vLocalWorld+vec3(uWaveOrigin.x,0.,uWaveOrigin.y),floor(mod(vTorchFace+.5,8.)),vDistance);
-      if(vTint.z<0.&&wetView<.5&&uSnowSkin.x>.015){
-        float cap=wgSnowSurface(vLocalWorld,uSnowSkin.x,uSnowSkin.y);
-        float edge=uSnowSkin.z<1.?1.:smoothstep(uSnowSkin.z-5.,uSnowSkin.z-1.,vDistance);
-        pigment=mix(pigment,wgSnowAlbedo,cap*edge*(leaf>0.?.82:1.));
+      if(scorch>.5){
+        vec3 p=vLocalWorld+vec3(uWaveOrigin.x,0.,uWaveOrigin.y);
+        float face=floor(mod(vTorchFace+.5,8.));
+        vec2 plane=face<1.5?p.zy:face<3.5?p.xy:p.xz;
+        float soot=wgSootNoise(plane*1.8+vec2(p.y*.17,p.x*.09));
+        float sootPatch=smoothstep(.18,.76,soot);
+        pigment=mix(pigment,pigment*vec3(.25,.20,.17),clamp(scorch/8.,0.,1.)*(.49+.45*sootPatch));
+      }
+      float surfaceSnow=0.;
+      if(vTint.w<-.5){
+        float grassSnowData=-vTint.w-1.;
+        float snowCode=floor(grassSnowData+.0001);
+        if(snowCode>.5&&wetView<.5){
+          float cut=snowCode/64.;
+          float depth=wgSnowDepth(uSnowSkin.x,cut);
+          float bladeY=fract(grassSnowData+.0001)*4.;
+          if(depth>.009){
+            if(uGrassSnow<.5||bladeY<depth)discard;
+            float frost=smoothstep(.015,.13,depth)*(.48+.52*smoothstep(depth,depth+.09,bladeY));
+            pigment=mix(pigment,wgSnowAlbedo,frost*.86);
+          }
+        }
+      }else if(vTint.z<0.&&wetView<.5&&uSnowSkin.x>.015){
+        float depth=wgSnowDepth(uSnowSkin.x,floor(snowTintData+.0001)/64.);
+        float cap=vTint.z<=-2.?smoothstep(.005,.026,depth):wgSnowSurface(vLocalWorld,uSnowSkin.x,uSnowSkin.y);
+        float edge=uSnowSkin.z<1.?1.:smoothstep(uSnowSkin.z-8.,uSnowSkin.z-5.,vDistance);
+        surfaceSnow=cap*edge*(leaf>0.?.82:1.);
+        pigment=mix(pigment,wgSnowAlbedo,surfaceSnow);
       }
       vec3 lit=pigment*light;
       float fog = smoothstep(viewRange.x, viewRange.y, vDistance);
       vec3 daytime=lit*uDayTint*ao*mix(.28,1.,smoothstep(0.,.78,skyLevel));
+      if(surfaceSnow>0.)daytime=mix(daytime,wgSnowDay(uDayTint.g)*mix(.96,1.,ao)*wgSnowGrain(vLocalWorld.xz+mod(uWaveOrigin,64.),vDistance),surfaceSnow);
 
       float face=mod(vTorchFace,8.);
       vec3 normal=face<.5?vec3(1,0,0):face<1.5?vec3(-1,0,0):
@@ -7347,7 +7665,7 @@ function initPrograms() {
   try{
     terrainDepthProgram=createProgram(voxelVertex,`
       precision ${gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision?'highp':'mediump'} float;
-      uniform sampler2D uAtlas;uniform float uDetailFade;
+      uniform sampler2D uAtlas;uniform float uDetailFade,uGrassSnow,uSnowDepthAmount;
       varying vec2 vUv;
       varying float vShade;
       varying vec3 vLocalWorld;varying float vTorchFace;varying vec4 vTint;
@@ -7355,12 +7673,13 @@ function initPrograms() {
       ${rigMediumShader}
       void main(){
         if(vTorchFace>=128.0&&inRigAir(vLocalWorld,true))discard;
+        if(vTint.w<-.5){float data=-vTint.w-1.;float code=floor(data+.0001);if(code>.5){float cut=code/64.;float depth=.494*clamp((uSnowDepthAmount-cut)/max(.001,1.-cut),0.,1.);if(depth>.009&&(uGrassSnow<.5||fract(data+.0001)*4.<depth))discard;}}
         if(uDetailFade<1.0&&wgChunkMask(gl_FragCoord.xy)>=uDetailFade)discard;
         if(vShade<=1.5){float a=texture2D(uAtlas,vUv).a;if(vTint.y>2.){if(wgChunkMask(gl_FragCoord.xy)>=a)discard;}else if(a<.42)discard;}
         gl_FragColor=vec4(0.0);
       }`);
     terrainDepthMaxAttribs=gl.getParameter(gl.MAX_VERTEX_ATTRIBS);
-    terrainDepthLocations={attributes:['aPosition','aUv','aTint','aShade','aFace'].map(n=>gl.getAttribLocation(terrainDepthProgram,n)),uniforms:Object.fromEntries(['uProjection','uView','uChunk','uDetailFade','uAtlas','uKelpOrigin','uKelpTime','uWindMotion','uLeafWind','uLeafOrigin','uRigAirMask','uRigAirOrigin','uRigAirAxes','uRigAirMin','uRigAirSize','uRigAirRows'].map(n=>[n,gl.getUniformLocation(terrainDepthProgram,n)]))};
+    terrainDepthLocations={attributes:['aPosition','aUv','aTint','aShade','aFace'].map(n=>gl.getAttribLocation(terrainDepthProgram,n)),uniforms:Object.fromEntries(['uProjection','uView','uChunk','uDetailFade','uAtlas','uGrassSnow','uSnowDepthAmount','uKelpOrigin','uKelpTime','uWindMotion','uLeafWind','uLeafOrigin','uRigAirMask','uRigAirOrigin','uRigAirAxes','uRigAirMin','uRigAirSize','uRigAirRows'].map(n=>[n,gl.getUniformLocation(terrainDepthProgram,n)]))};
   }catch(error){console.warn('Terrain depth unavailable:',error);}
 
   lineProgram = createProgram(lineVertex, lineFragment);
@@ -7375,7 +7694,7 @@ function initPrograms() {
     }`,lineFragment);
   deathLootBeam=makeDeathLootBeam(gl,createProgram);signRenderer=makeSignRenderer(gl,createProgram);
   voxelLocations={attributes:['aPosition','aUv','aTint','aShade','aFace'].map(n=>gl.getAttribLocation(voxelProgram,n)),
-    uniforms:Object.fromEntries(['uTerrainMips','uTileGrid','uCloudBase','uCloudField','uProjection','uView','uChunk','uEye','uWaterScene','uFrameSize','uReflectionEye','uWaterZenith','uWaterSun','uCloudEye','uMirrorClip','uMirrorY','uPlanar','uClouds','uWaterReflections','uWaterLodEdge','uOceanStrength','uFogColor','uFogRange','uBrightness','uLiquid','uRigAirMask','uRigAirOrigin','uRigAirAxes','uRigAirMin','uRigAirSize','uRigAirRows','uSubmerged','uSeaOptics','uAnimTime','uWaveOrigin','uKelpTime','uKelpOrigin','uWindMotion','uLeafWind','uLeafOrigin','uSeasonLeaf','uSnowSkin','uDetailFade','uAtlas','uPilotGlow','uSmoothLighting','uDayTint','uDayDirect','uSunDirection','uMovingTorches[0]','uCaveDark','uShadowVeil','uPortalClip'].map(n=>[n,gl.getUniformLocation(voxelProgram,n)]))};
+    uniforms:Object.fromEntries(['uTerrainMips','uTileGrid','uCloudBase','uCloudField','uProjection','uView','uChunk','uEye','uWaterScene','uFrameSize','uReflectionEye','uWaterZenith','uWaterSun','uCloudEye','uMirrorClip','uMirrorY','uPlanar','uClouds','uWaterReflections','uWaterLodEdge','uOceanStrength','uFogColor','uFogRange','uBrightness','uLiquid','uRigAirMask','uRigAirOrigin','uRigAirAxes','uRigAirMin','uRigAirSize','uRigAirRows','uSubmerged','uSeaOptics','uAnimTime','uWaveOrigin','uKelpTime','uKelpOrigin','uWindMotion','uLeafWind','uLeafOrigin','uSeasonLeaf','uSnowSkin','uGrassSnow','uDetailFade','uAtlas','uPilotGlow','uSmoothLighting','uDayTint','uDayDirect','uSunDirection','uMovingTorches[0]','uCaveDark','uShadowVeil','uPortalClip'].map(n=>[n,gl.getUniformLocation(voxelProgram,n)]))};
   outlineBuffer = gl.createBuffer();rigSelectionHighlight=makeRigSelectionHighlight(gl,createProgram);rigIssueBuffer=gl.createBuffer();rigIssueDrawKey="";lineGuideBuffer=gl.createBuffer();lineDrawKey='';buildingGuideBuffer=buildingFillBuffer=null;buildingGuideKey='';oreSenseBuffer=gl.createBuffer();oreSenseDrawKey='';routeBuffer=gl.createBuffer();routeDrawKey="";
   waterReflection=makeWaterReflection(gl);
   try{sunShadow=makeSunShadow(gl,createProgram,lookAt,{mobile:touch?.enabled,enabled:lightingEnabled});}catch(error){console.warn('Sun shadows unavailable:',error);}
@@ -7394,12 +7713,13 @@ function initPrograms() {
   try{drawPrecipitation=makeWeatherPrecipitation(gl,createProgram);}catch(error){console.warn('Weather particles unavailable:',error);}
   try{drawSurvivalSky=makeSurvivalSky(gl,createProgram,cloudField);}catch(error){console.warn('Dynamic sky unavailable:',error);}
   drawFragments=makeFragmentRenderer(gl,createProgram);
+  try{drawFireVolume=makeWorldFireVolumeRenderer(gl,createProgram);}catch(error){drawFireVolume=null;console.warn('Fire volume renderer unavailable:',error);}
   try{drawWaterDistortion=makeUnderwaterDistortion(gl,createProgram);}catch(error){console.warn("Water distortion unavailable:",error);}
   try{drawSwimMotes=makeSwimMoteRenderer(gl,createProgram);}catch(error){console.warn("Swim particles unavailable:",error);}
   heldRenderer=makeHeldRenderer(gl,createProgram,FACE_LIST,(type,face)=>tileCoordinates(textureForFace(type,face)),
     // Plants share world-atlas tiles; a block ID is not necessarily the tile name.
     tintFor,id=>BLOCK_BY_ID.get(id)?.plant?textureForFace(id,'front'):ICON_TILES.includes(id),
-    id=>renderedChestPart(id)??(id===BED_ITEM?bedItemMesh():(isRepairBench(id)||isChest(id)||bedPart(id)||doorPart(id)||hatchInfo(id))?furnitureMesh(id):fixtureItemMesh(id)??pebbleItemMesh(id)),
+    id=>renderedChestPart(id)??stoneFurnaceMesh(id)??(id===BED_ITEM?bedItemMesh():(isRepairBench(id)||isChest(id)||bedPart(id)||doorPart(id)||hatchInfo(id))?furnitureMesh(id):fixtureItemMesh(id)??pebbleItemMesh(id)),
     tileCoordinates,name=>textureTiles.get(name)?.canvas?.getContext?.('2d')?.getImageData(0,0,16,16).data,
     id=>id===RIG_TIRE_MESH?octagonTireMesh(tileCoordinates):customAssetModels.get(id)?.held,id=>cubeVisualIds.has(id));
 }
@@ -7473,7 +7793,10 @@ class TerrainVertexStream{
   }
 }
 function* rebuildChunkMesh(chunk) {
-  const startedEpoch=chunk.meshEpoch;
+  const bladeSettings=activeGrassSettings,grassFocus=rigPick?.camera??player;
+  const bladeFocusX=chunkCoord(grassFocus.x),bladeFocusZ=chunkCoord(grassFocus.z);
+  const bladeBand=grassBand(chunk.cx,chunk.cz,bladeFocusX,bladeFocusZ,bladeSettings);chunk.grassBand=bladeBand;chunk.grassBandSignature=grassBandKey(chunk.cx,chunk.cz,bladeFocusX,bladeFocusZ,bladeSettings);
+  const startedEpoch=chunk.meshEpoch,fireRegion=worldFire.region(chunk.cx,chunk.cz);
   if (!gl || !voxelLocations) return;
   const typedVerts=meshVertexPagesEnabled;
   const newOutput=typedVerts?()=>new TerrainVertexStream():()=>[];
@@ -7536,7 +7859,8 @@ function* rebuildChunkMesh(chunk) {
   const lightPassable=(x,y,z)=>!solidMesh(x,y,z);
   const emitters=world.lightsNear(chunk.cx,chunk.cz).filter(t=>Math.max(0,chunk.originX-t.x,t.x-(chunk.originX+15))+Math.max(0,chunk.originZ-t.z,t.z-(chunk.originZ+15))<=15);
   yield;
-  const level=emitters.length?terrainLightFlood(emitters,lightPassable):null;
+  const lightTarget=clippedTerrainLight&&(emitters.length>=4||emitters.some(t=>t.x<chunk.originX||t.x>chunk.originX+15||t.z<chunk.originZ||t.z>chunk.originZ+15))?[chunk.originX-2,chunk.originZ-2,chunk.originX+17,chunk.originZ+17]:null;
+  const level=emitters.length?terrainLightFlood(emitters,lightPassable,undefined,false,lightTarget):null;
   if(level)yield;
   const anomalies=world.liminalLightsNear(chunk.cx,chunk.cz);
   const witchLevels=anomalies.length?[]:null;
@@ -7611,6 +7935,7 @@ function* rebuildChunkMesh(chunk) {
   for (const block of world.meshBlocks(chunk,id=>skyOpaqueType(id)&&hidesNeighbor(id))) {
     if(++visited%48===0)yield;
     const style=styleFor(block.type),material=style.material,height=material?.plant;
+    const fireLevel=fireRegion?worldFire.markLevel(fireRegion,block.x,block.y,block.z):0;
     const stain=block.type.startsWith('stained_glass_')||block.type.startsWith('stained_pane_');
     const molten=block.type==='lava';
     if(material?.fluid&&!molten)continue;
@@ -7627,6 +7952,36 @@ function* rebuildChunkMesh(chunk) {
     const tint=style.biomeTinted&&col?.config?biomeTint[col.biome]:style.tint;
     const wear=style.wearKind&&block.y>=CITY_GROUND-4&&inCity(block.x,block.z)?cityWearTint(style.wearKind,block.x,block.y,block.z,tint):null;
     const {placed,doorInfo,bed,visibleCube,door,art}=style;
+    // Turf is a visual mesh only: no new block, no change to placement or AI.
+    // Keep decorations out of water, roofs, existing plants and the city.
+    const bladePlant=bladeSettings.grassPlants&&!visibleCube&&!art&&isBladePlant(block.type);
+    // Any exposed grass block, including the city preset and player edits.
+    const grassAbove=block.type==='grass'?meshType(block.x,block.y+1,block.z):null;
+    const turf=bladeBand>0&&isTurfSurface(block.type,grassAbove,BLOCK_BY_ID.get(grassAbove));
+    if(bladePlant||turf){
+      const rawCount=bladePlant?plantBladeCount(bladeSettings):turfBladeCount(block.x,block.y,block.z,bladeSettings);
+      const count=bladePlant||bladeSettings.grassStyle==='carpet'?rawCount:grassLodCount(rawCount,bladeBand);
+      if(count){
+        const y=block.y+(turf?1:0),maxHeight=bladePlant?height:bladeSettings.grassStyle==='carpet'?GRASS_TURF_HEIGHT:GRASS_RIBBON_HEIGHT;
+        const [u,v,U,V]=tileCoordinates(block.type==='dry_grass'?'sand':block.type==='frost_tuft'?'snow_block':'wind_grass_blade');
+        const light=4+(level?.(block.x,y,block.z)??0)*8+sky(block.x,y,block.z)*128;
+        const bladeTint=block.type==='dry_grass'?[.84,1,.65]:block.type==='frost_tuft'?[.78,1,.91]:turf?tint:(col?.config?biomeTint[col.biome]:tintFor('grass'));
+        const colKey=(block.z-chunk.originZ)*16+block.x-chunk.originX;
+        let snowCode=0;
+        if(col&&colKey>=0&&colKey<256&&snowZone(columnZone(col),'winter')){
+          if(snowRoofCache[colKey]===-2)snowRoofCache[colKey]=world.roofY(block.x,block.z,rainRoof);
+          if(snowRoofCache[colKey]===y-1)snowCode=Math.round(snowPatchThreshold(block.x+.5,block.z+.5)*64);
+        }
+        const carpet=turf&&bladeSettings.grassStyle==='carpet';
+        const renderBlade=carpet?forGrassCarpet:forGrassBlade;let lastBladeVariation=NaN,bladeTone,lastAngle=NaN,grassFace;
+        renderBlade(block.x,y,block.z,count,maxHeight,(x,dy,z,tx,ty,flex,variation,angle)=>{
+          const [u0,v0,u1,v1]=[u,v,U,V];if(variation!==lastBladeVariation){lastBladeVariation=variation;bladeTone=grassBladeColorScale(variation);}const tone=bladeTone;if(angle!==lastAngle){lastAngle=angle;grassFace=packGrassFace(light,angle);}
+          output.push(block.x-chunk.originX+x,y+dy,block.z-chunk.originZ+z,
+            u0+(u1-u0)*tx,v0+(v1-v0)*ty,bladeTint[0]*tone[0],packGrassGreen(bladeTint[1]*tone[1],flex),bladeTint[2]*tone[2],4*snowCode+Math.min(3.95,dy),grassFace);
+        },bladeSettings,bladeBand,bladeFocusX,bladeFocusZ);
+      }
+      if(bladePlant&&count)continue;
+    }
     const rotation=saplingForLog(block.type)&&timberAngles.get([block.x,block.y,block.z].join());
     if(rotation){
       const m=timberPose(rotation,block.x-chunk.originX,block.y,block.z-chunk.originZ);
@@ -7683,15 +8038,16 @@ function* rebuildChunkMesh(chunk) {
           const strange=witchLevels?packCaveLight(witchLevels,f=>sampleFaceLight(f,lightPassable,ax,ay,az,delta,corner)):0;
           const packed=face+torch*8+ambient*128+strange*2048;
           const wc=face===4?wear?.top:wear?.side;
-          output.push(dx+x,block.y+y,dz+z,g[j+3],g[j+4],encodeCityWear(wc?.[0]??1,wear),wc?.[1]??1,wc?.[2]??1,g[j+5]+4*occlusion[0],packed);
+          output.push(dx+x,block.y+y,dz+z,g[j+3],g[j+4],encodeScorchRed(encodeCityWear(wc?.[0]??1,wear),fireLevel),wc?.[1]??1,wc?.[2]??1,g[j+5]+4*occlusion[0],packed);
         }
       }
       continue;
     }
-    const furniture=!visibleCube&&material?.partial?furnitureMesh(block.type,joined):null;
+    const furnaceModel=!visibleCube&&stoneFurnaceMesh(block.type);
+    const furniture=furnaceModel||(!visibleCube&&material?.partial?furnitureMesh(block.type,joined):null);
     if(furniture){
       const pane=isWindowItem(fixtureItem(block.type)),glassBounds=pane?worldFurnitureBounds(block.type):null;
-      const lm=(level?.(block.x,block.y,block.z)??0)*8+sky(block.x,block.y,block.z)*128;
+      const lm=furnaceModel?(level?.(block.x,block.y+1,block.z)??0)*8+sky(block.x,block.y+1,block.z)*128:(level?.(block.x,block.y,block.z)??0)*8+sky(block.x,block.y,block.z)*128;
       const chest=isChest(block.type)?builtInChestParts(joined):null;
       const fixedOutput=output;
       for(const part of chest?[...chest.body,chest.lid]:furniture.boxes){
@@ -7740,7 +8096,7 @@ function* rebuildChunkMesh(chunk) {
               lightbits=side*8+ambient*128+strange*2048;
             }
             output.push(block.x-chunk.originX+x,block.y+y,block.z-chunk.originZ+z,
-              ...uvs[i],encodeCityWear((faceIndex===4?wear?.top:wear?.side)?.[0]??1,wear),stain?3:(faceIndex===4?wear?.top:wear?.side)?.[1]??1,(faceIndex===4?wear?.top:wear?.side)?.[2]??1,face.shade+4*cornerAO,lightbits+faceIndex);
+              ...uvs[i],encodeScorchRed(encodeCityWear((faceIndex===4?wear?.top:wear?.side)?.[0]??1,wear),fireLevel),stain?3:(faceIndex===4?wear?.top:wear?.side)?.[1]??1,(faceIndex===4?wear?.top:wear?.side)?.[2]??1,face.shade+4*cornerAO,lightbits+faceIndex);
           }
         }
       }
@@ -7880,11 +8236,12 @@ function* rebuildChunkMesh(chunk) {
       const order=occlusion[0]+occlusion[2]>occlusion[1]+occlusion[3]?alternate:triOrder;
 
       const faceTint=(faceIndex===4?wear?.top:wear?.side)??tint;
-      const packedRed=encodeCityWear(encodeFoliageRed(faceTint[0],style.seasonLeaf),wear);
+      const packedRed=encodeScorchRed(encodeCityWear(encodeFoliageRed(faceTint[0],style.seasonLeaf),wear),fireLevel);
+      const snowBlue=snowTop?-(2+Math.round(snowPatchThreshold(block.x+.5,block.z+.5)*64)+Math.min(3.95,faceTint[2])*.25):faceTint[2];
       if(meshAssemblyEnabled){
         // Keep output ordering and arithmetic unchanged. The two triangles
         // share one material and face offsets; only the corner fields vary.
-        const green=stain?3:faceTint[1],blue=molten?lavaBanks:snowTop?-faceTint[2]:faceTint[2];
+        const green=stain?3:faceTint[1],blue=molten?lavaBanks:snowBlue;
         const sign=Math.sign(shade)*4,dx=face.delta[0]*glassGap,dy=face.delta[1]*glassGap,dz=face.delta[2]*glassGap;
         const rotation=faceIndex>=4?(faceIndex===4?dir:-dir)+4:0,cornerOrder=tile.cornerOrder;
         for(let j=0;j<6;j++){
@@ -7909,7 +8266,7 @@ function* rebuildChunkMesh(chunk) {
         }
         output.push(
           localX+corner[0]-face.delta[0]*glassGap, block.y+lift-face.delta[1]*glassGap, localZ+corner[2]-face.delta[2]*glassGap,
-          uv[0], uv[1], packedRed, stain?3:faceTint[1], molten?lavaBanks:snowTop?-faceTint[2]:faceTint[2], shade+Math.sign(shade)*4*occlusion[cornerIndex], packed,
+          uv[0], uv[1], packedRed, stain?3:faceTint[1], molten?lavaBanks:snowBlue, shade+Math.sign(shade)*4*occlusion[cornerIndex], packed,
         );
       }
     }
@@ -7941,7 +8298,7 @@ function* rebuildChunkMesh(chunk) {
     treeRanges.push([root,offset/10,positions.length/10]);if(typedVerts)positions.copyTo(data,offset);else data.set(positions,offset);offset+=positions.length;
   }
   bounds=unionMeshBounds(bounds,yield* meshBounds(data.subarray(fixedEnd)));
-  const compact=nearIndexEnabled?(yield* nearIndexMesh(data)):null;
+  const compact=wideGrassIndex?(yield* localIndexMesh(data)):nearIndexEnabled?(yield* nearIndexMesh(data)):null;
   if(chunk.meshEpoch!==startedEpoch)return;
   const stage={treeRanges,baseCount,doorBands,bounds,data,nearVertices:compact?.vertices??null,nearIndices:compact?.indices??null,terrainSections,singleTerrainPass,epoch:chunk.meshEpoch};
   const group=meshEditGroups.get(chunk);
@@ -7957,7 +8314,7 @@ function installChunkGeometry(chunk,{treeRanges,baseCount,doorBands,bounds,data,
   chunk.buffer ??= gl.createBuffer();
   if(nearIndices)chunk.nearIndex??=gl.createBuffer();
   else if(chunk.nearIndex){gl.deleteBuffer(chunk.nearIndex);chunk.nearIndex=null;}
-  const indexed=!!chunk.nearIndex;
+  const indexed=!!chunk.nearIndex;chunk.nearIndexType=nearIndices instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;
   gl.bindBuffer(gl.ARRAY_BUFFER, chunk.buffer);
   uploadChunkData(indexed?nearVertices:data);
   if(indexed){
@@ -8966,11 +9323,14 @@ function drawScene(cameraDt = 0) {
     const previous=weatherSample;
     weatherSample=localWeather(mode==='survival'?skySeconds:creativeWeatherSeconds);
     if(!weatherSample.canSnow){
-      weatherView.state.snow=weatherSnowAmount=weatherSnowPreview=0;
+      weatherView.state.snow=0;
+      // Seasonal melt retains the existing accumulation; only non-snow biomes clear it.
+      if(!snowZone(weatherZone(Math.floor(player.x),Math.floor(player.z)),'winter'))weatherSnowAmount=weatherSnowPreview=0;
     }
     if(weatherSample.canSnow||weatherSample.arid)weatherView.state.rain=0;
     if(previous&&(previous.canSnow!==weatherSample.canSnow||previous.arid!==weatherSample.arid)){
-      snowCover?.reset();drawPrecipitation?.reset();
+      drawPrecipitation?.reset();
+      if(!snowZone(weatherZone(Math.floor(player.x),Math.floor(player.z)),'winter'))snowCover?.reset();
     }
     weatherSampleAt=weatherNow+240;
   }
@@ -9109,14 +9469,14 @@ function drawScene(cameraDt = 0) {
       if(nearCasterPlan&&planes===nearCasterPlanes){
         for(let i=0;i<nearCasterPlan.length;i+=3){
           const c=nearCasterPlan[i];
-          submit(c.buffer,nearCasterPlan[i+2],40,12,atlasTexture,c.originX-originX,0,c.originZ-originZ,0,false,c.nearIndex??null,.42,0,nearCasterPlan[i+1]);
+          submit(c.buffer,nearCasterPlan[i+2],40,12,atlasTexture,c.originX-originX,0,c.originZ-originZ,0,false,c.nearIndex??null,.42,0,nearCasterPlan[i+1],null,0,c.nearIndexType,true);
         }
         return;
       }
       for(const c of world.chunks.values()){
         if(!c.buffer||!c.meshReady||!chunkInView(planes,c,c.renderBounds,originX,originZ))continue;
         terrainRanges(c,world.chunks,(first,count)=>{
-          submit(c.buffer,count,40,12,atlasTexture,c.originX-originX,0,c.originZ-originZ,0,false,c.nearIndex??null,.42,0,first);
+          submit(c.buffer,count,40,12,atlasTexture,c.originX-originX,0,c.originZ-originZ,0,false,c.nearIndex??null,.42,0,first,null,0,c.nearIndexType,true);
         },terrainSectionCull?hiddenSections(planes,c,originX,originZ):null);
         const moving=activeDoors.get(c);
         if(moving)submit(moving.buffer,moving.count,40,12,atlasTexture,c.originX-originX,0,c.originZ-originZ);
@@ -9147,7 +9507,8 @@ function drawScene(cameraDt = 0) {
 
   if(measureFrame)frameCosts.shadow=lighting?performance.now()-shadowStart:0;
   const seconds=previewClock*.001;
-  const skyCloudOffset=point=>cloudOffset(...point,seconds);
+  advanceCloudDrift(cloudDrift,seconds-lastCloudSeconds,weather?.windX??0,weather?.windZ??0);lastCloudSeconds=seconds;
+  const skyCloudOffset=point=>cloudOffset(...point,seconds,cloudDrift);
   const cloudEye=skyCloudOffset(eye);
   const cloudMode={off:0,shader:1,blocky:2}[gameOptions.values.clouds]??2;
   const waterSetting=gameOptions.values.waterReflections;
@@ -9234,14 +9595,14 @@ function drawScene(cameraDt = 0) {
     if(plan&&!plan.length&&!activeDoors.has(c))return;
     const {attributes,uniforms:loc}=locations;
     gl.uniform1f(loc.uDetailFade,fade&&showVista?(c.lodAlpha??1):1);
-    const index=liquid?c.waterIndex??null:c.nearIndex??null;
+    const index=liquid?c.waterIndex??null:c.nearIndex??null,indexType=liquid?gl.UNSIGNED_SHORT:c.nearIndexType??gl.UNSIGNED_SHORT;
     terrainSubmission.bind(liquid?c.waterBuffer:c.buffer,attributes,index);
     try{
       gl.uniform2f(loc.uChunk,c.originX-passOriginX,c.originZ-passOriginZ);
       if(liquid)terrainSubmission.drawRange(0,c.waterCount,index);
       else {
-        if(plan)terrainSubmission.drawRanges(plan,index);
-        else terrainRanges(c,showVista?visualTreeRoots:world.chunks,(first,count)=>terrainSubmission.drawRange(first,count,index),hidden);
+        if(plan)terrainSubmission.drawRanges(plan,index,indexType);
+        else terrainRanges(c,showVista?visualTreeRoots:world.chunks,(first,count)=>terrainSubmission.drawRange(first,count,index,indexType),hidden);
         const moving=activeDoors.get(c);
         if(moving){terrainSubmission.bind(moving.buffer,attributes);gl.drawArrays(gl.TRIANGLES,0,moving.count);}
       }
@@ -9267,6 +9628,7 @@ function drawScene(cameraDt = 0) {
     gl.uniform1f(u.uKelpTime,seconds);gl.uniform2f(u.uKelpOrigin,originX%4096,originZ%4096);
     gl.uniform1f(u.uWindMotion,windScale);gl.uniform3fv(u.uLeafWind,leafWind);gl.uniform2f(u.uLeafOrigin,originX%4096,originZ%4096);gl.uniform4fv(u.uSeasonLeaf,leafPalette);
     gl.uniform3f(u.uSnowSkin,snowAmount,snowLine,clip===null?(mobile?14:24):0);
+    gl.uniform1f(u.uGrassSnow,gameOptions.values.grassThroughSnow?1:0);
     bindRigAirMask(platformDemo,u,originX,originZ);
     bindRenderCaveBlackout(gl,voxelProgram);
     gl.uniform4f(u.uShadowVeil,player.x-originX,player.y,player.z-originZ,shadeEcho??0);
@@ -9449,6 +9811,7 @@ function drawScene(cameraDt = 0) {
     for(let i=0;i<terrainDepthMaxAttribs;i++)gl.disableVertexAttribArray(i);
     gl.useProgram(terrainDepthProgram);gl.uniformMatrix4fv(d.uProjection,false,projection);gl.uniformMatrix4fv(d.uView,false,view);gl.uniform1i(d.uAtlas,0);
     gl.uniform1f(d.uKelpTime,seconds);gl.uniform2f(d.uKelpOrigin,originX%4096,originZ%4096);
+    gl.uniform1f(d.uGrassSnow,gameOptions.values.grassThroughSnow?1:0);gl.uniform1f(d.uSnowDepthAmount,snowAmount);
     gl.uniform1f(d.uWindMotion,windScale);gl.uniform3fv(d.uLeafWind,leafWind);gl.uniform2f(d.uLeafOrigin,originX%4096,originZ%4096);
     bindRigAirMask(platformDemo,d,originX,originZ);
     gl.colorMask(false,false,false,false);
@@ -9489,7 +9852,7 @@ function drawScene(cameraDt = 0) {
   }
 
   snowDrawn=useWeather&&snowCover?snowCover.draw({projection,view,eye,ox:originX,oz:originZ,dt:cameraDt,
-    amount:snowAmount,roofAt:(x,z)=>{return snowZone(weatherZone(x,z),weatherSample?.season)?snowRoof(x,z):Infinity;},
+    amount:snowAmount,roofAt:(x,z)=>{return snowZone(weatherZone(x,z),'winter')?snowRoof(x,z):Infinity;},
     fogColor:visualSky.horizon,fogRange:dampFog(normalFog),daylight:Math.max(.22,tint[1]),mobile:!!touch?.enabled,underwater:underwater||cabinView}):0;
   if(snowDrawn)vertexBindingsStale=true;
   const cabinGlass=[];
@@ -9653,6 +10016,12 @@ function drawScene(cameraDt = 0) {
   }
   const sceneFlameAnchors=[];
   const allowFlame=started&&!debugFlight&&gameOptions.values.debrisQuality!=='off';
+  const staticFire=nearbyWildfires(eye,!allowFlame),movingFire=[];
+  for(const f of fallingTrees)if(f.fireFall)for(const p of f.parts)if(p.burn?.active){const pose=fallPose(f,p,originX,originZ),x=pose[12]+originX,y=pose[13],z=pose[14]+originZ;movingFire.push({x,y,z,bx:x-.5,by:y-.5,bz:z-.5,seedX:p.burn.active[0],seedY:p.burn.active[1],seedZ:p.burn.active[2],seed:p.burn.active[0]*17+p.burn.active[1]*31+p.burn.active[2]*47,sideX:1,sideZ:0,mask:31,kind:'wildfire',material:f.id,volumeOnly:!!drawFireVolume,essentialOnly:!allowFlame,distant:Math.hypot(x-eye[0],y-eye[1],z-eye[2])>32});}
+  const fireAnchors=movingFire.length?[...movingFire,...staticFire]:staticFire;if(!allowFlame&&!fireAnchors.length)worldFlames.points.length=0;
+  const smokePoints=allowFlame&&!roomWorld?wildfireSmoke.update(fireAnchors.length?fireVisualCache.plumes??[]:[],worldTime,eye,lowEffects(),weather?.windX??0,weather?.windZ??0):wildfireSmoke.clear();
+  const nearFlameSources=allowFlame?nearbyFlames(eye):[];
+  const forgeSmokePoints=allowFlame&&(!roomWorld||roomWorld.isHost)?furnaceSmoke.update(flameCache.furnaceRows??[],worldTime,eye,lowEffects(),weather?.windX??0,weather?.windZ??0):furnaceSmoke.clear();
   const dropOutlineScale=pixelHeight/height;
   let dropLabels=0;
   const annotated=mode==='survival'&&playing&&hudVisible&&!isDead()&&!debugFlight;
@@ -9842,10 +10211,12 @@ function drawScene(cameraDt = 0) {
       }
     }
   }
-  if(drawFragments&&(fragments.pieces.length||allowFlame)){
+  lastFireVolumeVertices=drawFireVolume&&fireAnchors.length?drawFireVolume(fireAnchors,projection,view,originX,originZ,worldTime,!allowFlame||lowEffects(),rebase(eye),underwater?mobFog?.color??UNDERWATER_FOG:visualSky.horizon,underwater?[0,mobFog?.end??18]:dampFog(showVista&&settingVista?[vista*16*.16,vista*16]:normalFog),atlasTexture):0;
+  if(drawFragments&&(fragments.pieces.length||allowFlame||fireAnchors.length||smokePoints.length||forgeSmokePoints.length)){
     const before=measureFrame?performance.now():0;
-    const flames=allowFlame?worldFlames.build([...sceneFlameAnchors,...nearbyFlames(eye)],worldTime,lowEffects()):[];
-    drawFragments(fragments.pieces,projection,view,pixelHeight,originX,originZ,atlasTexture,flames);
+    const flameSources=[...fireAnchors,...(allowFlame?[...sceneFlameAnchors,...nearFlameSources]:[])];
+    const flames=worldFlames.build(flameSources,worldTime,!allowFlame||lowEffects());
+    drawFragments(fragments.pieces,projection,view,pixelHeight,originX,originZ,atlasTexture,smokePoints.length||forgeSmokePoints.length?flames.concat(smokePoints,forgeSmokePoints):flames);
     if(measureFrame)debrisMs+=performance.now()-before;
   }
   if(liquids.length){
@@ -9879,7 +10250,7 @@ function drawScene(cameraDt = 0) {
     renderVehicleLeaks(platformDemo,projection,view,originX,originZ,worldTime);
   }
   weatherParticles=useWeather&&drawPrecipitation?drawPrecipitation({projection,view,eye,ox:originX,oz:originZ,
-    dt:simulationRunning()?cameraDt:0,rain:weather.rain,snow:weather.snow,
+    dt:simulationRunning()?cameraDt:0,rain:weather.rain,snow:weather.snow,windX:weather.windX,windZ:weather.windZ,
     daylight:Math.max(.20,Math.min(1,.32+visualSky.tint[1]*.65)),underwater:underwater||cabinView,mobile:!!touch?.enabled,roofAt:weatherSample.canSnow?snowPrecipitationRoof:precipitationRoof}):0;
   if(weatherParticles)vertexBindingsStale=true;
   drawOreSense(projection,view,originX,originZ);
@@ -10815,7 +11186,7 @@ function platformCommand(action){
     throw Error('Dock the assembled vehicle before using a demo.');
   }
   if(action==='kit'&&mode==='creative'&&!roomWorld){
-    hotbarBlocks.splice(0,9,RIG_BASE,'rig_core','rig_core_mk2','rig_core_mk3',RIG_HELM,RIG_WHEEL,RIG_ROTOR,RIG_PROPELLER,RIG_AIR);
+    survival.creativeSlots([RIG_BASE,'rig_core','rig_core_mk2','rig_core_mk3',RIG_HELM,RIG_WHEEL,RIG_ROTOR,RIG_PROPELLER,RIG_AIR].map((id,i)=>[i,id]));
     makeHotbar();updateInventoryItems();
     return 'Vehicle kit in slots 1–9. Assemble with a Helm and Rotors, Water Propellers, or 3+ Wheels. Sneak + use the Core.';
   }
@@ -14503,6 +14874,17 @@ function placeSelected(drag=false) {
   for(const [item,hand] of choices){
     if(!item)continue;
     const swing=()=>{handSwingStart=worldTime;handAction='place';queuedSword=null;offhandSwing=hand==='offhand';roomWorld?.swing('place');};
+    if(!remote&&item==='fire_starter'&&currentTarget){
+      if(roomWorld){showToast('World fire currently supports local worlds only');return;}
+      const {x,y,z}=currentTarget;
+      if(!inBuildRange(y)||!fireFuel(world.getMeshType(x,y,z))){showToast('Aim at dry wood or foliage');return;}
+      if(mode==='survival'&&heldStack(hand)?.id!=='fire_starter')return;
+      if(worldFire.ignite(x,y,z)){
+        if(mode==='survival')spendFromHand(hand,'fire_starter');
+        swing();queueSave(false);foley.play('place','torch');updateTarget();
+      }else showToast('Cannot ignite this block');
+      return;
+    }
     if(!remote&&item==='torch'&&currentTarget&&!player.sneaking){
       const lamp=cityLampTarget(currentTarget.x,currentTarget.y,currentTarget.z,world.getMeshType);
       if(lamp){
@@ -14783,7 +15165,7 @@ function frame(time) {
   }
   if(started&&playing&&simulating&&!document.hidden&&!inRoomSave()&&elapsed<1)cardPlaySeconds+=elapsed;
   titleEcho.observe(player.x,player.y,player.z,controls&&simulating&&!debugFlight&&!creativeFlying&&!platformDemo?.pilot,time);
-  if(simulating&&!roomWorld)projectiles.step(dt);
+  if(simulating&&!roomWorld){projectiles.step(dt);if(!document.hidden)stepWorldFire(dt);}
   if(simulating)collectArrows();
   if(!simulating&&pendingCoreWarp)finishCoreWarp();
   const airHint=Boolean(started&&playing&&hudVisible&&platformDemo?.pilot&&helmPowered(platformDemo)&&!liveWorldMenu()&&!touch?.enabled);
@@ -15609,6 +15991,7 @@ function installControls() {
   document.querySelector('#death-title').addEventListener('click',returnToTitle);
   respawnButton.addEventListener('click',respawn);
   document.querySelectorAll('.open-options-button').forEach(button=>button.addEventListener('click',()=>gameOptions.open()));
+  document.querySelector('#pause-game-mode').addEventListener('click',()=>{try{showToast(changeGameMode(mode==='creative'?'survival':'creative'));}catch(e){showToast(e.message);}});
   document.querySelector('#pause-multiplayer').addEventListener('click',()=>{if(!ui.multiplayer.open)ui.multiplayer.showModal();});
   document.querySelector('#pause-multiplayer-back').addEventListener('click',()=>ui.multiplayer.close());
   ui.resume.addEventListener('click', () => {
@@ -16205,6 +16588,7 @@ function applyVerifiedRoomEdit(peer,v,notice){
   }
 }
 function paintGameMenu(online){
+  const modeButton=document.querySelector('#pause-game-mode');modeButton.hidden=online;modeButton.textContent='Game Mode: '+(mode==='creative'?'Creative':'Survival')+' (Switch)';
   document.querySelector('#pause-multiplayer').textContent='World Options';
   document.querySelector('#pause-status').textContent=online?' MULTIPLAYER LIVE':' GAME PAUSED';
   document.querySelector('#pause-description').hidden=!online;
@@ -16409,6 +16793,10 @@ boot().catch((error) => {
   ui.enter.disabled = true;
   loadScreen.fail('Game files or graphics could not be initialized. Retry to start again.');
 });
+
+
+
+
 
 
 

@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {cloudOffset,advanceCloudDrift} from './render/shader-clouds.js';
+import {sameFireGeometry,fireVolumeVertices} from './render/world-fire-volume.js';
+let drift=[0,0];advanceCloudDrift(drift,.1,.8,-.6);assert.ok(drift[0]<0&&drift[1]>0);
+const prior=drift.slice();advanceCloudDrift(drift,0,-.8,.6);assert.deepEqual(drift,prior);
+for(let i=0;i<1000;i++)advanceCloudDrift(drift,.016,-.8,.6);
+assert.ok(drift[0]>prior[0]&&drift[1]<prior[1]);
+const a=cloudOffset(-100,320,20,1,drift),b=cloudOffset(-100,320,20,999,drift);
+assert.deepEqual(a,b);assert.equal(a[1],320);
+const rows=[{bx:0,by:200,bz:0,mask:31,seed:10,distant:false,connectedAbove:false}];
+assert.equal(sameFireGeometry(rows,[{...rows[0],seed:99,kind:'wildfire'}]),true);
+for(const patch of [{bx:.01},{by:201},{bz:2},{mask:3},{connectedAbove:true},{distant:true},{seedX:8}])assert.equal(sameFireGeometry(rows,[{...rows[0],...patch}]),false);
+const all=Array.from({length:64},(_,i)=>({...rows[0],bx:i}));
+const mixed=all.map((r,i)=>({...r,distant:i>=16}));
+assert.equal(fireVolumeVertices(all).vertices,5376);
+assert.equal(fireVolumeVertices(mixed).vertices,3072);
+console.log('Weather drift continuity and 64-cell fire geometry, 5376 to 3072 vertices; all cells retain outer and upper sheets.');

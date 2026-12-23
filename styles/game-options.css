@@ -84,3 +84,19 @@
 @media(max-width:450px){
   .game-options #options-user [data-player-name]{font-size:16px}
 }
+
+/* One dim layer for a modal opened from the pause menu. */
+body:has(dialog#game-options-dialog[open]) .game-shell:has(> #pause-panel:not([hidden])) > #shade{background:transparent!important;box-shadow:none!important}
+body dialog#game-options-dialog::backdrop{background:rgba(8,15,24,.50)!important;backdrop-filter:none!important}
+/* Grass preview stays next to the sliders on desktop and becomes sticky above them on mobile. */
+body dialog#game-options-dialog.grass-preview-open[open]{width:min(58rem,calc(100vw - 1rem))!important}
+.game-options #options-grass .grass-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:.9rem;align-items:start}
+.game-options #options-grass .grass-controls{grid-column:1;grid-row:1;min-width:0}
+.game-options #options-grass .grass-preview-panel{grid-column:2;grid-row:1;position:sticky;top:0;min-width:0;padding:.45rem;border:1px solid #536b80;border-radius:.35rem;background:#142538;z-index:2}
+.game-options .grass-preview-title{display:flex;align-items:center;justify-content:space-between;gap:.3rem;color:#ffdb9e;padding:.2rem .15rem .35rem}
+.game-options .grass-preview-title label{min-height:1.5rem!important;font-size:.82rem;gap:.3rem}
+.game-options .grass-preview-panel canvas{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;background:#17283a;border-radius:3px}
+.game-options .grass-preview-panel small{display:block;margin:.35rem 0 .1rem;line-height:1.25}
+.game-options [data-options-grass]{width:100%;margin-top:.15rem}
+@media(max-width:680px){.game-options #options-grass .grass-layout{display:block}.game-options #options-grass .grass-preview-panel{margin-bottom:.5rem}.game-options .grass-preview-panel canvas{max-height:125px}.game-options .grass-preview-panel small{font-size:.72rem}}
+

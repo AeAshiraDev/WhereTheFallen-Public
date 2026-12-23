@@ -1,3 +1,4 @@
+import {FIRE_SMOKE_LIMIT,FURNACE_SMOKE_LIMIT} from './wildfire-smoke.js?v=2';
 import {FLAME_PARTICLE_LIMIT} from './pixel-effects.js?v=1';
 import {projectSounds} from './project-sounds.js?v=mute1-norepeat1';
 // Original foley generated from impacts, surface grains, and damped resonances.
@@ -498,7 +499,7 @@ export function makeFragmentRenderer(gl,link){
     uniform mat4 uProjection,uView;uniform float uHeight;
     varying vec4 vSlice;varying vec3 vTint;varying float vFade;varying mediump vec3 vParticlePosition;
     void main(){vec4 v=uView*vec4(aPosition,1.);gl_Position=uProjection*v;
-      gl_PointSize=clamp(aParticleLife.x*uHeight/max(.38,-v.z),1.,28.);
+      gl_PointSize=clamp(aParticleLife.x*uHeight/max(.38,-v.z),1.,aSlice.z<-8.5?190.:aSlice.z<-7.5?140.:aSlice.z<-6.5?80.:28.);
       vSlice=aSlice;vTint=aTint;vFade=aParticleLife.y;vParticlePosition=aPosition;}
   `,`
     precision mediump float;
@@ -506,7 +507,39 @@ export function makeFragmentRenderer(gl,link){
     varying vec4 vSlice;varying vec3 vTint;varying float vFade;varying mediump vec3 vParticlePosition;
     ${caveBlackoutShader}
     void main(){vec4 tex;
-      if(vSlice.z<-5.5)tex=vec4(1.,1.,1.,.93);
+      if(vSlice.z<-8.5){
+        // Original animated pixel wisps: overlapping soft lobes, no flat square
+        // border. Age erodes the tips; all colors use the material palette.
+        float cells=vSlice.x<.5?20.:vSlice.x<1.5?18.:16.;
+        vec2 q=(floor(gl_PointCoord*cells)+.5)/cells*2.-1.;
+        float age=clamp(vSlice.y,0.,1.),seed=vSlice.w;
+        float curve=sin(seed+age*5.+q.y*2.5)*.24;
+        q.x+=curve;
+        vec2 a=q-vec2(-.08, .18);
+        vec2 b=q-vec2(.22+sin(seed)*.13,-.18);
+        vec2 c=q-vec2(-.23+cos(seed)*.13,-.47);
+        float l0=1.-dot(a/vec2(.58,.66),a/vec2(.58,.66));
+        float l1=1.-dot(b/vec2(.53,.55),b/vec2(.53,.55));
+        float l2=1.-dot(c/vec2(.38,.38),c/vec2(.38,.38));
+        float body=max(l0,max(l1,l2));
+        float grain=fract(sin(dot(q,vec2(23.1,41.7))+seed*3.7)*167.1);
+        float density=body+(grain-.5)*(.12+age*.25);
+        if(density<.04+age*.10)discard;
+        // Broad, quiet shading and a gradual transparent edge. No bright rim.
+        float alpha=smoothstep(.04,.73,density)*(.80-age*.20);
+        float tone=.88+.12*smoothstep(-.8,.4,-q.y)+.045*grain;
+        tex=vec4(vec3(tone),alpha);
+      }else if(vSlice.z<-6.5){
+        // 9x9 procedural pixel flame. Root is fixed, tips flicker independently.
+        float cells=vSlice.z<-7.5?13.:9.,mid=(cells-1.)*.5;
+        vec2 q=floor(gl_PointCoord*cells);float y=cells-1.-q.y,x=q.x-mid;
+        float phase=vSlice.w;
+        float height=cells*.72-abs(x)*.91+sin(phase*9.+q.x*2.6)*1.6+sin(phase*5.+q.x)*.65;
+        if(abs(x)>mid-1.&&y>1.||y>floor(height)||y<1.&&abs(x)>mid-1.)discard;
+        float hot=height-cells*.28-abs(x)*.28;
+        vec3 col=y<2.||y<hot&&abs(x)<mid*.40?vec3(1.,.89,.33):y<hot+1.3?vec3(1.,.51,.09):vec3(.85,.18,.035);
+        tex=vec4(col,1.);
+      }else if(vSlice.z<-5.5)tex=vec4(1.,1.,1.,.93);
       else if(vSlice.z<-4.5){
         // Blocky smoke clusters: soft lifetime, hard square pixel silhouette.
         vec2 q=floor(gl_PointCoord*5.);
@@ -528,7 +561,7 @@ export function makeFragmentRenderer(gl,link){
   `);
   const a=['aPosition','aSlice','aTint','aParticleLife'].map(n=>gl.getAttribLocation(pr,n));
   const u=['uProjection','uView','uHeight','uAtlas'].map(n=>gl.getUniformLocation(pr,n));
-  const buf=gl.createBuffer(),data=new Float32Array((MAX_FRAGMENTS+FLAME_PARTICLE_LIMIT)*12);
+  const buf=gl.createBuffer(),data=new Float32Array((MAX_FRAGMENTS+FLAME_PARTICLE_LIMIT+FIRE_SMOKE_LIMIT+FURNACE_SMOKE_LIMIT)*12);
   gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
   return (pieces,projection,view,height,ox,oz,atlas,extra=[])=>{
     if(!(pieces.length+extra.length)||!atlas)return;

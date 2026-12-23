@@ -631,6 +631,7 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
     return -1;
   }
   const loaded=(x,z)=>chunks.has(chunkKey(chunkCoord(x),chunkCoord(z)));
+  let fireLightProvider=null;
   function lightsNear(cx,cz){
     const nearby=[];
     for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
@@ -638,6 +639,7 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
       for(const torch of emitters.get(id)?.values()??[])if(isLightEmitter(torch.type))nearby.push(torch);
       for(const hot of chunks.get(id)?.hotLights??[])if(!saved.get(id)?.has(key(hot.x&15,hot.y,hot.z&15)))nearby.push(hot);
     }
+    if(fireLightProvider)nearby.push(...fireLightProvider(cx,cz));
     return nearby;
   }
   function caveSignsNear(cx,cz,range=1){
@@ -1036,6 +1038,6 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
     return saved.get(chunkKey(cx,cz))?.get(key(x-cx*16,y,z-cz*16));
   }
   function clearEdits(){clearCraftPreview();fractureScars.clear();saved.clear();emitters.clear();seamCache.clear();editHighs.clear();pending.clear();pendingLava.clear();lavaRegions.clear();lavaDirty=false;for(const c of chunks.values()){c.flow.clear();c.lavaFlow.clear();}}
-  return {chunks,syncMeshDirty,meshCandidates,clearLoadedChunks,knownEmptyAbove,getBlock,getMeshBlock,getMeshType,meshReader,getTop,roofY:getTop,meshBlocks,liquidBlocks,dryLiquidChunk,stepWater,stepLava,lavaSurface,waterSurface,canRegenerateWater,getEdit,vistaEdits,vistaBuildChunks:()=>editHighs.keys(),edit,ensure,stream,serialize,serializeLava,restoreLava,get lavaDirty(){return lavaDirty;},lavaSaved:()=>{lavaDirty=false;},loaded,lightsNear,liminalLightsNear,caveSignsNear,fractureOresNear,fractureScarsNear,meshFractureReader,fractureStyleAt,nudgeFracture,craftingChestsNear,craftingTablesNear,repairBenchPartsNear,get craftingRangeRevision(){return craftRevision+':'+chunks.size;},clearEdits};
+  return {chunks,markVisual:(x,z)=>mark(chunkCoord(x),chunkCoord(z)),markVisualLight:(x,z)=>{const cx=chunkCoord(x),cz=chunkCoord(z);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)mark(cx+a,cz+b);},setFireLightProvider:fn=>{fireLightProvider=fn;},syncMeshDirty,meshCandidates,clearLoadedChunks,knownEmptyAbove,getBlock,getMeshBlock,getMeshType,meshReader,getTop,roofY:getTop,meshBlocks,liquidBlocks,dryLiquidChunk,stepWater,stepLava,lavaSurface,waterSurface,canRegenerateWater,getEdit,vistaEdits,vistaBuildChunks:()=>editHighs.keys(),edit,ensure,stream,serialize,serializeLava,restoreLava,get lavaDirty(){return lavaDirty;},lavaSaved:()=>{lavaDirty=false;},loaded,lightsNear,liminalLightsNear,caveSignsNear,fractureOresNear,fractureScarsNear,meshFractureReader,fractureStyleAt,nudgeFracture,craftingChestsNear,craftingTablesNear,repairBenchPartsNear,get craftingRangeRevision(){return craftRevision+':'+chunks.size;},clearEdits};
 }
 

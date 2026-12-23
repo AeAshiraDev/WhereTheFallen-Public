@@ -24,16 +24,48 @@ export function detachedWood({root,logs},cut){
 
 export function makeFall(plan,cut,id,player){
   const logs=detachedWood(plan,cut);
+  return makeWoodFall(plan,cut,id,player,logs,cut);
+}
+
+function makeWoodFall(plan,cut,id,player,logs,originalCut){
   if(!logs.length)return null;
   const [x,y,z]=cut,u=x+.5-player.x,v=z+.5-player.z;
   const dx=Math.abs(u)>Math.abs(v)?Math.sign(u):0,dz=dx?0:Math.sign(v)||1;
   const relative=([a,b,c])=>({along:(a-x)*dx+(c-z)*dz,side:(c-z)*dx-(a-x)*dz,h:b-y});
   const parts=logs.map(relative);
-  const leaves=detachedLeaves(plan,logs,cut).map(pos=>({...relative(pos),pos}));
+  const leaves=detachedLeaves(plan,logs,originalCut).map(pos=>({...relative(pos),pos}));
   const length=Math.max(1,...parts.map(p=>p.h));
   const drop=parts.some(p=>p.h===1&&!p.along&&!p.side);
   return {x,y,z,id,dx,dz,parts,logs,leaves,drop,angle:0,omega:.32,age:0,gravity:22/length};
 }
+
+// Fire can remove a trunk or side branch anywhere, including after the original
+// root has burned away. Split the remaining known tree into supported components.
+export function makeFireFalls(plan,cut,id,player,solid,loaded=()=>true){
+ const cells=new Map(plan.logs.filter(p=>String(p)!==String(cut)).map(p=>[String(p),p])),all=new Set(cells.keys()),falls=[],assigned=new Set();
+ const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+ // Do not infer loss of support through unloaded chunk edges.
+ if([...cells.values()].some(([x,y,z])=>!loaded(x,z)||dirs.some(([a,,c])=>!loaded(x+a,z+c))))return falls;
+ while(cells.size){
+  const seed=cells.values().next().value,q=[seed],logs=[];cells.delete(String(seed));let supported=false;
+  for(let i=0;i<q.length;i++){
+   const [x,y,z]=q[i];logs.push(q[i]);
+   if(!all.has(String([x,y-1,z]))&&solid(x,y-1,z))supported=true;
+   // A side contact to another solid structure is a brace, excluding leaves.
+   for(const [a,b,c] of dirs){const t=[x+a,y+b,z+c],k=String(t);
+    if(cells.has(k)){q.push(cells.get(k));cells.delete(k);}
+    else if(b===0&&!all.has(k)&&solid(...t))supported=true;
+   }
+  }
+  if(supported)continue;
+  const low=logs.reduce((a,b)=>a[1]<=b[1]?a:b),pivot=[low[0],low[1]-1,low[2]];
+  const f=makeWoodFall(plan,pivot,id,player,logs,cut);if(!f)continue;
+  f.leaves=f.leaves.filter(l=>{const k=String(l.pos);if(assigned.has(k))return false;assigned.add(k);return true;});falls.push(f);
+ }
+ return falls;
+}
+// Match the existing landing order to its source parts for carried fire state.
+export const landingParts=f=>f.start?[f.parts[0]]:f.rest!=null?f.parts:[...f.parts].sort((a,b)=>b.along-a.along);
 
 // Drop into the kerf, then tip about the leading bottom edge on the stump.
 // The edge pivot keeps the bottom corner above ground throughout rotation.

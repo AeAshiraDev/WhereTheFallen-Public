@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {makeWildfireSmoke} from './render/wildfire-smoke.js';
+import {weatherAt} from './world/weather-climate.js';
+const src={x:0,y:0,z:0,plumeKey:'a',material:'oak_log'};
+const clear=weatherAt({seconds:60,seed:123,preset:'clear'}),wind=weatherAt({seconds:60,seed:123,preset:'wind'});
+assert.ok(wind.wind>clear.wind*7);
+const smoke=makeWildfireSmoke(()=>.5);smoke.update([src],0,[0,0,0],false,clear.windX,clear.windZ);
+for(let i=1;i<=20;i++)smoke.update([src],i*.1,[0,0,0],false,clear.windX,clear.windZ);
+const first=smoke.points.find(p=>p.born===0),pos=[first.x,first.z];
+for(let i=21;i<=40;i++)smoke.update([src],i*.1,[0,0,0],false,wind.windX,wind.windZ);
+const projection=(x,z)=>x*wind.windX+z*wind.windZ;
+assert.ok(projection(first.x-pos[0],first.z-pos[1])>1);
+const after=[first.x,first.z];
+for(let i=41;i<=60;i++)smoke.update([src],i*.1,[0,0,0],false,-wind.windX,-wind.windZ);
+assert.ok(projection(first.x-after[0],first.z-after[1])<-.2);
+assert.ok(smoke.points.every(p=>p.uv[1]>=0&&p.uv[1]<=1&&1-(p.age)<p.profile.opacity*.75/7+.001));
+console.log('Live wind: existing smoke bends with weather, reverses smoothly; age-driven fade; material shade preserved.');

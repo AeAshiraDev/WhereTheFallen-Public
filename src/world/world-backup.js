@@ -38,6 +38,10 @@ const primaryFields=Object.freeze({
   creativeCompanions:NPC_SAVE_KEYS.creative,
   survivalCompanions:NPC_SAVE_KEYS.survival,
   creativeHotbar:'minecraft-java-26.3-web-spike-hotbar-v1',
+  creativeSharedPack:'wildgrid-creative-shared-pack-v1',
+  creativePlayMode:'wildgrid-creative-play-mode-v1',survivalPlayMode:'wildgrid-survival-play-mode-v1',
+  creativePlayVitals:'wildgrid-creative-play:wildgrid-survival-vitals-v1',creativePlayClock:'wildgrid-creative-play:wildgrid-survival-clock-v1',creativePlayFarm:'wildgrid-creative-play:wildgrid-survival-farm-v1',creativePlayGrass:'wildgrid-creative-play:'+GRASS_GROWTH_KEY,creativePlayExpedition:'wildgrid-creative-play:'+EXPEDITION_KEY,creativePlaySkills:'wildgrid-creative-play:'+SKILL_KEY,creativePlayFavoriteRecipes:'wildgrid-creative-play:'+FAVORITE_RECIPES_KEY,creativePlaySurvivalPosition:'wildgrid-creative-play:wildgrid-survival-position-v1',
+  survivalPlayCreativePosition:'wildgrid-survival-play:wildgrid-creative-position-v1',survivalPlayCreativeClock:'wildgrid-survival-play:'+CREATIVE_CLOCK_KEY,survivalPlayCreativeWeather:'wildgrid-survival-play:wildgrid-creative-weather-time-v1',
   survivalWorld:'wildgrid-survival-world-v1',
   creativeLavaFlow:'wildgrid-creative-lava-flow-v1',
   survivalLavaFlow:'wildgrid-survival-lava-flow-v1',
@@ -81,13 +85,16 @@ const validStack=(s,isItem)=>s===null||validItemStack(s,isItem);
 const validSlots=(a,n,isItem)=>Array.isArray(a)&&a.length===n&&a.every(x=>validStack(x,isItem));
 function valid(field,v,{isBlock,isItem}){
   if(field.startsWith('highlands_'))field=field.slice(10);
+  const aliases={creativePlayVitals:'survivalVitals',creativePlayClock:'survivalClock',creativePlayFarm:'survivalFarm',creativePlayGrass:'survivalGrass',creativePlayExpedition:'survivalExpedition',creativePlaySkills:'survivalSkills',creativePlayFavoriteRecipes:'survivalFavoriteRecipes',creativePlaySurvivalPosition:'survivalPosition',survivalPlayCreativePosition:'creativePosition',survivalPlayCreativeClock:'creativeClock',survivalPlayCreativeWeather:'creativeWeatherTime'};field=aliases[field]??field;
   switch(field){
+    case 'creativeSharedPack':return v===true;
+    case 'creativePlayMode':case 'survivalPlayMode':return object(v)&&['creative','survival'].includes(v.mode)&&Array.isArray(v.feet)&&v.feet.length===3&&coordinate(v.feet[0])&&Number.isFinite(v.feet[1])&&v.feet[1]>=1&&coordinate(v.feet[2])&&typeof v.flying==='boolean'&&Number.isFinite(v.yaw)&&Number.isFinite(v.pitch);
     case 'creativeWorldgen':case 'survivalWorldgen':
       return Array.isArray(v)&&v.length<=150000&&v.every(id=>typeof id==='string'&&/^-?\d+,-?\d+$/.test(id)&&id.split(',').every(n=>Math.abs(+n)<=62500));
     case 'creativeProfile':case 'survivalProfile':return HEIGHT_PROFILES.includes(v);
     case 'creativeWorld':case 'survivalWorld':
       return Array.isArray(v)&&v.length<=150000&&v.filter(r=>r?.rig===1).length<=1&&v.every(row=>
-        object(row)?validRigSave(row,isBlock):Array.isArray(row)&&(row.length===4||field==='survivalWorld'&&row.length===5&&validFractureMark(row[4]))
+        object(row)?validRigSave(row,isBlock):Array.isArray(row)&&(row.length===4||row.length===5&&validFractureMark(row[4]))
         &&row.slice(0,3).every(i=>Number.isSafeInteger(i)&&coordinate(i))&&(row[3]===null||typeof row[3]==='string'&&isBlock(row[3])));
     case 'creativeLavaFlow':case 'survivalLavaFlow':return Array.isArray(v)&&v.length<=150000&&v.every(validLavaFlowRow);
     case 'creativeHotbar':return Array.isArray(v)&&[9,36,45].includes(v.length)&&v.every(i=>i===null||(typeof i==='string'&&isItem(i)));
@@ -112,7 +119,7 @@ function valid(field,v,{isBlock,isItem}){
     case 'creativeFurnaces':case 'survivalFurnaces':return validFurnaces(v);
     case 'creativeDrops':case 'survivalDrops':return validWorldDrops(v,isItem);
     case 'creativeCompanions':case 'survivalCompanions':return validNpcRoster(v);
-    case 'creativeMobs':case 'survivalMobs':return validMobSave(v,field==='creativeMobs'?'creative':'survival');
+    case 'creativeMobs':case 'survivalMobs':return validMobSave(v,'survival');
     case 'survivalMapPins':case 'creativeMapPins':return Array.isArray(v)&&v.length<=81&&validPins(v).length===v.length;
     case 'survivalFarm':return validFarm(v);
     case 'survivalGrass':return validGrassGrowth(v);

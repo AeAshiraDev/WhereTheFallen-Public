@@ -29,3 +29,25 @@ export function* nearIndexMesh(data){
  const vertices=out.subarray(0,unique*10),bytes=vertices.byteLength+ib.byteLength;
  return bytes>=data.byteLength*.86?null:{vertices,indices:ib,count,bytes};
 }
+
+// Wide local topology compaction. Exact 10-word comparison, no global hash
+// table; grass quads/pointed leaves share vertices within six prior entries.
+// The original triangle stream offsets remain valid for section/door/shadow ranges.
+export function* localIndexMesh(data){
+ const count=data.length/10;
+ if(!Number.isInteger(count)||count%3||count<192||count>300000)return null;
+ const source=new Uint32Array(data.buffer,data.byteOffset,data.length),out=new Float32Array(data.length),bits=new Uint32Array(out.buffer),indices=new Uint32Array(count);
+ let unique=0;
+ for(let i=0,p=0;i<count;i++,p+=10){
+  if(i&&i%1536===0)yield;
+  let index=-1;
+  for(let j=i-1;j>=Math.max(0,i-6);j--){
+   const q=j*10;
+   if(source[p]===source[q]&&source[p+1]===source[q+1]&&source[p+2]===source[q+2]&&source[p+3]===source[q+3]&&source[p+4]===source[q+4]&&source[p+5]===source[q+5]&&source[p+6]===source[q+6]&&source[p+7]===source[q+7]&&source[p+8]===source[q+8]&&source[p+9]===source[q+9]){index=indices[j];break;}
+  }
+  if(index<0){index=unique++;const q=index*10;for(let k=0;k<10;k++)bits[q+k]=source[p+k];}
+  indices[i]=index;
+ }
+ const ib=unique<=65535?new Uint16Array(indices):indices,vertices=out.subarray(0,unique*10),bytes=vertices.byteLength+ib.byteLength;
+ return bytes>=data.byteLength*.86?null:{vertices,indices:ib,count,bytes};
+}

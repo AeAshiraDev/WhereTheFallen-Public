@@ -1,3 +1,4 @@
+import {drawStoneFurnaceTile,FURNACE_VISUAL_TILES} from '../render/stone-furnace.js?v=1';
 import {EXTRA_WOODS} from '../survival/wood-families.js?v=1';
 // Wildgrid material set, all 16x16 artwork authored procedurally here.
 // Original woodland colors, carved stone, oiled timber and woven canvas.
@@ -101,7 +102,7 @@ for(const name of logEndNames){
   tables[name]=['rings',bark,wood,body,light];
 }
 const fixtureNames=['grass_block_side','grass_block_side_overlay','chest_top','chest_front','chest_side','chest_back','crafting_table','crafting_table_side','crafting_table_front','camp_bunk_top','camp_bunk_side','camp_bunk_head_top','camp_bunk_foot_top','camp_bunk_head_side','camp_bunk_foot_side','camp_bunk_head_end','camp_bunk_foot_end','furnace_front','furnace_side','furnace_top'];
-export const blockArtNames=new Set([...Object.keys(tables),...Object.keys(pattern),...fixtureNames]);
+export const blockArtNames=new Set([...Object.keys(tables),...Object.keys(pattern),...fixtureNames,...FURNACE_VISUAL_TILES]);
 function seedOf(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h;}
 function rand(x,y,s){let h=Math.imul(x+253,0x9e3779b1)^Math.imul(y+179,0x85ebca6b)^s;h=Math.imul(h^(h>>>16),0x7feb352d);h=Math.imul(h^(h>>>15),0x846ca68b);return (h^(h>>>16))>>>0;}
 const mod=(x,n)=>((x%n)+n)%n;
@@ -328,6 +329,7 @@ function decorate(name,kind,d){
  }
 }
 export function drawBlockArt(name,ctx){
+ if(drawStoneFurnaceTile(name,ctx))return true;
  if(name==='sea_kelp'){
    ctx.clearRect(0,0,16,16);
    const dot=(x,y,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,1,1);};

@@ -1,3 +1,4 @@
+import {EXPANSION_ITEMS,drawExpansionItem} from './catalog-expansion.js?v=1';
 import {MASONRY_ITEMS,drawMasonryItem} from '../survival/masonry.js?v=1';
 import {DYE_NAMES,drawDyeItem} from '../survival/dye-colors.js?v=1';
 import {drawAstraItem,astraItemArtNames,astraEquipmentProfile} from './astra-item-art.js?v=shield-grip1';
@@ -41,7 +42,7 @@ const legacyItemArtNames=[
   'wooden_shovel','stone_shovel','iron_shovel','shears','bucket','water_bucket','lava_bucket','wooden_axe','stone_axe','iron_axe','wooden_pickaxe','stone_pickaxe','iron_pickaxe','wooden_hoe','stone_sword','iron_sword',
   'grappling_hook','bow','crossbow',...Object.keys(armor),...Object.keys(ore),'charcoal','wildberry','berry_seed','stick',
 ];
-export const itemArtNames=[...new Set([...legacyItemArtNames,...astraItemArtNames,...Object.keys(DYE_NAMES),...Object.keys(MASONRY_ITEMS)])];
+export const itemArtNames=[...new Set([...EXPANSION_ITEMS.map(i=>i.id),...legacyItemArtNames,...astraItemArtNames,...Object.keys(DYE_NAMES),...Object.keys(MASONRY_ITEMS)])];
 const armorColors=['','#34404e','#6a7b8a','#a9bbc6','#f0f4ed','#a0886b'];
 const toolColors={
   wood:{o:'#4a291d',s:'#87502c',m:'#b9753d',e:'#e0a452',l:'#ffd37a',a:'#e8bd80',w:'#ab713e',h:'#6b3e28',b:'#d89b52',g:'#865132'},
@@ -202,8 +203,9 @@ function painter(ctx){
   return {rect,pixel,sprite};
 }
 export function drawItemArt(id,ctx){
-  if(drawMasonryItem(id,ctx)||drawDyeItem(id,ctx)||drawAstraItem(id,ctx))return true;
+  if(drawExpansionItem(id,ctx)||drawMasonryItem(id,ctx)||drawDyeItem(id,ctx)||drawAstraItem(id,ctx))return true;
   const {rect:r,pixel:p,sprite}=painter(ctx);
+  if(id==='fire_starter'){sprite(['....oy...','...oyyo..','..oryro..','..orroo..','...ob....','..obbo...','..obbo...','.obbo....','.ooo.....'],4,3,{o:'#362720',y:'#ffd171',r:'#e87932',b:'#96613a'});return true;}
   if(id==='grappling_hook'){
     sprite(['.........oss....','........ohhso...','.......om.swo...','.......os.hwo...','..........mso...','....ooo..mmo....','...osso.mmo.....','..oswhommo......','..oswwhmo.......','..oshwsmo.......','...ossoo........','....oo..........'],0,2,
       {o:'#202133',s:'#6b4861',w:'#f4ca72',h:'#ab7553',m:'#acd6da'});

@@ -255,9 +255,9 @@ vec4 view=uV*vec4(uPos+uRight*p.x+uUp*p.y+uForward*p.z,1.);
       float vFace=vSurface.x;
       vec3 cell=floor(vLocal+.002);
       vec2 uv=vFace<.5?cell.zy:vFace>2.5?cell.xy:cell.xz;
-      vec2 patch=floor(uv/4.);
+      vec2 scalePatch=floor(uv/4.);
       float grain=fract(sin(dot(mod(uv,64.),vec2(12.9898,37.719)))*437.5);
-      float mottling=fract(sin(dot(patch,vec2(13.2,6.7)))*173.7);
+      float mottling=fract(sin(dot(scalePatch,vec2(13.2,6.7)))*173.7);
       float detail=1.-smoothstep(95.,480.,d);
       vec3 ink=vColor*(1.+detail*((mottling-.5)*.21+(grain-.5)*.12));
       bool flank=vSurface.y==0.&&vFace<.5&&abs(vLocal.x)>=10.9;
@@ -318,3 +318,4 @@ if(flank&&cell.z>=-1.&&cell.z<=13.&&cell.y>=3.&&cell.y<6.&&mottling>.67)
     return model.count/3;
   };
 }
+

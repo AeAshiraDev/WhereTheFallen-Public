@@ -1,0 +1,20 @@
+import A from 'node:assert/strict';
+import {makeFireFalls,makeFall,landing,landingParts,advanceFall,fallPose} from './world/tree-fall.js';
+import {makeWorldFire,projectFireState} from './world/world-fire.js';
+const root=[0,10,0],plan={root,logs:[root,[0,11,0],[0,12,0],[1,12,0],[2,12,0]],leaves:[[2,13,0],[1,13,0]]},player={x:-4,z:0};
+const ground=(x,y,z)=>y<=9;
+A.equal(makeFireFalls(plan,[1,12,0],'oak_log',player,ground).length,1);
+A.deepEqual(makeFireFalls(plan,[1,12,0],'oak_log',player,ground)[0].logs,[[2,12,0]]);
+const fs=makeFireFalls(plan,root,'oak_log',player,ground);
+A.equal(fs.length,1);A.equal(fs[0].logs.length,4);
+A.equal(makeFireFalls(plan,root,'oak_log',player,(x,y,z)=>ground(x,y,z)||x===3&&y===12).length,0);
+A.equal(makeFireFalls(plan,root,'oak_log',player,ground,(x,z)=>x<2).length,0);
+const missingRoot={root,logs:[[0,12,0],[1,12,0],[2,12,0]],leaves:[]};A.equal(makeFireFalls(missingRoot,[1,12,0],'oak_log',player,ground).length,2);
+const old=makeFall(plan,root,'oak_log',player);A.equal(old.logs.length,4);
+for(const f of fs){const rows=landing(f,ground);A.equal(rows.length,f.logs.length);A.equal(landingParts(f).length,rows.length);let done=false;for(let k=0;k<600&&!done;k++)done=advanceFall(f,1/60);A.ok(done);A.ok(fallPose(f,f.parts[0]).every(Number.isFinite));}
+const blocks=new Map([['0,12,0','oak_log']]),key=(...p)=>p.join(',');
+const fire=makeWorldFire({read:(...p)=>blocks.get(key(...p)),loaded:()=>true,wet:()=>false,consume:(...p)=>blocks.delete(key(...p.slice(0,3))),dirty:()=>{},random:()=>1});
+A.ok(fire.ignite(0,12,0));fire.step(1);const burn=fire.capture(0,12,0);A.ok(burn.active&&burn.scorch);
+blocks.delete('0,12,0');fire.replace(0,12,0,null);A.equal(fire.activeCount,0);blocks.set('3,10,0','oak_log');A.ok(fire.restore(3,10,0,burn));A.equal(fire.capture(3,10,0).active[4],burn.active[4]);A.equal(fire.activeCount,1);
+let snap=fire.snapshot();projectFireState(snap,4,10,0,burn);A.equal(snap.active.length,2);A.deepEqual(snap.active.at(-1).slice(0,4),[4,10,0,'oak_log']);
+console.log('Fire collapse: supported branches stay, detached wood falls, unloaded boundary deferred, legacy tree cut unchanged, burning duration carried and saved.');

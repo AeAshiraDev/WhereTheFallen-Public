@@ -1082,6 +1082,7 @@ export function citySurfaceAt(x,z,seed){
   const rs=cityChunkRows(cx,cz,seed),columns=Array.from({length:256},()=>new Map());
   for(const [a,y,b,id] of rs)columns[(b-cz*16)*16+a-cx*16].set(y,id);
   const height=(y,id)=>y+(id==='water'?.878:id.endsWith('_slab')?.5:1);
+  const material=id=>id.replace(/_(?:stairs|slab)(?:_.*)?$/,'');
   cells=columns.map(col=>{
    let base=CITY_GROUND;while(col.has(base)&&!col.get(base))base--;
    const id=col.has(base)?col.get(base):base===CITY_GROUND?'grass':'dirt';
@@ -1091,9 +1092,28 @@ export function citySurfaceAt(x,z,seed){
     let bed=Math.floor(top.y);while(col.get(bed)==='water')bed--;
     top.groundY=bed+1;top.depth=Math.max(0,top.y-top.groundY);
    }
-   top.id=top.id.replace(/_(?:stairs|slab)(?:_.*)?$/,'');
+   top.id=material(top.id);
+   top.baseY=base+1;top.baseId=material(id);
+   // Cache actual material runs above ground. Do not paint a whole facade
+   // with the block sampled from its roof. Air/door/window openings survive.
+   const bands=[],counts=new Map();
+   for(const [y,m] of [...col].sort((a,b)=>a[0]-b[0])){
+    if(!m||cover.has(m)||y<=base||m==='water')continue;
+    const materialId=material(m),h=height(y,m),last=bands.at(-1);
+    if(last&&last[1]===y&&last[2]===materialId)last[1]=h;else bands.push([y,h,materialId]);
+    if(y<top.y-1&&!/glass|door|lamp|iron_bars|leaves/.test(materialId))counts.set(materialId,(counts.get(materialId)??0)+h-y);
+   }
+   top.bands=bands;top.wallId=[...counts].sort((a,b)=>b[1]-a[1])[0]?.[0]??null;
    return top;
   });
+  // Interior roof columns may be hollow. A nearby real facade gives coarse
+  // LOD a stable material rather than borrowing the roof colour.
+  for(let i=0;i<256;i++){const c=cells[i];if(c.wallId||!c.bands.length)continue;
+    for(let radius=1;radius<=3&&!c.wallId;radius++)for(let dz=-radius;dz<=radius&&!c.wallId;dz++)for(let dx=-radius;dx<=radius&&!c.wallId;dx++){
+     if(Math.abs(dx)+Math.abs(dz)!==radius)continue;const a=(i&15)+dx,b=(i>>4)+dz;
+     if(a>=0&&a<16&&b>=0&&b<16)c.wallId=cells[b*16+a].wallId;
+    }
+  }
   if(surfaceCache.size>=192)surfaceCache.delete(surfaceCache.keys().next().value);
   surfaceCache.set(key,cells);
  }

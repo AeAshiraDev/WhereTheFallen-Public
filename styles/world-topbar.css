@@ -386,3 +386,24 @@
 .azure-ui.field-journal #inventory-panel #survival-inventory #inventory-avatar-panel .inventory-gear-overlay .sv-gear .sv-slot{
  width:var(--profile-slot);height:var(--profile-slot)
 }
+/* Creative uses the same inventory/character/recipe columns as Survival. */
+#inventory-panel .sv-creative-switch {display:flex; gap:4px; flex-wrap:nowrap}
+#inventory-panel .sv-creative-switch button {flex:1; white-space:nowrap}
+#inventory-panel #sv-recipe-book .sv-creative-book {grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:auto;gap:3px;align-content:start}
+#inventory-panel #sv-recipe-book .sv-creative-item {width:100%;height:auto;aspect-ratio:1;min-width:0;min-height:0;padding:2px}
+#inventory-panel #sv-recipe-book .sv-creative-item :is(img,canvas) {width:75%;height:75%;object-fit:contain;image-rendering:pixelated}
+
+.azure-ui.field-journal #inventory-panel #sv-recipe-book .sv-creative-search {display:block!important;flex:none;height:30px;min-height:30px;padding:4px 8px}
+.azure-ui #inventory-panel #sv-recipe-book :is(.sv-creative-switch,.sv-creative-categories){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.azure-ui #inventory-panel #sv-recipe-book .sv-creative-categories{grid-template-columns:repeat(5,minmax(0,1fr))}
+.azure-ui #inventory-panel #sv-recipe-book :is(.sv-creative-switch,.sv-creative-categories) button.sv-book-tab{font-size:11px!important;height:30px;min-width:0;width:100%;padding:2px;display:flex;align-items:center;justify-content:center}
+.azure-ui #inventory-panel #sv-recipe-book :is(.sv-creative-switch,.sv-creative-categories) button.sv-book-tab::before{display:none!important}
+
+.azure-ui #inventory-panel #survival-inventory #sv-recipe-book .sv-creative-switch{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%}
+.azure-ui #inventory-panel #survival-inventory #sv-recipe-book .sv-creative-categories{grid-template-columns:repeat(5,minmax(0,1fr))!important;width:100%}
+.azure-ui #inventory-panel #survival-inventory #sv-recipe-book .sv-creative-book{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:auto!important}
+.azure-ui #inventory-panel #survival-inventory #sv-recipe-book .sv-creative-switch button{font-size:13px!important;white-space:nowrap;width:100%}
+
+.azure-ui.touch-mode #inventory-panel #survival-inventory #sv-recipe-book .sv-creative-book{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:44px!important;align-content:start!important}
+.azure-ui.touch-mode #inventory-panel #survival-inventory #sv-recipe-book .sv-creative-item{height:44px!important;min-height:44px!important;max-height:44px!important;aspect-ratio:auto!important;overflow:hidden;display:grid;place-items:center}
+.azure-ui.touch-mode #inventory-panel #survival-inventory #sv-recipe-book .sv-creative-item :is(img,canvas){width:32px!important;height:32px!important;max-width:100%;object-fit:contain}

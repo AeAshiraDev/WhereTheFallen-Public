@@ -34,17 +34,17 @@ export function makeTerrainSubmission(gl,legacy=false){
     const states=layouts.get(buffer);if(!states)return;
     end();for(const state of states.values())vao.deleteVertexArrayOES(state.vao);layouts.delete(buffer);
   }
-  function drawRange(first,count,index){
-    if(index)gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,first*2);else gl.drawArrays(gl.TRIANGLES,first,count);
+  function drawRange(first,count,index,type=gl.UNSIGNED_SHORT){
+    if(index)gl.drawElements(gl.TRIANGLES,count,type,first*(type===gl.UNSIGNED_INT?4:2));else gl.drawArrays(gl.TRIANGLES,first,count);
   }
-  function drawRanges(plan,index=null){
+  function drawRanges(plan,index=null,type=gl.UNSIGNED_SHORT){
     const n=plan.length/2;
     if(n>1&&active&&multi&&(!index||typeof multi.multiDrawElementsWEBGL==="function")){
       if(n>firsts.length){const capacity=2**Math.ceil(Math.log2(n));firsts=new Int32Array(capacity);counts=new Int32Array(capacity);}
-      for(let i=0;i<n;i++){firsts[i]=plan[i*2]*(index?2:1);counts[i]=plan[i*2+1];}
-      if(index)multi.multiDrawElementsWEBGL(gl.TRIANGLES,counts,0,gl.UNSIGNED_SHORT,firsts,0,n);
+      for(let i=0;i<n;i++){firsts[i]=plan[i*2]*(index?(type===gl.UNSIGNED_INT?4:2):1);counts[i]=plan[i*2+1];}
+      if(index)multi.multiDrawElementsWEBGL(gl.TRIANGLES,counts,0,type,firsts,0,n);
       else multi.multiDrawArraysWEBGL(gl.TRIANGLES,firsts,0,counts,0,n);
-    }else for(let i=0;i<plan.length;i+=2)drawRange(plan[i],plan[i+1],index);
+    }else for(let i=0;i<plan.length;i+=2)drawRange(plan[i],plan[i+1],index,type);
   }
   return {bind,end,release,drawRange,drawRanges,maxAttribs,setEnabled(value){end();active=!!value;},supports:{vao:!!vao,multi:!!multi}};
 }

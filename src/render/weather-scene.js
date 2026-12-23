@@ -32,13 +32,14 @@ export function weatherFogRange(base,w){
   return [fogStart+(Math.min(base[0],reach*.30)-fogStart)*snowy,end+(reach-end)*snowy];
 }
 export function weatherSky(sky,w){
-  const haze=weatherFogStrength(w),over=w.overcast,rain=w.rain;
+  const haze=weatherFogStrength(w),over=w.overcast,rain=w.rain,snow=w.snow;
   // Dense mist must hide sky and cloud silhouettes behind fully fogged geometry.
   const mist=skyMist(w);
   const day=Math.max(.24,Math.min(1,.39+sky.direct*.65));
   const mix=(a,b,s)=>a+(b-a)*s;
   const horizon=sky.horizon.map((v,i)=>mix(mix(mix(v,w.colors[i]*day,.15),[.59,.65,.71][i]*day,haze*.72+over*.13),[.64,.75,.86][i]*day,mist*.75));
-  const zenith=sky.zenith.map((v,i)=>mix(v,[.42,.49,.58][i]*day,Math.min(.90,over*.82+haze*.18)));
+  const stormColor=[.34,.40,.49],snowColor=[.57,.64,.71];
+  const zenith=sky.zenith.map((v,i)=>mix(v,mix(mix([.42,.49,.58][i],stormColor[i],rain*.8),snowColor[i],snow*.6)*day,Math.min(.90,over*.82+haze*.18)));
   const tint=sky.tint.map((v,i)=>v*w.colors[i+3]*(1-over*.24-rain*.08));
   return {...sky,horizon,zenith,tint,mist,direct:sky.direct*(1-over*.83),stars:sky.stars*(1-Math.max(over,haze)*.94),veil:Math.min(1,over*.91+haze*.24)};
 }

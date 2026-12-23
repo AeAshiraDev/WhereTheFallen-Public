@@ -7,7 +7,7 @@ import {foliageKind} from './seasonal-foliage.js?v=foliage1';
 // bin the same voxels without inventing a cylinder/cone or moving a root.
 export const treeVistaPitch=s=>s<=16?1:s<=64?2:4;
 export const treeScanPitch=s=>s<=32?1:s<=64?2:4;
-const sideLight=[.77,.87,.82,.92,.68,1];
+const litSide=(dir,leaf=0)=>8+dir+6*leaf;
 function legacyTreeVoxels(x,z,tree,emit){
   const base=tree.top+1,tip=base+tree.height-1;
   for(let y=base;y<=tip;y++)emit(x,y,z,tree.trunk);
@@ -98,10 +98,10 @@ export function* emitVistaCanopySteps({x,z,size,treeEdit,cover},trees,paint,rect
     function crown(r,b,t,shade){
       const a=Math.max(0,bx-r),c=Math.min(size,bx+r),n=Math.max(0,bz-r),s=Math.min(size,bz+r);
       rect([a,t,n],[a,t,s],[c,t,s],[c,t,n],color,shade,leaf+3);
-      rect([a,b,n],[a,t,n],[a,t,s],[a,b,s],color,shade*.77,leaf);
-      rect([c,b,n],[c,t,n],[c,t,s],[c,b,s],color,shade*.87,leaf);
-      rect([a,b,n],[a,t,n],[c,t,n],[c,b,n],color,shade*.82,leaf);
-      rect([a,b,s],[a,t,s],[c,t,s],[c,b,s],color,shade*.92,leaf);
+      rect([a,b,n],[a,t,n],[a,t,s],[a,b,s],color,shade,litSide(0,leaf));
+      rect([c,b,n],[c,t,n],[c,t,s],[c,b,s],color,shade,litSide(1,leaf));
+      rect([a,b,n],[a,t,n],[c,t,n],[c,b,n],color,shade,litSide(2,leaf));
+      rect([a,b,s],[a,t,s],[c,t,s],[c,b,s],color,shade,litSide(3,leaf));
     }
     const breadth=best.form==="giantcap"?5.25:best.form==="elm_umbrella"?4.45:best.form==="moonveil"?4.05:pine?2.35:3.05;
     const r=breadth+Math.min(.65,Math.sqrt(roots-1)*.26);
@@ -122,14 +122,14 @@ export function* emitVistaTreeSteps(patch,trees,paint,rect){
       while(levels[i+1]===levels[i]+1)i++;
       const t=levels[i]+1;
       rect([a,t,n],[a,t,s],[c,t,s],[c,t,n],top,1);
-      rect([a,b,n],[a,t,n],[a,t,s],[a,b,s],side,.77);
-      rect([c,b,n],[c,t,n],[c,t,s],[c,b,s],side,.87);
-      rect([a,b,n],[a,t,n],[c,t,n],[c,b,n],side,.82);
-      rect([a,b,s],[a,t,s],[c,t,s],[c,b,s],side,.92);
+      rect([a,b,n],[a,t,n],[a,t,s],[a,b,s],side,1,litSide(0));
+      rect([c,b,n],[c,t,n],[c,t,s],[c,b,s],side,1,litSide(1));
+      rect([a,b,n],[a,t,n],[c,t,n],[c,b,n],side,1,litSide(2));
+      rect([a,b,s],[a,t,s],[c,t,s],[c,b,s],side,1,litSide(3));
     }
   }
   if(!map.size)return;
-  const colors=palette.map(({id,fallback})=>['side','top'].map(face=>paint(id,face,undefined,fallback)));
+  const colors=palette.map(({id,fallback})=>['side','top','bottom'].map(face=>paint(id,face,undefined,fallback)));
   const groups=new Map();
   const has=(u,y,v)=>u>=0&&v>=0&&u<width&&v<width&&map.has(index(u,y,v));
   function face(dir,plane,u,v,id){
@@ -153,7 +153,7 @@ export function* emitVistaTreeSteps(patch,trees,paint,rect){
   // and neighboring branches of the same material reuse rectangles.
   for(const {plane,dir,id,tiles} of groups.values()){
     yield;
-    const C=colors[id][dir===5?1:0],k=sideLight[dir],line=plane*pitch,leaf=palette[id].wood?0:foliageKind(palette[id].id)||1;
+    const C=colors[id][dir===5?1:dir===4?2:0],k=1,line=plane*pitch,leaf=palette[id].wood?0:foliageKind(palette[id].id)||1;
     for(const pos of [...tiles].sort((a,b)=>a-b)){
       if(!tiles.has(pos))continue;
       const u=pos%width,v=Math.floor(pos/width);
@@ -165,9 +165,9 @@ export function* emitVistaTreeSteps(patch,trees,paint,rect){
       }
       for(let j=0;j<he;j++)for(let i=0;i<wi;i++)tiles.delete(pos+j*width+i);
       const a=u*pitch,b=v*pitch,c=(u+wi)*pitch,d=(v+he)*pitch;
-      if(dir<2)rect([line,b,a],[line,d,a],[line,d,c],[line,b,c],C,k,leaf);
-      else if(dir<4)rect([a,b,line],[a,d,line],[c,d,line],[c,b,line],C,k,leaf);
-      else rect([a,line,b],[a,line,d],[c,line,d],[c,line,b],C,k,leaf&&dir===5?leaf+3:leaf);
+      if(dir<2)rect([line,b,a],[line,d,a],[line,d,c],[line,b,c],C,k,litSide(dir,leaf));
+      else if(dir<4)rect([a,b,line],[a,d,line],[c,d,line],[c,b,line],C,k,litSide(dir,leaf));
+      else rect([a,line,b],[a,line,d],[c,line,d],[c,line,b],C,k,dir===4?litSide(4,leaf):leaf?leaf+3:0);
     }
   }
 }

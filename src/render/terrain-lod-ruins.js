@@ -35,15 +35,15 @@ export function* emitVistaRuins(patch,paint,rect){
         const [low,high,id]=spans[j],t=high+1;
         if(j===spans.length-1)rect([a,t,b],[a,t,d],[c,t,d],[c,t,b],color(id,'top'),1,3);
         else if(spans[j+1][0]>t)rect([a,t,b],[a,t,d],[c,t,d],[c,t,b],color(id,'top'),1);
-        if((spans[j-1]?.[1]??-Infinity)<low-1)rect([a,low,b],[a,low,d],[c,low,d],[c,low,b],color(id,'side'),.58);
+        if((spans[j-1]?.[1]??-Infinity)<low-1)rect([a,low,b],[a,low,d],[c,low,d],[c,low,b],color(id,'bottom'),1,12);
         for(const [dx,dz,shade] of dirs){
           const nu=u+dx*step,nv=v+dz*step;
           const boundary=nu<x||nv<z||nu>=x+size||nv>=z+size;
           const neighbours=boundary?[]:sample(nu,nv),line=dx<0?a:dx>0?c:dz<0?b:d;
           const wall=(y,h)=>{
             if(h<=y)return;
-            if(dx)rect([line,y,b],[line,h,b],[line,h,d],[line,y,d],color(id,'side'),shade);
-            else rect([a,y,line],[a,h,line],[c,h,line],[c,y,line],color(id,'side'),shade);
+            if(dx)rect([line,y,b],[line,h,b],[line,h,d],[line,y,d],color(id,'side'),1,dx<0?8:9);
+            else rect([a,y,line],[a,h,line],[c,h,line],[c,y,line],color(id,'side'),1,dz<0?10:11);
           };
           let from=low;
           for(const [lo,hi] of neighbours){

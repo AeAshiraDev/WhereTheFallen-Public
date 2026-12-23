@@ -31,6 +31,14 @@ export function cityWearAverage(color,kind,face){
 }
 // Single small layer, calculated only on tagged city surfaces. No extra texture,
 // draw call, blur, new geometry, or screen-space filter.
+// Reuse the palette's representative ageing coefficient but vary it at
+// world-anchored vertices, so broad road grime survives the LOD transition.
+const lodWearReference=Array.from({length:5},(_,kind)=>cityWearTint(kind,19,203,13,[1,1,1]));
+export function cityWearLodColor(color,kind,face,x,y,z){
+ if(!kind)return color;
+ const sample=lodWearReference[kind],actual=cityWearTint(kind,x,y,z,[1,1,1]),ref=face==='top'?sample.top:sample.side,t=face==='top'?actual.top:actual.side;
+ return color.map((v,i)=>Math.max(0,Math.min(1,v*t[i]/Math.max(.01,ref[i]))));
+}
 export const cityWearGLSL=`
  float wgSootHash(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1099,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float wgSootNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wgSootHash(i),wgSootHash(i+vec2(1,0)),f.x),mix(wgSootHash(i+vec2(0,1)),wgSootHash(i+vec2(1)),f.x),f.y);}

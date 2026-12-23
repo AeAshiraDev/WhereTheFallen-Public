@@ -35,6 +35,27 @@ export function stationDisplayMesh(kind,ids,dir,uv,itemTile,blockFaces=()=>null)
       }
     }
   };
+  if(kind==='furnace'){
+    const shown=ids.filter(Boolean);
+    for(let i=0;i<shown.length;i++){
+      const id=shown[i],x=.5+(i-(shown.length-1)/2)*.235,faces=blockFaces(id);
+      // Several small irregular pieces, not a miniature full-sized ore block.
+      if(faces){
+        const pieces=shown.length===1?[[-.145,.84,.115,0],[.01,.86,.145,0],[.155,.78,.10,0],[-.06,.69,.11,.02],[.055,.80,.105,.10]]:[[-.047,.85,.10,0],[.046,.77,.12,0]];
+        for(const [dx,z,size,dy] of pieces)cube(x+dx,z,.505+dy,size,faces);
+      }else{
+        const [u,v,U,V]=uv(itemTile(id));
+        for(const [dx,size,z] of [[-.047,.145,.92],[.046,.125,.84]]){
+          const w=size*.52,y=.51,points=[[-w,0,u,v],[w,0,U,v],[w,size,U,V],[-w,size,u,V]];
+          for(const j of [0,1,2,0,2,3]){
+            const [q,dy,s,t]=points[j],[px,pz]=rotateXZ(x+dx+q,z,dir);
+            data.push(px,y+dy,pz,s,t,1);
+          }
+        }
+      }
+    }
+    return data;
+  }
   const [woodU,woodV,woodRight,woodTop]=uv('oak_planks');
   const u=woodU+(woodRight-woodU)*.53,v=woodV+(woodTop-woodV)*.56;
   const plainWood=[u,v,u,v];

@@ -1,3 +1,5 @@
+import {makeGrassPreview} from '../render/grass-preview.js?v=1';
+import {grassSettings,GRASS_DEFAULTS} from '../render/wind-grass.js?v=grass-distribution1';
 import {paperDollMode} from './paper-doll.js?v=1';
 import {readPlayerName,savePlayerName} from './player-name.js';
 import {CONTROLS,DEFAULT_BINDINGS,normalizeBindings,bindingFromEvent,bindingReleased,isModifierKey,resolveKeyboard,usesCtrl} from './key-bindings.js?v=wheel1-action1';
@@ -8,7 +10,7 @@ import {FRAME_LIMITS,RENDER_SCALES,normalizeRenderScale} from '../render/frame-p
 const CPM_POSE_RATES=Object.freeze([0,90,60,30,24,20,15,12,10,8,6]);
 const STORAGE = 'minecraft-web-options-v1';
 const firstPersonMode=value=>['body','arms','item'].includes(value)?value:'body';
-const RANGE = { itemIconSize:[50,100,90], brightness: [60, 150, 100], sensitivity: [25, 200, 100], cloudHeight:[CLOUD_HEIGHT_MIN,CLOUD_HEIGHT_MAX,CLOUD_HEIGHT_DEFAULT] };
+const RANGE = { grassThickness:[25,200,GRASS_DEFAULTS.grassThickness], grassDensity:[0,100,GRASS_DEFAULTS.grassDensity], grassDensityVariation:[0,100,GRASS_DEFAULTS.grassDensityVariation], grassSpread:[0,100,GRASS_DEFAULTS.grassSpread], grassClumping:[0,100,GRASS_DEFAULTS.grassClumping], grassHeightMin:[10,300,GRASS_DEFAULTS.grassHeightMin], grassHeightMax:[10,300,GRASS_DEFAULTS.grassHeightMax], grassSparsity:[0,100,GRASS_DEFAULTS.grassSparsity], grassWind:[0,150,GRASS_DEFAULTS.grassWind], grassColorVariation:[0,100,GRASS_DEFAULTS.grassColorVariation], itemIconSize:[50,100,90], brightness: [60, 150, 100], sensitivity: [25, 200, 100], cloudHeight:[CLOUD_HEIGHT_MIN,CLOUD_HEIGHT_MAX,CLOUD_HEIGHT_DEFAULT] };
 
 function read(store, key) {
   try { return store?.getItem(key); } catch { return null; }
@@ -74,6 +76,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
     renderScale:normalizeRenderScale(saved?.renderScale),
     fpsGraph:saved?.fpsGraph===true,
     wallOcclusion:saved?.wallOcclusion===true,
+    ...grassSettings(saved??{}),
     debrisQuality:['auto','full','low','off'].includes(saved?.debrisQuality)?saved.debrisQuality:'auto',
     clouds:cloudStyle(saved?.clouds),
     cloudHeight:bounded('cloudHeight',saved?.cloudHeight),
@@ -87,7 +90,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
   dialog.innerHTML = `
     <header><h2 id="game-options-title">Game Options</h2></header>
     <nav class="options-shortcuts" aria-label="Options sections">
-      <div class="options-basic"><a href="#options-sound">Music &amp; Sounds</a><a href="#options-video">Video Settings</a><a href="#options-keys">Controls</a><a href="#options-language">Language</a><a href="#options-user">Profile</a></div>
+      <div class="options-basic"><a href="#options-sound">Music &amp; Sounds</a><a href="#options-video">Video Settings</a><a href="#options-grass">Grass Settings</a><a href="#options-keys">Controls</a><a href="#options-language">Language</a><a href="#options-user">Profile</a></div>
       <section class="options-more" aria-labelledby="more-settings-title"><h3 id="more-settings-title">More Settings</h3><div class="options-basic"><a href="#options-camera">Camera &amp; HUD</a><a href="#options-survival">Survival</a><a href="#options-gameplay">Gameplay</a></div></section>
     </nav>
     <div class="game-options-scroll">
@@ -109,6 +112,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
           <label>Smooth lighting <input type="checkbox" data-setting="smoothLighting"></label>
           <label>Brightness <span><input type="range" min="60" max="150" data-setting="brightness"><output data-value="brightness"></output></span></label>
         </section>
+        <section class="video-option-group"><h3>Grass</h3><button type="button" class="secondary-button" data-options-grass>Grass Settings</button></section>
         <section class="video-option-group"><h3>Interface</h3>
           <label>Inventory icon size <span><input type="range" min="50" max="100" data-setting="itemIconSize"><output data-value="itemIconSize"></output></span></label>
         </section>
@@ -136,6 +140,29 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
         <label>Underwater screen waves <input type="checkbox" data-setting="underwaterWaves"></label>
         </section>
       </fieldset>
+      <fieldset id="options-grass" tabindex="-1"><legend>Grass Settings</legend><div class="grass-layout">
+        <div class="grass-preview-panel"><div class="grass-preview-title"><strong>Live Preview</strong><label>Preview snow <input type="checkbox" data-preview-snow></label></div><canvas width="400" height="250" aria-label="Live grass preview"></canvas><small>Near-detail sample. Radius and LOD affect the world only.</small></div>
+          <div class="grass-controls">
+          <label>Grass style <select data-setting="grassStyle"><option value="carpet">Full turf</option><option value="ribbons">Pixel ribbons</option></select></label>
+          <label>Blade tip shape <select data-setting="grassTipStyle"><option value="flat">Flat tips</option><option value="pointed">Pointed tips</option></select></label>
+          <label>Grass thickness <span><input type="range" min="25" max="200" step="5" data-setting="grassThickness"><output data-value="grassThickness"></output></span></label>
+          <label>Grass density <span><input type="range" min="0" max="100" step="5" data-setting="grassDensity"><output data-value="grassDensity"></output></span></label>
+          <label>Block density variation <span><input type="range" min="0" max="100" step="5" data-setting="grassDensityVariation"><output data-value="grassDensityVariation"></output></span></label>
+          <label>Grass spread <span><input type="range" min="0" max="100" step="5" data-setting="grassSpread"><output data-value="grassSpread"></output></span></label>
+          <label>Grass clumping <span><input type="range" min="0" max="100" step="5" data-setting="grassClumping"><output data-value="grassClumping"></output></span></label>
+          <label>Min blade height <span><input type="range" min="10" max="300" step="5" data-setting="grassHeightMin"><output data-value="grassHeightMin"></output></span></label>
+          <label>Max blade height <span><input type="range" min="10" max="300" step="5" data-setting="grassHeightMax"><output data-value="grassHeightMax"></output></span></label>
+          <label>Grass sparsity <span><input type="range" min="0" max="100" step="5" data-setting="grassSparsity"><output data-value="grassSparsity"></output></span></label>
+          <label>Grass wind strength <span><input type="range" min="0" max="150" step="5" data-setting="grassWind"><output data-value="grassWind"></output></span></label>
+          <label>Grass color variation <span><input type="range" min="0" max="100" step="5" data-setting="grassColorVariation"><output data-value="grassColorVariation"></output></span></label>
+          <label>Grass render radius <select data-setting="grassRadius"><option value="16">16 blocks</option><option value="32">32 blocks</option><option value="48">48 blocks</option><option value="64">64 blocks</option><option value="96">96 blocks</option><option value="128">128 blocks</option></select></label>
+          <label>Grass distance LOD <input type="checkbox" data-setting="grassLod"></label>
+          <label>Grass plants as blades <input type="checkbox" data-setting="grassPlants"></label>
+          <label>Grass through snow <input type="checkbox" data-setting="grassThroughSnow"></label>
+          <small>Density varies between blocks; clumping groups blades within a block. Blade height is relative to the default blade size.</small>
+          <button type="button" class="secondary-button" data-reset-grass>Reset grass settings</button>
+          </div>
+        </div></fieldset>
       <fieldset id="options-survival" tabindex="-1"><legend>Survival</legend>
         <label>Death loot drops <input type="checkbox" data-setting="deathLoot"></label>
         <label>Ground item beams <input type="checkbox" data-setting="itemLootBeam"></label>
@@ -210,10 +237,14 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
   const categories = dialog.querySelector('.options-shortcuts');
   const categoryBack = dialog.querySelector('[data-options-back]');
   const sections = [...dialog.querySelectorAll('.game-options-scroll > fieldset')];
-  let activeCategory = null;
+  let activeCategory = null,grassFromVideo=false;
+  const grassPage=dialog.querySelector('#options-grass'),snowPreview=dialog.querySelector('[data-preview-snow]'),grassPreview=makeGrassPreview(grassPage.querySelector('canvas'));
+  snowPreview.addEventListener('input',()=>grassPreview.update(values,snowPreview.checked));
   function showCategory(section,focus=false){
     if(!categories || !categoryBack)return;
     activeCategory = section;
+    dialog.classList.toggle('grass-preview-open',section===grassPage);
+    if(section===grassPage)grassPreview.update(values,snowPreview.checked);else grassPreview.stop();
     categories.hidden = Boolean(section);
     categoryBack.hidden = !section;
     done.hidden = Boolean(section);
@@ -225,12 +256,14 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
     const link = event.target.closest('a');
     if(!link)return;
     event.preventDefault();
-    showCategory(dialog.querySelector(link.getAttribute('href')),true);
+    grassFromVideo=false;showCategory(dialog.querySelector(link.getAttribute('href')),true);
   });
   const profilePage=dialog.querySelector('#options-user'),modelPage=dialog.querySelector('#options-model');
   const modelLink=dialog.querySelector('[data-options-model]');
   modelLink?.addEventListener('click',()=>showCategory(modelPage,true));
+  dialog.querySelector('[data-options-grass]')?.addEventListener('click',()=>{grassFromVideo=true;showCategory(grassPage,true);});
   function goBack(){
+    if(activeCategory===grassPage&&grassFromVideo){showCategory(dialog.querySelector('#options-video'));dialog.querySelector('[data-options-grass]')?.focus();return;}
     if(activeCategory===modelPage){showCategory(profilePage);modelLink?.focus();}
     else showCategory(null,true);
   }
@@ -253,6 +286,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
   }
   function render() {
     document.documentElement.style.setProperty('--inventory-icon-size',values.itemIconSize+'%');
+    if(activeCategory===grassPage)grassPreview.update(values,snowPreview.checked);
     for (const el of inputs) {
       const key=el.dataset.setting;
       const reason=lockReason(key);
@@ -279,6 +313,10 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
   function set(key, input) {
     let value;
     if (key === 'renderDistance') value = distance(input);
+    else if (key==='grassStyle') value=input==='ribbons'?'ribbons':'carpet';
+    else if (key==='grassTipStyle') value=input==='pointed'?'pointed':'flat';
+    else if (key==='grassPlants'||key==='grassLod'||key==='grassThroughSnow') value=input===true;
+    else if (key==='grassRadius') value=[16,32,48,64,96,128].includes(Number(input))?Number(input):GRASS_DEFAULTS.grassRadius;
     else if (key==='vistaDistance') value = vista(input);
     else if (key==='firstPerson') value = firstPersonMode(input);
     else if (key==='paperDoll') value=paperDollMode(input);
@@ -296,6 +334,8 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
     else return false;
     if (values[key] === value) return false;
     values[key] = value;
+    if(key==='grassHeightMin'&&value>values.grassHeightMax)values.grassHeightMax=value;
+    if(key==='grassHeightMax'&&value<values.grassHeightMin)values.grassHeightMin=value;
     change(key);
     return true;
   }
@@ -315,7 +355,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
     if (!dialog.open) return;
     rebinding = null;
     render();
-    dialog.close();
+    grassPreview.stop();dialog.close();
     clearInput?.();
     if (returnFocus?.isConnected) returnFocus.focus();
     onClose?.();
@@ -357,6 +397,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
     status.textContent = 'Default bindings restored.';
     change('bindings');
   });
+  dialog.querySelector('[data-reset-grass]').addEventListener('click',()=>{Object.assign(values,GRASS_DEFAULTS);change('grassReset');});
   done.addEventListener('click', close);
   function backOrClose(){if(activeCategory)goBack();else close();}
   dialog.addEventListener('cancel', event => { event.preventDefault(); backOrClose(); });
@@ -396,5 +437,5 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
     if(isModifierKey(event.code)&&candidateModifier.split('+').at(-1)===bindingFromEvent({code:event.code}))completeBinding(candidateModifier);
   },{capture:true});
   render();
-  return { values, open, close, get isOpen() { return dialog.open; }, translate, matches, released, keyName, set };
+  return { values, open, close, setGrassPreviewPalette:pixels=>grassPreview.setPalette(pixels), get isOpen() { return dialog.open; }, translate, matches, released, keyName, set };
 }
