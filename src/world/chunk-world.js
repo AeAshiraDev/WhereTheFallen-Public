@@ -389,6 +389,15 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
     const c=chunks.get(chunkKey(cx,cz)),i=(z-cz*16)*16+x-cx*16;
     return c?.blocks.at(i,y)??c?.flow.get(y*256+i)??c?.lavaFlow.get(y*256+i);
   }
+  // Gameplay probes need the loaded block type, not a new coordinate
+  // object, and must not read seed terrain outside the loaded window.
+  function getLoadedType(x,y,z){
+    if(!Number.isSafeInteger(x)||!Number.isSafeInteger(z)||!inY(y))return undefined;
+    const cx=chunkCoord(x),cz=chunkCoord(z),c=chunks.get(chunkKey(cx,cz));
+    if(!c)return undefined;
+    const i=(z-cz*16)*16+x-cx*16,k=y*256+i;
+    return c.blocks.typeAt(i,y)??c.flow.get(k)?.type??c.lavaFlow.get(k)?.type;
+  }
   function getMeshBlock(x,y,z){
     if(!Number.isSafeInteger(x)||!Number.isSafeInteger(z)||!inY(y))return undefined;
     const cx=chunkCoord(x),cz=chunkCoord(z),id=chunkKey(cx,cz),i=(z-cz*16)*16+x-cx*16;
@@ -614,10 +623,11 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
     return batch.length;
   }
   function waterSurface(x,y,z){
-    const b=getBlock(x,y,z);
-    if(b?.type==='sea_kelp')return 1;
-    if(b?.type!=='water')return 0;
-    return ['water','sea_kelp'].includes(getMeshType(x,y+1,z))?1:waterHeight(b.strength);
+    const type=getLoadedType(x,y,z);
+    if(type==='sea_kelp')return 1;
+    if(type!=='water')return 0;
+    const above=getMeshType(x,y+1,z);
+    return above==='water'||above==='sea_kelp'?1:waterHeight(getBlock(x,y,z)?.strength);
   }
   function getTop(x,z,predicate=solidType){
     const cx=chunkCoord(x),cz=chunkCoord(z),id=chunkKey(cx,cz),i=(z-cz*16)*16+x-cx*16,live=chunks.get(id);
@@ -1038,6 +1048,6 @@ export function makeWorld(getMode=()=> 'creative',getProfile=()=> 'highlands',on
     return saved.get(chunkKey(cx,cz))?.get(key(x-cx*16,y,z-cz*16));
   }
   function clearEdits(){clearCraftPreview();fractureScars.clear();saved.clear();emitters.clear();seamCache.clear();editHighs.clear();pending.clear();pendingLava.clear();lavaRegions.clear();lavaDirty=false;for(const c of chunks.values()){c.flow.clear();c.lavaFlow.clear();}}
-  return {chunks,markVisual:(x,z)=>mark(chunkCoord(x),chunkCoord(z)),markVisualLight:(x,z)=>{const cx=chunkCoord(x),cz=chunkCoord(z);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)mark(cx+a,cz+b);},setFireLightProvider:fn=>{fireLightProvider=fn;},syncMeshDirty,meshCandidates,clearLoadedChunks,knownEmptyAbove,getBlock,getMeshBlock,getMeshType,meshReader,getTop,roofY:getTop,meshBlocks,liquidBlocks,dryLiquidChunk,stepWater,stepLava,lavaSurface,waterSurface,canRegenerateWater,getEdit,vistaEdits,vistaBuildChunks:()=>editHighs.keys(),edit,ensure,stream,serialize,serializeLava,restoreLava,get lavaDirty(){return lavaDirty;},lavaSaved:()=>{lavaDirty=false;},loaded,lightsNear,liminalLightsNear,caveSignsNear,fractureOresNear,fractureScarsNear,meshFractureReader,fractureStyleAt,nudgeFracture,craftingChestsNear,craftingTablesNear,repairBenchPartsNear,get craftingRangeRevision(){return craftRevision+':'+chunks.size;},clearEdits};
+  return {chunks,markVisual:(x,z)=>mark(chunkCoord(x),chunkCoord(z)),markVisualLight:(x,z)=>{const cx=chunkCoord(x),cz=chunkCoord(z);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)mark(cx+a,cz+b);},setFireLightProvider:fn=>{fireLightProvider=fn;},syncMeshDirty,meshCandidates,clearLoadedChunks,knownEmptyAbove,getBlock,getLoadedType,getMeshBlock,getMeshType,meshReader,getTop,roofY:getTop,meshBlocks,liquidBlocks,dryLiquidChunk,stepWater,stepLava,lavaSurface,waterSurface,canRegenerateWater,getEdit,vistaEdits,vistaBuildChunks:()=>editHighs.keys(),edit,ensure,stream,serialize,serializeLava,restoreLava,get lavaDirty(){return lavaDirty;},lavaSaved:()=>{lavaDirty=false;},loaded,lightsNear,liminalLightsNear,caveSignsNear,fractureOresNear,fractureScarsNear,meshFractureReader,fractureStyleAt,nudgeFracture,craftingChestsNear,craftingTablesNear,repairBenchPartsNear,get craftingRangeRevision(){return craftRevision+':'+chunks.size;},clearEdits};
 }
 

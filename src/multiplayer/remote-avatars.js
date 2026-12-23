@@ -1,9 +1,12 @@
+import {outsidePlaneDistance} from '../cpm/cpm-view-culling.js';
+import {viewPlanes} from '../render/view-culling.js';
 import {avatarRenderY} from '../player/avatar-render-offset.js?v=1';
 import {sharedUpload} from './room.js?v=overworld1024-flat200-mountainranges2-frontier1';
 import {vanillaStrike,makeEquip,thirdHeldPose} from '../player/held-block.js?v=shield-grip1';
 import {fetchLibraryModel} from '../cpm/model-library.js?v=library1';
 import {prepareCpmFile} from '../cpm/cpm-model-cache.js?v=4';
 import {loadNativeWorldModel} from '../cpm/cpm-native-world.js?v=hullcorner1';
+import {withDirectPaletteUploadBatch} from '../cpm/cpm-direct-palette.js';
 import {CPM_POSE_MOTIONS as byPose,cpmTiltTarget,stepCpmTilt,cpmRelativePitch} from '../cpm/cpm-body-angles.js?v=2';
 import {readBrowserCpmProject} from '../cpm/cpm-project-reader.js?v=glide1';
 import {loadCpmRenderer,loadVanillaHand} from '../cpm/cpm-renderer.js?v=avatar-sun1-crosspose3-straightlimb1';
@@ -46,6 +49,18 @@ export function remoteSwing(event,now){
  if(!event)return {arm:0,progress:1};
  const progress=Math.max(0,Math.min(1,(now-event.at)/(event.kind==='place'?270:300)));
  return {arm:progress>=1?0:Math.sin(Math.PI*Math.sqrt(progress))*(event.kind==='place'?.65:1.05),progress};
+}
+// Only packet preparation is batched; actual draws and atlas/held uploads keep their original order.
+export function prepareRemotePaletteBatch(gl,draws,{shadow=false,local=null}={}){
+ if(typeof gl.texStorage3D!=='function')return 0;
+ const pending=[];
+ if(local?.needsPrepareRender?.())pending.push(local);
+ for(const a of draws){
+  if(((!a.nearSelf&&!a.outside)||(shadow&&a.shadow))&&a.renderer.needsPrepareRender?.()&&!pending.includes(a.renderer))pending.push(a.renderer);
+ }
+ if(pending.length<2)return 0;
+ withDirectPaletteUploadBatch(gl,()=>{for(const renderer of pending)renderer.prepareRender();});
+ return pending.length;
 }
 export function createRemoteAvatars(gl,layer){
  // One renderer at most per other room member (three peers). Range is a draw
@@ -134,7 +149,7 @@ export function createRemoteAvatars(gl,layer){
  function prepare(room,{projection,view,eye,originX,originZ,dt,local,firstPerson,vanilla,lighting,visible,occluded,lit,cpmPoseRate,measureCpm,lightingAt,drawHeld,castHeld,warpVisual,readLight}){
    for(const [id,p] of peers)if(!room.avatars.has(id))remove(id,p);
    const now=performance.now(),follow=1-Math.exp(-dt*20),draws=[];
-   let shadowExtent=3.25;
+   let shadowExtent=3.25,planes=null;
    for(const [id,target] of room.avatars){
      const dist=Math.hypot(target.x-eye[0],target.y+1-eye[1],target.z-eye[2]);
      let p=peers.get(id);
@@ -179,7 +194,6 @@ export function createRemoteAvatars(gl,layer){
      const gear=room.equipment.get(id);
      p.main.step(gear?.[0]??null,dt);p.off.step(gear?.[1]??null,dt);
      actor.rightHolding=!!p.main.type;actor.leftHolding=!!p.off.type;
-     if(!nearSelf&&lightingAt)Object.assign(actor,lightingAt(pos,p.main.type,p.off.type));
      const swing=room.swings.get(id),action=remoteSwing(swing,now);
      actor.armSwing=action.arm;
      if(swing?.kind==='break')actor.vanillaAttackLift=vanillaStrike(action.progress).lift*1.22;
@@ -206,12 +220,18 @@ export function createRemoteAvatars(gl,layer){
      }else if(p.tag.dataset.pose!=='-1')p.tag.dataset.pose='-1';
      const shadowDistance=Math.hypot(pos.x-local.x,pos.y-local.y,pos.z-local.z);
      const shadow=shadowDistance<=SHADOW_RANGE&&!!renderer.castShadow;
+     // Only skip the color draw after sampling this render frame. Do not pause
+     // gestures, infer bounds from the preceding pose, or drop held geometry.
+     const outside=!nearSelf&&!p.main.type&&!p.off.type&&renderer.poseOutside&&
+       renderer.poseOutside(outsidePlaneDistance(planes??=viewPlanes(projection,view),actor.x,actor.y+1,actor.z));
+     if(!nearSelf&&(!outside||shadow)&&lightingAt)Object.assign(actor,lightingAt(pos,p.main.type,p.off.type));
      if(shadow)shadowExtent=Math.max(shadowExtent,Math.ceil(shadowDistance+2.8));
-     draws.push({renderer,actor,main:p.main,off:p.off,when:now+draws.length*.001,standing:!actor.moving&&actor.grounded,walking:actor.moving&&actor.grounded,amount,shadow,nearSelf});
+     draws.push({renderer,actor,main:p.main,off:p.off,when:now+draws.length*.001,standing:!actor.moving&&actor.grounded,walking:actor.moving&&actor.grounded,amount,shadow,nearSelf,outside});
    }
    return {shadowExtent,
+     prepareRender(options){return prepareRemotePaletteBatch(gl,draws,options);},
      forEachVisible(fn){for(const a of draws)if(!a.nearSelf)fn(a.actor);},
-     castShadow(submit){for(const a of draws)if(a.shadow){
+     castShadow(submit){prepareRemotePaletteBatch(gl,draws,{shadow:true});for(const a of draws)if(a.shadow){
        const {renderer,actor,when,standing,walking,amount}=a;
        renderer.preparePose?.(actor,when,standing,walking,amount);
        renderer.castShadow(submit,actor);
@@ -220,7 +240,7 @@ export function createRemoteAvatars(gl,layer){
          if(pose)castHeld?.(submit,hand.type,pose);
        }
      }},
-     draw(){for(const {renderer,actor,when,standing,walking,amount,nearSelf,main,off} of draws)if(!nearSelf){
+     draw(){prepareRemotePaletteBatch(gl,draws);for(const {renderer,actor,when,standing,walking,amount,nearSelf,main,off,outside} of draws)if(!nearSelf&&!outside){
        renderer.draw(projection,view,actor,when,standing,walking,amount,actor.roofReadable||renderer.native&&!lit?null:lighting);
        if(main.type){
          const pose=thirdHeldPose(actor,renderer.handBone?.(),main.lower,renderer.heldHand?.(false),false,main.type,renderer.vanillaPose);

@@ -44,3 +44,19 @@ export function unpackGrassGreen(p){
  const x=-p-2,g=Math.floor(x);
  return [g/64,(x-g)*4];
 }
+
+// Build a block-local vertex writer; tint and encoded face are constant within
+// each blade. Keep the exact old arithmetic, vertex order and 10-word format.
+export function grassVertexWriter(output,ox,y,oz,u,v,U,V,bladeTint,snowCode,light){
+ const du=U-u,dv=V-v,snow=4*snowCode;
+ let lastVariation=NaN,r,b,greenBase,lastAngle=NaN,face;
+ return (x,dy,z,tx,ty,flex,variation,angle)=>{
+  if(variation!==lastVariation){
+   lastVariation=variation;const tone=grassBladeColorScale(variation);
+   r=bladeTint[0]*tone[0];b=bladeTint[2]*tone[2];
+   greenBase=-2-Math.round(Math.max(0,Math.min(1.98,bladeTint[1]*tone[1]))*64);
+  }
+  if(angle!==lastAngle){lastAngle=angle;face=packGrassFace(light,angle);}
+  output.push(ox+x,y+dy,oz+z,u+du*tx,v+dv*ty,r,greenBase-Math.max(0,Math.min(3.9,flex))*.25,b,snow+Math.min(3.95,dy),face);
+ };
+}

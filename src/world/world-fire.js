@@ -10,7 +10,7 @@ const regionKey=(x,z)=>Math.floor(x/16)+','+Math.floor(z/16);
 const localKey=(x,y,z)=>y*256+(z&15)*16+(x&15);
 const grade=t=>Math.ceil(Math.max(0,t)/FIRE_SCORCH_SECONDS*FIRE_SCORCH_LEVELS);
 export function fireFuel(id){
- if(typeof id!=='string')return 0;
+ if(typeof id!=='string'||/^(?:stripped_)?(?:crimson|warped)_/.test(id))return 0;
  if(/(?:^|_)(?:leaves|needles|sapling)(?:$|_)/.test(id)||/^(?:short_grass|tall_tuft|dry_grass|dead_shrub|fern|wildflower|pale_moss|bamboo|autumn_shrub|berry_sprout|berry_bush|berry_ripe)$/.test(id))return 8;
  if(/(?:^|_)(?:planks|log)(?:$|_)/.test(id)&&!/door|chest|bed|core|lamp|lantern|sign|furnace|crafting|repair/.test(id))return /_log(?:$|_)/.test(id)?27:19;
  if(/^(?:oak|pine|poplar|cherry|pale_oak|cedar|birch|spruce|maple|willow|ash|ebony|mahogany|acacia|jungle)_.*(?:fence|trapdoor|slab|stair)/.test(id)&&!/gate|trapdoor/.test(id))return 18;
@@ -145,3 +145,4 @@ export function makeWorldFire({read,loaded,wet,consume,dirty,lightDirty=()=>{},c
     if(state.active&&state.active[3]===type&&ignite(x,y,z,state.active[6])){const a=active.get(key(x,y,z));a.left=state.active[4];a.spread=state.active[5];a.hold=state.active[7]??0;return true;}return false;}
   return {ignite,extinguish,replace,step,reset,snapshot,load,capture,restore,get activeCount(){return active.size;},get markCount(){return marks.size;},get revision(){return revision;},burning:()=>active.values(),has:(x,y,z)=>active.has(key(x,y,z)),region:(cx,cz)=>regions.get(cx+','+cz),markLevel:(region,x,y,z)=>region?.get(localKey(x,y,z))?.level??0};
 }
+

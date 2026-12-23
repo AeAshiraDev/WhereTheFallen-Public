@@ -407,3 +407,40 @@
 .azure-ui.touch-mode #inventory-panel #survival-inventory #sv-recipe-book .sv-creative-book{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:44px!important;align-content:start!important}
 .azure-ui.touch-mode #inventory-panel #survival-inventory #sv-recipe-book .sv-creative-item{height:44px!important;min-height:44px!important;max-height:44px!important;aspect-ratio:auto!important;overflow:hidden;display:grid;place-items:center}
 .azure-ui.touch-mode #inventory-panel #survival-inventory #sv-recipe-book .sv-creative-item :is(img,canvas){width:32px!important;height:32px!important;max-width:100%;object-fit:contain}
+
+/* The full catalog stays scrollable, but only its visible rows have buttons. */
+.azure-ui #inventory-panel #survival-inventory #sv-recipe-book .sv-virtual-catalog {
+ display:block!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0!important;position:relative;
+ --catalog-columns:5;--catalog-row:0px;scrollbar-gutter:stable;overscroll-behavior:contain;
+}
+.azure-ui.touch-mode #inventory-panel #survival-inventory #sv-recipe-book .sv-virtual-catalog{--catalog-columns:6;--catalog-row:44px}
+#inventory-panel .sv-virtual-surface{position:relative;width:100%;min-width:0}
+#inventory-panel .sv-virtual-window{position:absolute;left:0;right:0;display:grid;grid-template-columns:repeat(var(--catalog-live-columns),minmax(0,1fr));grid-auto-rows:var(--catalog-live-row);gap:3px;align-items:stretch;align-content:start}
+.azure-ui #inventory-panel #survival-inventory #sv-recipe-book .sv-virtual-window .sv-creative-item{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;overflow:hidden}
+
+/* Minecraft-style category tabs hang along the left side of the catalog.
+   Narrow screens keep the same vertical rail inside the panel instead of clipping it. */
+#inventory-panel #survival-inventory #sv-recipe-book.sv-has-catalog-rail{position:relative!important;padding-left:43px!important}
+#inventory-panel #survival-inventory #sv-recipe-book .sv-catalog-rail{position:absolute;top:3px;left:3px;bottom:3px;width:35px;display:flex;flex-direction:column;gap:3px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;touch-action:pan-y;z-index:5}
+#inventory-panel #survival-inventory #sv-recipe-book .sv-catalog-rail-categories{display:flex!important;flex-direction:column;gap:3px;margin:0!important;width:100%!important;flex:none}
+#inventory-panel #survival-inventory #sv-recipe-book .sv-rail-divider{height:1px;background:#56748e;flex:none;margin:3px 1px}
+#inventory-panel #survival-inventory #sv-recipe-book button.sv-catalog-rail-btn{display:grid!important;place-items:center;width:35px!important;height:34px!important;min-width:35px!important;min-height:34px!important;flex:none;padding:2px!important;border:1px solid #486687;background:#233c57;border-radius:4px 0 0 4px;color:#e4edf4;box-shadow:none!important;border-right-color:#6886a2}
+#inventory-panel #survival-inventory #sv-recipe-book button.sv-catalog-rail-btn :is(img,canvas){display:block!important;width:24px!important;height:24px!important;image-rendering:pixelated;object-fit:contain}
+#inventory-panel #survival-inventory #sv-recipe-book button.sv-catalog-rail-btn::before{display:none!important}
+#inventory-panel #survival-inventory #sv-recipe-book button.sv-catalog-rail-btn[aria-pressed=true]{border-color:#efbf66!important;background:#315370!important;box-shadow:inset 3px 0 #efbf66!important}
+#inventory-panel #sv-recipe-book .sv-catalog-title{font-size:13px;line-height:1.25;margin:0;padding:3px 1px;color:#ffdb9e;flex:none}
+@media(min-width:1200px) and (min-height:590px) and (pointer:fine){
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel > .inventory-window:has(.sv-has-catalog-rail){overflow:visible!important}
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #survival-inventory #sv-recipe-book.sv-has-catalog-rail{padding-left:5px!important;overflow:visible!important}
+ .azure-ui.world-topbar-ready:not(.touch-mode) #inventory-panel #survival-inventory #sv-recipe-book .sv-catalog-rail{left:auto;right:100%;top:0;bottom:0}
+}
+#inventory-panel #survival-inventory #sv-recipe-book button.sv-catalog-rail-btn{font-size:18px!important}
+
+/* Recipe cards use the same visible-row renderer, with square tiles and
+   their existing badge, favorite, pin and inspector controls. */
+.azure-ui #inventory-panel #survival-inventory #sv-recipe-book .sv-virtual-recipes{--catalog-row:var(--fit-recipe,48px)}
+.azure-ui.touch-mode #inventory-panel #survival-inventory #sv-recipe-book .sv-virtual-recipes{--catalog-row:42px}
+#inventory-panel #sv-recipe-book .sv-virtual-recipes .sv-book-entry{width:100%;height:100%;min-height:0;min-width:0}
+#inventory-panel #sv-recipe-book .sv-virtual-recipes .sv-recipe{width:100%;height:100%;min-height:0;aspect-ratio:auto;box-sizing:border-box}
+
+.azure-ui #inventory-panel #survival-inventory #sv-recipe-book .sv-virtual-recipes[hidden]{display:none!important}

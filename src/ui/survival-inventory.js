@@ -1,3 +1,5 @@
+import {CREATIVE_TABS} from './creative-categories.js?v=1';
+import {createVirtualCatalog} from './virtual-catalog.js?v=2';
 import {expansionGear} from '../art/catalog-expansion.js?v=1';
 import {cutterRecipe,cutterInputs} from '../survival/stonecutter.js?v=1';
 import {PLANK_IDS,isPlank} from '../survival/wood-families.js?v=1';
@@ -196,7 +198,7 @@ export function createSurvivalInventory({
   let equipment=ARMOR.map(({id},i)=>{const slot=initial?.equipment?.[i];return slot?.id===id?clean(slot):null;});
   let offhand=clean(initial?.offhand);
   let held=clean(initial?.held), panel=null, mountedSize=2, splitMode=false, query="", category="all", dragUI=null, touchSource=null;
-  let inspecting=false, inspected=null, option=0, creativeItems=null, creativeTab='items',creativeQuery='',creativeCategory='all';
+  let inspecting=false, inspected=null, option=0, creativeItems=null, creativeTab='items',creativeQuery='',creativeCategory='all',creativeEntries=[],catalogView=null,creativeScroll=0,recipeScroll=0;
   let chests=new Map();
   const groundPiles=new Map();
   if(Array.isArray(initial?.groundPiles))for(const row of initial.groundPiles.slice(0,432)){
@@ -773,10 +775,11 @@ export function createSurvivalInventory({
   }
   function craftingLinks(size){
     const ids=size===3?[...new Set(linkedChests().filter(validChestId))]:[];
-    const byIngredient=new Map();
+    const byIngredient=new Map(),countsByIngredient=new Map();
     const index=(id,entry)=>{
       if(!byIngredient.has(id))byIngredient.set(id,[]);
       byIngredient.get(id).push(entry);
+      countsByIngredient.set(id,(countsByIngredient.get(id)??0)+entry.item.count);
     };
     for(const id of ids)chests.get(id)?.forEach((item,slot)=>{
       if(!item)return;
@@ -784,7 +787,7 @@ export function createSurvivalInventory({
       index(item.id,entry);
       if(planks.includes(item.id))index('plank',entry);
     });
-    return {ids,byIngredient};
+    return {ids,byIngredient,countsByIngredient};
   }
   function recipePlan(recipe,size,links,amount=1,checkIngredients=false) {
     const grid=grids[size];
@@ -794,22 +797,40 @@ export function createSurvivalInventory({
       const ingredient=recipe.rows[y][x];if(ingredient!=='.')needs.push({ingredient,index:y*size+x});
     }
     needs.sort((a,b)=>Number(a.ingredient==='plank')-Number(b.ingredient==='plank'));
-    const sources=(id)=>[
-      ...prior.flatMap((s,i)=>s?.id===id?[{s,i,row:prior}]:[]),
-      ...pack.flatMap((s,i)=>s?.id===id?[{s,i,row:pack}]:[]),
-      ...(links.byIngredient.get(id)??[]).map(stock=>({s:stock.item,stock})),
-    ];
+    // Use the existing linked chest index without allocating or summing every
+    // chest source for every ingredient cell. Local sources retain the same order.
+    const local=new Map(),remaining=new Map();
+    function localSources(id){
+      if(!local.has(id)){
+        const list=[];
+        for(const row of [prior,pack])for(let i=0;i<row.length;i++)if(row[i]?.id===id)list.push({s:row[i],i,row});
+        local.set(id,list);
+        remaining.set(id,list.reduce((n,e)=>n+e.s.count,links.countsByIngredient.get(id)??0));
+      }
+      return local.get(id);
+    }
     for(const {ingredient,index} of needs){
       let used=null;
       for(const id of ingredient==='plank'?planks:[ingredient]){
-        const list=sources(id);
-        if(amount>cap(id)||list.reduce((total,{s,stock})=>total+s.count-(debit.get(stock)??0),0)<amount)continue;
-        let left=amount;used={...list[0].s,count:amount};
-        for(const {s,i,row,stock} of list){
-          const prev=debit.get(stock)??0,n=Math.min(left,s.count-prev);
-          if(stock)debit.set(stock,prev+n);else if(!(s.count-=n))row[i]=null;
+        if(amount>cap(id))continue;
+        const list=localSources(id),stocks=links.byIngredient.get(id)??[];
+        if((remaining.get(id)??0)<amount)continue;
+        // The old planner takes metadata from the first live local stack, or
+        // first linked entry (even if that entry was debited in this plan).
+        const first=list.find(e=>e.s.count>0)?.s??stocks[0]?.item;
+        if(!first)continue;
+        let left=amount;used={...first,count:amount};
+        for(const {s,i,row} of list){
+          const n=Math.min(left,s.count);
+          if(n&&!(s.count-=n))row[i]=null;
           if(!(left-=n))break;
         }
+        if(left)for(const stock of stocks){
+          const prev=debit.get(stock)??0,n=Math.min(left,stock.item.count-prev);
+          debit.set(stock,prev+n);
+          if(!(left-=n))break;
+        }
+        remaining.set(id,remaining.get(id)-amount);
         break;
       }
       if(!used)return null;
@@ -819,10 +840,11 @@ export function createSurvivalInventory({
     for (const item of prior) if (item && insert(pack,item.id,item.count,item.wear)) return false;
     return {pack,next,debit};
   }
-  function availableRecipe(id,size,current=findRecipe(grids[size],size)?.recipe,links=craftingLinks(size)){
+  function availableRecipe(id,size,current=findRecipe(grids[size],size)?.recipe,links=craftingLinks(size),possible=()=>true){
     if(current?.id===id&&!current.refinish&&!current.recovery)return {recipe:current,plan:null};
     const variants=recipeGroups.get(id)??[];
     for(const recipe of variants){
+      if(!possible(recipe))continue;
       const plan=recipePlan(recipe,size,links);
       if(plan)return {recipe,plan};
     }
@@ -998,8 +1020,8 @@ export function createSurvivalInventory({
   }
   function creativeDiscard(){if(!creativeItems||!held)return false;if(!write(slots,chests,equipment,null))return false;held=null;render();return true;}
   function mount(container,gridSize=2,{pocket=false,creative=null}={}) {
-    creativeItems=creative;creativeTab='items';creativeQuery='';creativeCategory='all';
     if(panel!==container){unmount();panel=container;dragUI=bindDrag(panel);}
+    creativeItems=creative;creativeTab='items';creativeQuery='';creativeCategory='all';creativeScroll=recipeScroll=0;creativeEntries=(creative??[]).map(i=>{const name=describeItem(i.id)||i.id;return {...i,name,search:name.toLowerCase()};});
     query="";category="all";inspecting=false;inspected=null;option=0;
     mountedSize=gridSize===3 ? 3 : 2;
     if(utility('starred_open')&&[...recipeGroups].some(([id,rows])=>favorites.has(id)&&rows.some(r=>fitsGrid(r,mountedSize))))category='favorites';
@@ -1008,7 +1030,7 @@ export function createSurvivalInventory({
   }
   function unmount() {
     if (!panel) return;
-    dragUI?.dispose();dragUI=null;touchSource=null;
+    catalogView?.dispose();catalogView=null;creativeEntries=[];dragUI?.dispose();dragUI=null;touchSource=null;
     window.wildgridHomeAvatar?.releaseGear(panel);
     panel.replaceChildren();
     panel=null;creativeItems=null;
@@ -1119,6 +1141,7 @@ export function createSurvivalInventory({
   function render() {
     if (!panel) return;
     dragUI?.cancel();
+    const oldBook=panel.querySelector('.sv-book');if(oldBook?.classList.contains('sv-creative-book'))creativeScroll=oldBook.scrollTop;else if(oldBook)recipeScroll=oldBook.scrollTop;catalogView?.dispose();catalogView=null;
     const doc=panel.ownerDocument;
     const el=(type,cls,content='')=>{
       const node=doc.createElement(type);
@@ -1152,7 +1175,7 @@ export function createSurvivalInventory({
         const raster=el('canvas');raster.width=raster.height=32;
         const ctx=raster.getContext('2d');
         const paint=()=>{
-          ctx.globalCompositeOperation='source-in';ctx.fillStyle='#030509';ctx.fillRect(0,0,32,32);
+          ctx.globalCompositeOperation='source-in';ctx.fillStyle='#000000';ctx.fillRect(0,0,32,32);
           return raster;
         };
         const fallback=()=>{drawIcon?.(raster,id);return paint();};
@@ -1179,8 +1202,7 @@ export function createSurvivalInventory({
       if (slot.count>1) button.append(el('span','sv-count',String(slot.count)));
     };
     const focusKey=panel.contains(doc.activeElement) ? doc.activeElement.dataset.svKey : null;
-    const priorSearch=focusKey==='recipe-search'?[doc.activeElement.selectionStart,doc.activeElement.selectionEnd]:null;
-    const scrollTop=panel.querySelector('.sv-book')?.scrollTop??0;
+    const priorSearch=['recipe-search','creative-search'].includes(focusKey)?[doc.activeElement.selectionStart,doc.activeElement.selectionEnd]:null;
     const root=el('div','sv-inventory');
     const button=(cls,label,key)=>{
       const b=el('button',cls);
@@ -1257,15 +1279,17 @@ export function createSurvivalInventory({
     storage.append(el('h4','','Inventory'),pack,el('h4','','Hotbar'),hotbar);
     storage.append(status);work.append(bar,top,storage);
     const sidebar=el('aside','sv-recipe-card');sidebar.id='sv-recipe-book';
-    if(creativeItems){
-      const switcher=el('nav','sv-book-tabs sv-creative-switch');for(const [id,label] of [['items','Creative Items'],['recipes','Recipes']]){const b=button('sv-control sv-book-tab',label,'creative-tab-'+id);b.textContent=label;b.dataset.creativeTab=id;b.setAttribute('aria-pressed',String(creativeTab===id));b.onclick=()=>{creativeTab=id;render()};switcher.append(b);}sidebar.append(switcher);
+    let rail=null;if(creativeItems){
+      sidebar.classList.add('sv-has-catalog-rail');rail=el('nav','sv-catalog-rail');rail.setAttribute('aria-label','Creative catalog and recipes');
+      for(const [id,label,icon] of [['items','Creative catalog','chest'],['recipes','Recipes','book']]){const b=button('sv-control sv-catalog-rail-btn',label,'creative-tab-'+id);b.title=label;b.dataset.creativeTab=id;b.setAttribute('aria-pressed',String(creativeTab===id));appendIcon(b,icon);b.onclick=()=>{creativeTab=id;render()};rail.append(b);}rail.append(el('div','sv-rail-divider'));sidebar.append(rail);
     }
     if(creativeItems&&creativeTab==='items'){
       const search=el('input','sv-search');search.type='search';search.placeholder='Find an item...';search.value=creativeQuery;search.dataset.svKey='creative-search';search.classList.add('sv-creative-search');search.setAttribute('aria-label','Search creative items');
-      const tabs=el('div','sv-book-tabs sv-creative-categories');const list=el('div','sv-book sv-creative-book');list.setAttribute('aria-label','Creative items');
-      const head=el('div','sv-book-heading'),count=el('span','sv-book-summary');const discard=button('sv-control','Discard cursor item','creative-discard');discard.textContent='Discard held';discard.disabled=!held;discard.onclick=creativeDiscard;head.append(count,discard);
-      const filter=()=>{const q=creativeQuery.trim().toLowerCase();let n=0;list.replaceChildren();for(const i of creativeItems){if(creativeCategory!=='all'&&i.category!==creativeCategory||q&&!i.id.includes(q)&&!describe(i.id).toLowerCase().includes(q))continue;n++;const b=button('sv-slot sv-creative-item',describe(i.id),'creative-'+i.id);b.dataset.catalogId=i.id;b.dataset.itemName=describe(i.id);b.title=describe(i.id);appendIcon(b,i.id);b.onclick=e=>creativePick(i.id,e.shiftKey);list.append(b);}count.textContent=n+' items';};
-      for(const [id,label] of [['all','All'],['blocks','Blocks'],['gear','Tools'],['nature','Nature'],['items','Items']]){const b=button('sv-control sv-book-tab',label,'creative-category-'+id);b.textContent=label;b.dataset.category=id;b.setAttribute('aria-pressed',String(id===creativeCategory));b.onclick=()=>{creativeCategory=id;for(const n of tabs.children)n.setAttribute('aria-pressed',String(n.dataset.category===id));filter()};tabs.append(b);}search.addEventListener('input',()=>{creativeQuery=search.value;filter()});filter();sidebar.append(search,tabs,head,list);
+      const tabs=el('div','sv-catalog-rail-categories');const list=el('div','sv-book sv-creative-book');list.setAttribute('aria-label','Creative items');
+      const head=el('div','sv-book-heading'),count=el('span','sv-book-summary'),categoryTitle=el('h3','sv-catalog-title','Creative catalog');const discard=button('sv-control','Discard cursor item','creative-discard');discard.textContent='Discard held';discard.disabled=!held;discard.onclick=creativeDiscard;head.append(count,discard);
+      catalogView=createVirtualCatalog(list,i=>{const b=button('sv-slot sv-creative-item',i.name,'creative-'+i.id);b.dataset.catalogId=i.id;b.dataset.itemName=i.name;b.title=i.name;appendIcon(b,i.id);b.onclick=e=>creativePick(i.id,e.shiftKey);return b;});
+      const filter=(reset=true)=>{const q=creativeQuery.trim().toLowerCase(),matches=creativeEntries.filter(i=>(creativeCategory==='all'||i.category===creativeCategory)&&(!q||i.id.includes(q)||i.search.includes(q)));if(reset)creativeScroll=0;categoryTitle.textContent=CREATIVE_TABS.find(([id])=>id===creativeCategory)?.[1]??'Creative catalog';count.textContent=matches.length+(matches.length===1?' item':' items');catalogView.setItems(matches,reset);};
+      for(const [id,label,icon] of CREATIVE_TABS){const b=button('sv-control sv-catalog-rail-btn',label,'creative-category-'+id);b.title=label;appendIcon(b,icon);b.dataset.category=id;b.setAttribute('aria-pressed',String(id===creativeCategory));b.onclick=()=>{creativeCategory=id;for(const n of tabs.children)n.setAttribute('aria-pressed',String(n.dataset.category===id));filter()};tabs.append(b);}search.addEventListener('input',()=>{creativeQuery=search.value;filter()});filter(false);rail.append(tabs);sidebar.append(categoryTitle,search,head,list);
     }else {
       const search=el('input','sv-search');search.type='search';search.placeholder='Find a recipe...';search.value=query;
       search.setAttribute('aria-label','Search recipes');search.dataset.svKey='recipe-search';
@@ -1278,11 +1302,17 @@ export function createSurvivalInventory({
       heading.append(el('h3','','Recipe book'),summary,inspect);
       const details=el('section','sv-recipe-inspector');details.hidden=!inspecting;
       details.setAttribute('aria-label','Recipe ingredients');
-      const book=el('div','sv-book'),notFound=el('div','sv-book-empty','No matching recipes.');
+      const book=el('div','sv-book sv-virtual-recipes'),notFound=el('div','sv-book-empty','No matching recipes.');
       book.setAttribute('role','region');book.setAttribute('aria-label','Recipes');book.tabIndex=0;book.dataset.svKey='recipe-list';
       const entries=[];
       const stock=[...slots,...grids[mountedSize],...links.ids.flatMap(id=>chests.get(id)??[])];
       const ingredientRows=recipe=>recipeStock(recipe.rows,stock,planks);
+      // A necessary-only inventory check avoids allocating transfer plans for
+      // recipes with absent materials; the exact planner still decides readiness.
+      const stockCounts=new Map();
+      for(const item of stock)if(item)stockCounts.set(item.id,(stockCounts.get(item.id)??0)+item.count);
+      const anyPlanks=planks.reduce((n,id)=>n+(stockCounts.get(id)??0),0);
+      const possible=recipe=>recipe.rows.every(row=>row.every(id=>id==='.'||(id==='plank'?anyPlanks>0:stockCounts.has(id))));
       const missing=rows=>rows.reduce((n,r)=>n+Math.max(0,r.need-r.have),0);
       const estimates=new Map();
       function estimate(variants){
@@ -1336,10 +1366,22 @@ export function createSurvivalInventory({
       for(const [id,alternatives] of recipeGroups){
         const variants=alternatives.filter(r=>fitsGrid(r,mountedSize));
         if(!variants.length)continue;
-        const available=availableRecipe(id,mountedSize,crafted??null,links),ready=!!available,usesChest=!!available?.plan?.debit.size;
+        const available=availableRecipe(id,mountedSize,crafted??null,links,possible),ready=!!available,usesChest=!!available?.plan?.debit.size;
         if((ready||favorites.has(id))&&discover(id))discoveredNow=true;
         const group=recipeCategory(id);
         if(!discovered.has(id)){
+          // IDs stay in the closure, never in an undiscovered tile's attributes.
+          entries.push({id,group,ready:false,favorite:false,unknown:true});
+          continue;
+        }
+        const name=describe(id);
+        entries.push({id,name,group,ready,favorite:favorites.has(id),variants,available,usesChest,search:(name+' '+id.replaceAll('_',' ')).toLowerCase()});
+      }
+      if(discoveredNow)save();
+      entries.sort((a,b)=>Number(b.ready)-Number(a.ready)||Number(!!a.unknown)-Number(!!b.unknown)||Number(b.favorite)-Number(a.favorite));
+      catalogView=createVirtualCatalog(book,item=>{
+        const {id,name,group,ready,favorite,variants,available,usesChest}=item;
+        if(item.unknown){
           const entry=el('div','sv-book-entry');
           const b=el('button','sv-recipe sv-recipe-unknown');b.type='button';b.disabled=true;
           b.setAttribute('aria-label','Undiscovered recipe');
@@ -1348,10 +1390,9 @@ export function createSurvivalInventory({
           appendSilhouette(b,id);
           const badge=el('span','sv-recipe-unavailable','\u00d7');
           badge.setAttribute('aria-hidden','true');b.append(badge);entry.append(b);
-          entries.push({entry,b,group,ready:false,favorite:false,unknown:true});
-          continue;
+          entry.tabIndex=-1;entry.setAttribute('aria-label','Undiscovered recipe');
+          return entry;
         }
-        const name=describe(id);
         const availability=ready?' (craftable)':' (missing ingredients or space)';
         const b=button('sv-recipe'+(ready?' sv-recipe-ready':''),name+availability,'recipe-'+id);
         if(inspecting){
@@ -1383,7 +1424,7 @@ export function createSurvivalInventory({
           if(!autofill(id,mountedSize,event.shiftKey?'max':'add')){touchSource=selected;status.textContent='Not enough ingredients or room in the pack.';return;}
           // Keep the recipe card in reach for consecutive taps on narrow screens.
         });
-        const favorite=favorites.has(id),entry=el('div','sv-book-entry');
+        const entry=el('div','sv-book-entry');
         const star=button('sv-recipe-star',(favorite?'Unfavorite ':'Favorite ')+name,'favorite-'+id);
         star.textContent=favorite?'★':'☆';star.title=(favorite?'Unfavorite ':'Favorite ')+name;
         star.setAttribute('aria-pressed',String(favorite));
@@ -1394,11 +1435,8 @@ export function createSurvivalInventory({
           if(category==='favorites'&&favorite)panel.querySelector('[data-sv-key="recipe-tab-favorites"]')?.focus({preventScroll:true});
         });
         entry.append(b,star);
-        entries.push({id,name,b,entry,group,ready,favorite,variants,available,search:(name+' '+id.replaceAll('_',' ')).toLowerCase()});
-      }
-      if(discoveredNow)save();
-      entries.sort((a,b)=>Number(b.ready)-Number(a.ready)||Number(!!a.unknown)-Number(!!b.unknown)||Number(b.favorite)-Number(a.favorite));
-      book.append(...entries.map(e=>e.entry));
+        return entry;
+      },{focusCard:entry=>entry.querySelector('.sv-recipe:not(:disabled)')??entry});
       if(inspecting){
         const entry=entries.find(e=>!e.unknown&&e.id===inspected);
         if(!entry)details.append(el('p','','Pick a recipe to see what you have. Inspection never moves items.'));
@@ -1434,34 +1472,32 @@ export function createSurvivalInventory({
       }
       const tabButtons=[];
       function filter(reset=false){
-        const term=query.trim().toLowerCase();let total=0,ready=0;
-        for(const entry of entries){
-          const show=(category==='all'||category==='favorites'&&entry.favorite||entry.group===category)&&(!term||!entry.unknown&&entry.search.includes(term));
-          entry.entry.hidden=entry.b.hidden=!show;
-          if(show){total++;if(entry.ready)ready++;}
-        }
+        const term=query.trim().toLowerCase();
+        const matches=entries.filter(entry=>(category==='all'||category==='favorites'&&entry.favorite||entry.group===category)&&(!term||!entry.unknown&&entry.search.includes(term)));
+        const total=matches.length,ready=matches.reduce((n,e)=>n+Number(e.ready),0);
         notFound.textContent=category==='favorites'&&!term?'No favorite recipes in this grid yet. Star recipes in All.':'No matching recipes.';
         notFound.hidden=total>0;book.hidden=!total;
         summary.textContent=ready+' / '+total+' craftable';
         for(const [id,tab] of tabButtons)tab.setAttribute('aria-pressed',String(category===id));
-        if(reset)book.scrollTop=0;
+        if(reset)recipeScroll=0;
+        catalogView.setItems(matches,reset);
       }
       for(const [id,label] of bookTabs){
         const tab=button('sv-control sv-book-tab',label,'recipe-tab-'+id);tab.title=label;tab.dataset.recipeTab=id;
         const symbol={all:'▦',favorites:'★'};
-        const icons={building:'cobblestone',gear:'iron_pickaxe',materials:'iron_ingot',utility:'crafting_table',farming:'berry_seed'};
-        if(!icons[id]||!appendIcon(tab,icons[id]))tab.textContent=symbol[id]??label[0];
+        const icons={all:'book',building:'cobblestone',gear:'iron_pickaxe',materials:'iron_ingot',utility:'crafting_table',farming:'berry_seed'};
+        if(!icons[id]||!appendIcon(tab,icons[id]))tab.textContent=id==='favorites'?'★':symbol[id]??label[0];
         tab.addEventListener('click',()=>{category=id;filter(true);});
         tabs.append(tab);tabButtons.push([id,tab]);
       }
       search.addEventListener('input',()=>{query=search.value;filter(true);});filter();
       const note=el('details','sv-book-tip');
       note.append(el('summary','','Refinish furniture'),el('p','sv-muted','Change doors or lanterns: put the item stack and one wood or iron material in the grid.'));
-      sidebar.append(heading,search,tabs,details,book,notFound,note);
+      if(rail){tabs.classList.add('sv-catalog-rail-categories');for(const b of tabs.children)b.classList.add('sv-catalog-rail-btn');rail.append(tabs);sidebar.append(heading,search,details,book,notFound,note);}else sidebar.append(heading,search,tabs,details,book,notFound,note);
     }
     root.dataset.recipes='true';
     root.append(sidebar,work);panel.replaceChildren(root);
-    const newBook=sidebar.querySelector('.sv-book');if(newBook)newBook.scrollTop=scrollTop;
+    const newBook=sidebar.querySelector('.sv-book');if(catalogView)catalogView.refresh(newBook?.classList.contains('sv-creative-book')?creativeScroll:recipeScroll);else if(newBook)newBook.scrollTop=recipeScroll;
     if(focusKey){
       const focused=[...root.querySelectorAll('[data-sv-key]')].find(b=>b.dataset.svKey===focusKey&&!b.closest('[hidden]'));
       focused?.focus({preventScroll:true});
@@ -1474,6 +1510,9 @@ export function createSurvivalInventory({
     getGrid:(size=mountedSize)=>grids[size]?.map(copy),
   };
 }
+
+
+
 
 
 

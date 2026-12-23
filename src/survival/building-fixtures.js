@@ -1,8 +1,8 @@
-import {WOOD_FAMILIES,EXTRA_WOODS} from './wood-families.js?v=1';
+import {WOOD_FAMILIES,EXTRA_WOODS,BUILDING_ONLY_WOODS} from './wood-families.js?v=1';
 import {MASONRY} from './masonry.js?v=1';
 import {pixelBox} from './furniture-pixel-art.js?v=allshape1';
-const WOODS=WOOD_FAMILIES;
-const signPalette=new Map([['oak',['#80582e','#c6a16b','#dbba86']],['poplar',['#957b54','#dbc797','#eee0b9']],['pine',['#514030','#8b7153','#b49670']],...EXTRA_WOODS.map(([key,,s,m,l])=>[key,[s,m,l]])]);
+const WOODS=[...WOOD_FAMILIES,...BUILDING_ONLY_WOODS];
+const signPalette=new Map([['oak',['#80582e','#c6a16b','#dbba86']],['poplar',['#957b54','#dbc797','#eee0b9']],['pine',['#514030','#8b7153','#b49670']],...[...EXTRA_WOODS,...BUILDING_ONLY_WOODS].map(([key,,s,m,l])=>[key,[s,m,l]])]);
 export const SIGN_BOARD_TILES=WOODS.map(([key])=>'sign_'+key+'_board');
 export function drawSignBoard(id,g,glow=false){
  if(glow)return false;

@@ -7,7 +7,7 @@ export function planBuildLine(start,end,canPlace){
   const count=Math.min(BUILD_LINE_LIMIT,Math.abs(run)+1),cells=Array.from({length:count},(_,i)=>axis===0?[x+Math.sign(run)*i,y,z]:[x,y,z+Math.sign(run)*i]);
   return {cells,reason:cells.every(p=>canPlace(...p))?'':'Something blocks this line',limited:Math.abs(run)+1>BUILD_LINE_LIMIT};
 }
-
+ 
 export const BUILD_DRAG_VOLUME_LIMIT=256;
 export const CREATIVE_BUILD_LINE_LIMIT=32;
 export const CREATIVE_BUILD_DRAG_VOLUME_LIMIT=1024;

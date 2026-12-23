@@ -75,6 +75,20 @@ function rotated(f,p,c,s){
   const r=p.along*c+p.h*s,h=p.h*c-p.along*s;
   return f.drop?[r+.5*(1-c-s),h+.5*(s-c-1)]:[r,h];
 }
+// The leaf physics probe needs only the translated center, not a 4x4 draw
+// matrix. Round exactly as the Float32 render matrix did before flooring.
+export function fallLeafProbe(f,p,c=Math.cos(f.angle),s=Math.sin(f.angle)){
+  if(f.start){
+    const pose=fallPose(f,p,f.x,f.z);
+    return [f.x+Math.floor(pose[12]),Math.floor(pose[13]-.48),f.z+Math.floor(pose[14])];
+  }
+  const [r,h]=rotated(f,p,c,s);
+  const lift=f.drop?Math.max(0,1-12*f.age*f.age):0;
+  const down=Math.max(0,f.age-(f.contact??f.age));
+  const height=Math.max(f.contact===undefined?-Infinity:(p.floor??-Infinity),f.y+h+lift-12*down*down);
+  return [f.x+Math.floor(Math.fround(f.x-f.x+.5+f.dx*r-f.dz*p.side)),
+    Math.floor(Math.fround(height+.5)-.48),f.z+Math.floor(Math.fround(f.z-f.z+.5+f.dz*r+f.dx*p.side))];
+}
 export function fallPose(f,p,ox=0,oz=0){
   if(f.start){
     const [dx,dz,angle,a,b,c]=f.start;
@@ -164,6 +178,24 @@ export function planRest(f,solid){
   // A branch resting on an existing block cannot descend through it.
   if(f.drop&&f.logs.some(([x,y,z])=>solid(x,y-1,z)))f.drop=false;
   const reach=Math.max(...f.parts.map(p=>Math.hypot(p.h,p.along)),1);
+  // The sweep tests the same cells at many nearby angles. Terrain cannot
+  // change inside this synchronous call. Allocate one local plane per branch
+  // side, and discard them before the next tree or after any edit.
+  const bound=Math.ceil(reach)+3,stride=2*bound+1;
+  const planes=stride*stride<=65536?new Map():null;
+  function blocked(a,b,side){
+    if(!planes||!Number.isInteger(side)||!Number.isInteger(a)||!Number.isInteger(b)||Math.abs(a)>bound||Math.abs(b)>bound)
+      return solid(f.x+f.dx*a-f.dz*side,f.y+b,f.z+f.dz*a+f.dx*side);
+    let plane=planes.get(side);
+    if(!plane){
+      if((planes.size+1)*stride*stride>262144)return solid(f.x+f.dx*a-f.dz*side,f.y+b,f.z+f.dz*a+f.dx*side);
+      plane=new Uint8Array(stride*stride);planes.set(side,plane);
+    }
+    const i=(a+bound)+(b+bound)*stride,value=plane[i];
+    if(value)return value===2;
+    const hit=solid(f.x+f.dx*a-f.dz*side,f.y+b,f.z+f.dz*a+f.dx*side);
+    plane[i]=hit?2:1;return hit;
+  }
   function hits(angle){
     const c=Math.cos(angle),s=Math.sin(angle),limit=(1+c+s)*.5-.005;
     for(const p of f.parts){
@@ -172,7 +204,7 @@ export function planRest(f,solid){
         if(b<0||a===0&&b===0)continue;
         const u=a-r,v=b-h;
         if(Math.abs(u*c-v*s)>=limit||Math.abs(u*s+v*c)>=limit)continue;
-        if(solid(f.x+f.dx*a-f.dz*p.side,f.y+b,f.z+f.dz*a+f.dx*p.side))return true;
+        if(blocked(a,b,p.side))return true;
       }
     }
     return false;
@@ -225,12 +257,15 @@ export function timberWorld(pose,x,y,z){
   return [pose[12]+x*pose[0]+y*pose[4]+z*pose[8],pose[13]+x*pose[1]+y*pose[5]+z*pose[9],pose[14]+x*pose[2]+y*pose[6]+z*pose[10]];
 }
 export function timberLineEnter(pose,from,to){
-  const a=timberLocal(pose,...from),b=timberLocal(pose,...to);
+  // Same local-space slab calculation, without two temporary vectors per ray.
+  const ax=from[0]-pose[12],ay=from[1]-pose[13],az=from[2]-pose[14];
+  const bx=to[0]-pose[12],by=to[1]-pose[13],bz=to[2]-pose[14];
   let t0=0,t1=1;
-  for(let i=0;i<3;i++){
-    const d=b[i]-a[i];
-    if(Math.abs(d)<1e-7){if(Math.abs(a[i])>=.5)return null;continue;}
-    const m=(-.5-a[i])/d,n=(.5-a[i])/d;
+  for(let i=0;i<12;i+=4){
+    const a=ax*pose[i]+ay*pose[i+1]+az*pose[i+2];
+    const b=bx*pose[i]+by*pose[i+1]+bz*pose[i+2],d=b-a;
+    if(Math.abs(d)<1e-7){if(Math.abs(a)>=.5)return null;continue;}
+    const m=(-.5-a)/d,n=(.5-a)/d;
     t0=Math.max(t0,Math.min(m,n));t1=Math.min(t1,Math.max(m,n));if(t0>=t1)return null;
   }
   return t0;
@@ -252,12 +287,37 @@ export function timberOverlap(a,b,slop=.025){
   return true;
 }
 
+// Read only occupied timber cells in a small box. Sparse chunk buckets avoid
+// hundreds of empty string-coordinate lookups; dense buckets use grid order.
+export function timberBoxCells(angles,chunks,x0,y0,z0,x1,y1,z1,xzy=false){
+  const buckets=[];let count=0;
+  for(let cx=Math.floor(x0/16);cx<=Math.floor(x1/16);cx++)
+    for(let cz=Math.floor(z0/16);cz<=Math.floor(z1/16);cz++){
+      const rows=chunks.get(cx+','+cz);if(rows?.size){buckets.push(rows);count+=rows.size;}
+    }
+  const out=[],volume=(x1-x0+1)*(y1-y0+1)*(z1-z0+1);
+  if(count<=volume){
+    for(const bucket of buckets)for(const [key,p] of bucket){
+      const {x,y,z}=p;if(x<x0||x>x1||y<y0||y>y1||z<z0||z>z1)continue;
+      const rotation=angles.get(key);if(rotation)out.push({key,x,y,z,rotation});
+    }
+    out.sort(xzy?(a,b)=>a.x-b.x||a.z-b.z||a.y-b.y:(a,b)=>a.x-b.x||a.y-b.y||a.z-b.z);
+  }else{
+    const add=(x,y,z)=>{const key=[x,y,z].join(),rotation=angles.get(key);if(rotation)out.push({key,x,y,z,rotation});};
+    for(let x=x0;x<=x1;x++){
+      if(xzy){for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)add(x,y,z);}
+      else{for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)add(x,y,z);}
+    }
+  }
+  return out;
+}
+
 // Recheck only the connected timber around a removed support. Traverse the
 // saved grid (including diagonals used by inclined logs) bottom-up.
-export function releaseTimber(changes,angles,read,blocked,brace=blocked){
+export function releaseTimber(changes,angles,read,blocked,brace=blocked,indexCells=null){
+  if(!angles.size)return [];
   const seen=new Set(),pending=[],cells=[];
-  function visit(x,y,z){
-    const key=[x,y,z].join(),rotation=angles.get(key);
+  function visit(x,y,z,key=[x,y,z].join(),rotation=angles.get(key)){
     if(!rotation||seen.has(key))return;
     seen.add(key);
     const id=read(x,y,z);
@@ -265,19 +325,25 @@ export function releaseTimber(changes,angles,read,blocked,brace=blocked){
   }
   for(const {x,y,z,check,cutTimber} of changes){
     if(check){visit(x,y,z);continue;}
-    for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let h=-2;h<=2;h++){
-      const rot=angles.get([x+a,y+h,z+b].join());
-      if(!rot)continue;
+    const test=(a,b,h,rot,key)=>{
+      if(!rot)return;
       const [dx,dz,angle,i,j,k]=rot,c=Math.cos(angle),s=Math.sin(angle);
       const u=(a+i)*dx+(b+k)*dz,v=h+j,limit=(1+c+s)*.5+.015;
       const contact=Math.abs((a+i)*dz-(b+k)*dx)<.5&&
         Math.max(Math.abs(u),Math.abs(v),Math.abs(u*c-v*s),Math.abs(u*s+v*c))<=limit;
-      if(contact||cutTimber||(!a&&!b&&h===1))visit(x+a,y+h,z+b);
+      if(contact||cutTimber||(!a&&!b&&h===1))visit(x+a,y+h,z+b,key,rot);
+    };
+    if(indexCells){
+      for(const row of indexCells(x-2,y-2,z-2,x+2,y+2,z+2,true))test(row.x-x,row.z-z,row.y-y,row.rotation,row.key);
+    }else for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let h=-2;h<=2;h++){
+      const key=[x+a,y+h,z+b].join();test(a,b,h,angles.get(key),key);
     }
   }
   for(let i=0;i<pending.length;i++){
     const p=pending[i];
-    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let h=-1;h<=1;h++)
+    if(indexCells){
+      for(const row of indexCells(p.x-1,p.y-1,p.z-1,p.x+1,p.y+1,p.z+1,true))visit(row.x,row.y,row.z,row.key,row.rotation);
+    }else for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let h=-1;h<=1;h++)
       visit(p.x+a,p.y+h,p.z+b);
   }
   // Only a solid lateral brace above the base can hold an inclined trunk.

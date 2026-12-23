@@ -20,27 +20,20 @@ function pop(heap){
   }
   return q;
 }
-const cells=(x,z,r,fn)=>{
-  for(let ix=Math.floor(x-r+EPS);ix<=Math.floor(x+r-EPS);ix++)
-    for(let iz=Math.floor(z-r+EPS);iz<=Math.floor(z+r-EPS);iz++)
-      if(!fn(ix,iz))return false;
-  return true;
-};
 export function createMobNavigation({loaded,blocked,support,hazard,barrier}){
   const direct={loaded,blocked,support,terrain:hazard};
-  const clearance=(x,y,z,spec,probe=direct)=>cells(x,z,spec.radius,(ix,iz)=>{
-    if(!probe.loaded(ix,iz))return false;
-    for(let iy=Math.floor(y+EPS);iy<=Math.floor(y+spec.height-EPS);iy++)
-      if(probe.blocked(ix,iy,iz))return false;
+  function clearance(x,y,z,spec,probe=direct){
+    const r=spec.radius,x0=Math.floor(x-r+EPS),x1=Math.floor(x+r-EPS),z0=Math.floor(z-r+EPS),z1=Math.floor(z+r-EPS),y0=Math.floor(y+EPS),y1=Math.floor(y+spec.height-EPS);
+    for(let ix=x0;ix<=x1;ix++)for(let iz=z0;iz<=z1;iz++){
+      if(!probe.loaded(ix,iz))return false;
+      for(let iy=y0;iy<=y1;iy++)if(probe.blocked(ix,iy,iz))return false;
+    }
     return true;
-  });
+  }
   function rests(x,y,z,spec,probe=direct){
-    let foot=false;
-    cells(x,z,spec.radius,(ix,iz)=>{
-      if(probe.loaded(ix,iz)&&probe.support(ix,Math.floor(y-F*2),iz,spec))foot=true;
-      return !foot;
-    });
-    return foot;
+    const r=spec.radius,x0=Math.floor(x-r+EPS),x1=Math.floor(x+r-EPS),z0=Math.floor(z-r+EPS),z1=Math.floor(z+r-EPS),foot=Math.floor(y-F*2);
+    for(let ix=x0;ix<=x1;ix++)for(let iz=z0;iz<=z1;iz++)if(probe.loaded(ix,iz)&&probe.support(ix,foot,iz,spec))return true;
+    return false;
   }
   function move(m,dx,dz,spec,maxDrop=spec.maxDrop??1,probe=direct){
     let x=m.x,y=m.base??m.y,z=m.z;
@@ -99,15 +92,23 @@ export function createMobNavigation({loaded,blocked,support,hazard,barrier}){
     const origin={x:m.x,y:base,z:m.z,g:0,parent:null};
     const vertical=y=>Number.isFinite(gy)?Math.abs(y-gy):0;
     const heuristic=(x,y,z)=>Math.hypot(gx-x,gz-z)+vertical(y)*1.2;
-    const key=(x,y,z)=>Math.floor(x)+','+Math.floor(y)+','+Math.floor(z);
+    // Numeric keys are collision-free within the normal search window. Use
+    // exact string keys outside it, including unusually wide custom routes.
+    function col(x,z){
+      const a=x-sx,b=z-sz;
+      return Number.isInteger(a)&&Number.isInteger(b)&&Math.abs(a)<64&&Math.abs(b)<64?a*128+b:x+','+z;
+    }
+    function cell(x,y,z){
+      const c=col(x,z);
+      return typeof c==='number'&&Number.isInteger(y)&&y>=-32768&&y<32768?c*65536+y:x+','+y+','+z;
+    }
+    const key=(x,y,z)=>cell(Math.floor(x),Math.floor(y),Math.floor(z));
     origin.h=origin.f=heuristic(origin.x,origin.y,origin.z);
     origin.id=key(origin.x,origin.y,origin.z);
     const todo=[origin],costs=new Map([[origin.id,0]]);
     // A search is synchronous; share geometry answers between neighbor sweeps
     // only inside this search. Walking and the next search still see live edits.
     const columnCache=new Map(),blockedCache=new Map(),supportCache=new Map(),terrainCache=new Map(),malusCache=new Map();
-    const col=(x,z)=>(x-sx)*128+z-sz;
-    const cell=(x,y,z)=>col(x,z)*65536+y;
     function memo(cache,key,read,x,y,z){
       let value=cache.get(key);
       if(value===undefined){value=Boolean(read(x,y,z,spec));cache.set(key,value);}

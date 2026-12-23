@@ -31,12 +31,13 @@ export function bladeHeight(x,y,z,k,base,s=GRASS_DEFAULTS){return base*lerp(s.gr
 function rootSampler(seed,s){
  const bx=seedUnit(seed,119),bz=seedUnit(seed,127),ax=seedUnit(seed,131),az=seedUnit(seed,139),clump=s.grassClumping/100,spread=.20+.80*s.grassSpread/100;
  const gx=[seedUnit(seed,310),seedUnit(seed,312),seedUnit(seed,314)],gz=[seedUnit(seed,311),seedUnit(seed,313),seedUnit(seed,315)];
+ const pair=[0,0];
  return (i,w)=>{
    const k=i*9+200,jx=(seedUnit(seed,k+1)-.5)*.22,jz=(seedUnit(seed,k+2)-.5)*.22;
    const px=fract(bx+i*.754877666+jx),pz=fract(bz+i*.569840291+jz),group=i%3;
    const sx=fract(px+(fract(gx[group]+jx-px+.5)-.5)*clump);
    const sz=fract(pz+(fract(gz[group]+jz-pz+.5)-.5)*clump);
-   return [w+(1-2*w)*fract(ax+(sx-.5)*spread),w+(1-2*w)*fract(az+(sz-.5)*spread)];
+   pair[0]=w+(1-2*w)*fract(ax+(sx-.5)*spread);pair[1]=w+(1-2*w)*fract(az+(sz-.5)*spread);return pair;
  };
 }
 export function grassRoot(x,y,z,i,w,s=GRASS_DEFAULTS){return rootSampler(seedAt(x,y,z),s)(i,w);}
@@ -45,21 +46,23 @@ export function plantBladeCount(s=GRASS_DEFAULTS){return s.grassDensity&&s.grass
 // midpoint and tips bend progressively in the same rolling wind field.
 export function forGrassBlade(x,y,z,count,maxHeight,emit,s=GRASS_DEFAULTS){
 
- const seed=seedAt(x,y,z),root=rootSampler(seed,s);
+ const seed=seedAt(x,y,z),root=rootSampler(seed,s),pointed=s.grassTipStyle==='pointed',mid=pointed?.72:1;
  for(let i=0;i<count;i++){
    const k=i*9;const [rx,rz]=root(i,.025);
    const a=seedUnit(seed,k+4)*Math.PI*2,c=Math.cos(a),d=Math.sin(a);
    const height=maxHeight*lerp(s.grassHeightMin,s.grassHeightMax,seedUnit(seed,k+5))/100;
    const w=(.024+seedUnit(seed,k+6)*.008)*s.grassThickness/100;
    const lean=height*(.10+seedUnit(seed,k+7)*.20);
-   const mx=rx-d*lean*.32,mz=rz+c*lean*.32,tx=rx-d*lean,tz=rz+c*lean,pointed=s.grassTipStyle==='pointed',mid=pointed?.72:1;
-   const vertices=[[rx-c*w,0,rz-d*w,0,0],[rx+c*w,0,rz+d*w,1,0],
-     [mx+c*w*mid,height*.5,mz+d*w*mid,1,.5],[mx-c*w*mid,height*.5,mz-d*w*mid,0,.5],
-     [tx+(pointed?0:c*w),height,tz+(pointed?0:d*w),pointed?.5:1,1],[tx-c*w,height,tz-d*w,0,1]];
+   const mx=rx-d*lean*.32,mz=rz+c*lean*.32,tx=rx-d*lean,tz=rz+c*lean;
    const variation=1+(seedUnit(seed,k+1)-.5)*s.grassColorVariation/100*.4;
-   for(const j of pointed?[0,1,2,0,2,3,3,2,4]:[0,1,2,0,2,3,3,2,4,3,4,5]){
-     const [vx,vy,vz,u,v]=vertices[j];emit(vx,vy,vz,u,v,height*v*v*s.grassWind/100,variation,a);
-   }
+   const leftX=rx-c*w,leftZ=rz-d*w,rightX=rx+c*w,rightZ=rz+d*w;
+   const midY=height*.5,mrx=mx+c*w*mid,mrz=mz+d*w*mid,mlx=mx-c*w*mid,mlz=mz-d*w*mid;
+   const tipX=tx+(pointed?0:c*w),tipZ=tz+(pointed?0:d*w),tipU=pointed?.5:1;
+   const f0=height*0*0*s.grassWind/100,fm=height*.5*.5*s.grassWind/100,ft=height*1*1*s.grassWind/100;
+   emit(leftX,0,leftZ,0,0,f0,variation,a);emit(rightX,0,rightZ,1,0,f0,variation,a);emit(mrx,midY,mrz,1,.5,fm,variation,a);
+   emit(leftX,0,leftZ,0,0,f0,variation,a);emit(mrx,midY,mrz,1,.5,fm,variation,a);emit(mlx,midY,mlz,0,.5,fm,variation,a);
+   emit(mlx,midY,mlz,0,.5,fm,variation,a);emit(mrx,midY,mrz,1,.5,fm,variation,a);emit(tipX,height,tipZ,tipU,1,ft,variation,a);
+   if(!pointed){emit(mlx,midY,mlz,0,.5,fm,variation,a);emit(tipX,height,tipZ,1,1,ft,variation,a);emit(tx-c*w,height,tz-d*w,0,1,ft,variation,a);}
  }
 }
 
@@ -77,16 +80,16 @@ export function forGrassCarpet(x,y,z,count,maxHeight,emit,s=GRASS_DEFAULTS,band=
    const w=(.024+.011*seedUnit(seed,k+3))*s.grassThickness/100;
    const [rx,rz]=root(i,w);
    const width=Math.min(w*Math.max(1,widthScale),rx,1-rx,rz,1-rz);
-   const angle=seedUnit(seed,k+4)*Math.PI,c=Math.cos(angle)*width,d=Math.sin(angle)*width;
+   const angle=seedUnit(seed,k+4)*Math.PI,cos=Math.cos(angle),sin=Math.sin(angle),c=cos*width,d=sin*width;
    const h=maxHeight*lerp(s.grassHeightMin,s.grassHeightMax,seedUnit(seed,k+5))/100;
-   const lean=h*(.10+seedUnit(seed,k+6)*.18),tx=rx-Math.sin(angle)*lean,tz=rz+Math.cos(angle)*lean;
+   const lean=h*(.10+seedUnit(seed,k+6)*.18),tx=rx-sin*lean,tz=rz+cos*lean;
    const tint=1+(seedUnit(seed,k+7)-.5)*s.grassColorVariation/100*.45,flex=h*s.grassWind/100;
    // Gently taper the rectangular blade without a pointed triangle.
    // Two segments in the closest chunk, with a quadratic bend weight,
    // produce a curved leaf while distant blades retain the cheap quad.
    const tc=pointed?0:c*.66,td=pointed?0:d*.66,tipU=pointed?.5:1;
    if(band===3&&(pointed||i%3===0)){
-     const mx=rx-Math.sin(angle)*lean*.30,mz=rz+Math.cos(angle)*lean*.30,my=h*.52,mc=c*(pointed?.72:.84),md=d*(pointed?.72:.84),mf=flex*.27;
+     const mx=rx-sin*lean*.30,mz=rz+cos*lean*.30,my=h*.52,mc=c*(pointed?.72:.84),md=d*(pointed?.72:.84),mf=flex*.27;
      emit(rx-c,0,rz-d,0,0,0,tint,angle);emit(rx+c,0,rz+d,1,0,0,tint,angle);emit(mx+mc,my,mz+md,1,.52,mf,tint,angle);
      emit(rx-c,0,rz-d,0,0,0,tint,angle);emit(mx+mc,my,mz+md,1,.52,mf,tint,angle);emit(mx-mc,my,mz-md,0,.52,mf,tint,angle);
      emit(mx-mc,my,mz-md,0,.52,mf,tint,angle);emit(mx+mc,my,mz+md,1,.52,mf,tint,angle);emit(tx+tc,h,tz+td,tipU,1,flex,tint,angle);
@@ -119,6 +122,16 @@ export function grassScatteredTotal(groups,band,x,z,focusX,focusZ,baseline=false
  return Math.round(band===2?near+(mid-near)*t:mid+(far-mid)*t);
 }
 export function grassBandKey(cx,cz,fx,fz,s=GRASS_DEFAULTS){
- const band=grassBand(cx,cz,fx,fz,s),d=Math.max(Math.abs(cx-fx),Math.abs(cz-fz));
- return s.grassLod&&(band===2||band===1&&d===2)?band+':'+(cx-fx)+','+(cz-fz):String(band);
+ const band=grassBand(cx,cz,fx,fz,s),dx=cx-fx,dz=cz-fz,d=Math.max(Math.abs(dx),Math.abs(dz));
+ // Ribbons use a band-only count. In the second carpet ring the longer
+ // axis always dominates the per-block Chebyshev falloff. Sideways motion
+ // confined to the shorter axis cannot change even one blade.
+ if(!s.grassLod||s.grassStyle==='ribbons')return String(band);
+ if(band===2)return band+':'+dx+','+dz;
+ if(band===1&&d===2)return band+':'+(Math.abs(dx)===2?dx:0)+','+(Math.abs(dz)===2?dz:0);
+ return String(band);
+}
+export function grassWindowNeedsMesh(chunk,signature,pending=false){
+ return chunk.grassBand!==undefined&&signature!==chunk.grassBandSignature&&
+  (chunk.grassLodAffects!==false||!chunk.meshReady||!!chunk.dirty||pending);
 }

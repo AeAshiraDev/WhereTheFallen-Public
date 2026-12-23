@@ -59,15 +59,20 @@ export function createTouchControls(canvas, actions) {
     if (oldJump !== null && jumpButton.hasPointerCapture(oldJump)) jumpButton.releasePointerCapture(oldJump);
   }
   function sync() {
-    const s = actions.state();
-    const show = enabled && s.started && s.playing && !s.menu;
-    if (!show && !controls.hidden) {setMore(false);reset();}
-    skills.hidden=!s.survival;
-    for(const button of survivalButtons)button.hidden=!s.survival;
-    if(dodge){dodge.hidden=!s.action;dodge.disabled=!s.dodgeReady;}
-    if(lock){lock.hidden=!s.action||!s.third;lock.setAttribute('aria-pressed',String(Boolean(s.locked)));}
-    if(quickStack)quickStack.hidden=!s.survival||!s.canStack;
-    if (show === controls.hidden) controls.hidden = !show;
+    if(!enabled&&controls.hidden)return;
+    const s=actions.state();
+    const show=enabled&&s.started&&s.playing&&!s.menu;
+    if(!show&&!controls.hidden){setMore(false);reset();}
+    // The hidden controls are not interacted with; first show refreshes every
+    // state, including after a real touch enables a desktop hybrid device.
+    if(!show){if(!controls.hidden)controls.hidden=true;return;}
+    const hidden=(el,next)=>{if(el&&el.hidden!==next)el.hidden=next;};
+    hidden(skills,!s.survival);
+    for(const button of survivalButtons)hidden(button,!s.survival);
+    if(dodge){hidden(dodge,!s.action);if(dodge.disabled!==!s.dodgeReady)dodge.disabled=!s.dodgeReady;}
+    if(lock){hidden(lock,!s.action||!s.third);const pressed=String(Boolean(s.locked));if(lock.getAttribute('aria-pressed')!==pressed)lock.setAttribute('aria-pressed',pressed);}
+    hidden(quickStack,!s.survival||!s.canStack);
+    if(controls.hidden)controls.hidden=false;
   }
   const ready = () => {
     const s = actions.state();

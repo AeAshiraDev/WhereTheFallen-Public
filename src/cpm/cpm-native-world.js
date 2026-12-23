@@ -1,3 +1,7 @@
+import {materializePalette} from './cpm-gpu-palette.js';
+import {createDirectPalette,bindDirectPalette,DIRECT_PALETTE_UNIT,directPalettePositionGLSL,directPaletteColorGLSL} from './cpm-direct-palette.js';
+import {capturedPoseOutside} from './cpm-view-culling.js';
+import {cpmPosePhase,cpmNextPoseAt} from './cpm-pose-schedule.js';
 import {actorSource,unlitSun} from '../render/gl-profile.js?v=1';
 import {readCpmSpeedRules,cpmMeasuredSpeed,cpmSpeedStep} from './cpm-playback-speed.js?v=stage1';
 import {cpmStridePhase} from './cpm-stride.js?v=1';
@@ -21,17 +25,18 @@ function encode(buffer) {
   for (let i = 0; i < bytes.length; i += 0x4000) chunks.push(String.fromCharCode(...bytes.subarray(i, i + 0x4000)));
   return btoa(chunks.join(''));
 }
-function makeProgram(gl) {
+function makeProgram(gl,enablePalette=false) {
   const program = gl.createProgram();
   const uvPrecision=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision?'highp':'mediump';
-  const actorLight=actorPointShader(gl);
+  const actorLight=actorPointShader(gl),direct=enablePalette&&typeof gl.texStorage3D==="function";
   const shaders = [];
   try {
     for(const [type, source] of [
       [gl.VERTEX_SHADER, `attribute vec3 p; attribute vec2 uv; attribute vec4 color;
       uniform mat4 projection, view, uLightMatrix; varying vec4 vLight; uniform vec3 origin,uEye,uViewOrigin; uniform float yaw,uTilt,uImpactRoll; varying ${uvPrecision} vec3 eyeDelta; varying ${uvPrecision} vec2 tex; varying vec4 tint; ${actorLight.varying}
-      void main(){vec3 v=vec3(.5-p.z,p.y,p.x-.5);float tc=cos(uTilt),ts=sin(uTilt),yy=v.y-1.0;v=vec3(v.x,1.0+tc*yy-ts*v.z,ts*yy+tc*v.z);float rc=cos(uImpactRoll),rs=sin(uImpactRoll);v=vec3(rc*v.x-rs*(v.y-1.0),1.0+rs*v.x+rc*(v.y-1.0),v.z);vec3 q=v;float c=cos(yaw),s=sin(yaw);
-      q=vec3(c*q.x+s*q.z,q.y,c*q.z-s*q.x);vec4 pos=vec4(q+origin,1.);vActorPos=pos.xyz;eyeDelta=pos.xyz-uEye;gl_Position=projection*vec4(mat3(view)*q+uViewOrigin,1.);vLight=uLightMatrix*pos;tex=uv;tint=color;}`],
+      ${direct?directPalettePositionGLSL+directPaletteColorGLSL:""}
+      void main(){vec3 pose=${direct?"cpmWorldPosition(p)":"p"};vec3 v=vec3(.5-pose.z,pose.y,pose.x-.5);float tc=cos(uTilt),ts=sin(uTilt),yy=v.y-1.0;v=vec3(v.x,1.0+tc*yy-ts*v.z,ts*yy+tc*v.z);float rc=cos(uImpactRoll),rs=sin(uImpactRoll);v=vec3(rc*v.x-rs*(v.y-1.0),1.0+rs*v.x+rc*(v.y-1.0),v.z);vec3 q=v;float c=cos(yaw),s=sin(yaw);
+      q=vec3(c*q.x+s*q.z,q.y,c*q.z-s*q.x);vec4 pos=vec4(q+origin,1.);vActorPos=pos.xyz;eyeDelta=pos.xyz-uEye;gl_Position=projection*vec4(mat3(view)*q+uViewOrigin,1.);vLight=uLightMatrix*pos;tex=uv;tint=${direct?"cpmColor(color)":"color"};}`],
       [gl.FRAGMENT_SHADER, `${actorLight.prefix}${shadowShaderPrefix(gl,false)}precision ${gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision?'highp':'mediump'} float; uniform sampler2D skin; uniform float textured,uWrapUv,uGlow,uFirstPerson,uHurtTint,uShadeVeil,uWarpTint; varying ${uvPrecision} vec3 eyeDelta; ${shadowUniforms} ${actorLight.fragment}
       varying ${uvPrecision} vec2 tex; varying vec4 tint; void main(){
       if(uFirstPerson>.5&&dot(eyeDelta,eyeDelta)<.105)discard;
@@ -51,14 +56,15 @@ function makeProgram(gl) {
     } catch(error) { gl.deleteProgram(program);throw error; }
   finally { for(const shader of shaders)gl.deleteShader(shader); }
 }
-let warmRuntime=null;
+let warmRuntime=null,nextNativePoseSlot=0,nativeGpuPaletteEnabled=false;
+export function setNativeCpmGpuPaletteEnabled(enabled){nativeGpuPaletteEnabled=enabled===true;}
 function newRuntime(active){
   const iframe=document.createElement('iframe');
   if(active)iframe.className='native-model-runtime';
   // A prewarmed/parked runtime stays hidden and is never treated as the live model by the menu.
   iframe.style.cssText='position:fixed;left:-320px;top:0;width:128px;height:128px;opacity:0;pointer-events:none;border:0';
   iframe.setAttribute('aria-hidden','true');iframe.tabIndex=-1;
-  iframe.src=new URL('../../vendor/cpm-native/index.html?v=ladderpose1',import.meta.url).href;
+  iframe.src=new URL('../../vendor/cpm-native/index.html?v=curvededup1',import.meta.url).href;
   document.body.append(iframe);
   return iframe;
 }
@@ -86,7 +92,7 @@ export async function loadNativeWorldModel(gl, file, active = () => true, {captu
   if (file.size > 16 * 1024 * 1024) throw new Error('Native CPM preview supports files up to 16 MB');
   const iframe=takeRuntime(captureOnly,staging);
   const textures = new Map(), buffers = [];
-  let program, disposed = false;
+  let program, disposed = false,paletteGpu=null,usePalette=false,paletteFailed=false;
   const dispose = () => {
     if (disposed) return;
     disposed = true;
@@ -96,13 +102,13 @@ export async function loadNativeWorldModel(gl, file, active = () => true, {captu
     for (const t of textures.values()) gl.deleteTexture(t.texture);
     for (const { points, indices } of buffers) { gl.deleteBuffer(points); gl.deleteBuffer(indices); }
     if (program) gl.deleteProgram(program);
-    textures.clear();buffers.length=0;
+    textures.clear();buffers.length=0;paletteGpu?.dispose();
   };
   try {
     const api = await waitFor(() => iframe.contentWindow?.cpmptViewer, 'The bundled CPM runtime did not start', active);
     const bridge = iframe.contentWindow.cpmWorldBridge;
     if (!bridge) throw new Error('The bundled CPM world bridge did not start');
-    const blender = createPoseBlend({linear:true});
+    const blender = createPoseBlend({linear:true,dense:true});
     let stride=null,strideCycle=null,renderClock=0,gaitPhase=0,gaitAmount=0,aimYaw=0,aimPitch=0,armSwing=0,bone=null;
     let orbitAim=false,holdingBlock=false,holdingOffhand=false,leftSwing=0,crouched=false;
     let rightPunch=null,leftPunch=null,punchMask=0,ladderMask=0,climbPose=null,carryMotion=false;
@@ -115,6 +121,7 @@ export async function loadNativeWorldModel(gl, file, active = () => true, {captu
     // through the same capture mask, including nested accessories.
     if(!captureOnly)iframe.contentWindow.cpmWorldIsHeadName=name=>
       /^(?:(?:base|main|model|custom)[ _.-]+)?(?:head|helmet|hat|hair|face|eyes?|skull|neck)(?:$|[ _.(\-])/i.test(String(name).trim());
+    if(!captureOnly){iframe.contentWindow.cpmWorldFastNodeCollector=true;iframe.contentWindow.cpmWorldSuppressEditorOutlines=true;iframe.contentWindow.cpmWorldFlatResetPlan=true;iframe.contentWindow.cpmWorldFlatNodePlan=true;iframe.contentWindow.cpmWorldDirectRender=true;iframe.contentWindow.cpmWorldDedupCurves=true;}
     const headAngles=[0,0];
     iframe.contentWindow.cpmWorldHeadLook=()=>orbitAim?headAngles:null;
     iframe.contentWindow.cpmptPreview=nodes=>{
@@ -302,9 +309,9 @@ export async function loadNativeWorldModel(gl, file, active = () => true, {captu
         texture:key=>bridge.getTexture(key)
       };
     }
-    program = makeProgram(gl);
-    const u = Object.fromEntries(['projection','view','origin','uViewOrigin','uWrapUv','yaw','uTilt','uImpactRoll','skin','textured','uGlow','uLighting','uFirstPerson','uEye','uActorLights[0]','uActorAmbient','uActorDaylight','uHurtTint','uShadeVeil','uWarpTint'].map(name => [name,gl.getUniformLocation(program,name)]));
-    const a = Object.fromEntries(['p','uv','color'].map(name => [name,gl.getAttribLocation(program,name)]));
+    try{program=makeProgram(gl,!captureOnly);}catch(error){if(!captureOnly&&typeof gl.texStorage3D==="function"){paletteFailed=true;program=makeProgram(gl,false);}else throw error;}
+    const u = Object.fromEntries(['projection','view','origin','uViewOrigin','uWrapUv','yaw','uTilt','uImpactRoll','skin','textured','uGlow','uLighting','uFirstPerson','uEye','uActorLights[0]','uActorAmbient','uActorDaylight','uHurtTint','uShadeVeil','uWarpTint','uCpmPalette','uCpmDirect','uCpmShade'].map(name => [name,gl.getUniformLocation(program,name)]));
+    const a = Object.fromEntries(['p','uv','color','cpmNormal','cpmPart'].map(name => [name,gl.getAttribLocation(program,name)]));
     const staged=state.format==='project';
     let gestureEnded;
     iframe.contentWindow.cpmWorldGestureEnded=index=>gestureEnded?.(index);
@@ -316,7 +323,7 @@ export async function loadNativeWorldModel(gl, file, active = () => true, {captu
       blender.select(Symbol('reset'),renderClock);
     }
     let revision = -1, packets = [], controlKey = '', sampleMode='', sampleKey='', lastSample='', parked=false;
-    let lastSampleMode='',lastPoseRate=-1,nextPoseAt=0;
+    let lastSampleMode='',lastPoseRate=-1,nextPoseAt=0;const posePhase=cpmPosePhase(nextNativePoseSlot++);
     api.setTargetFps(60);
     let worldDriven=api.setWorldDriven?.(true)===true;iframe.contentWindow.cpmWorldReuse=worldDriven;
     function setParked(value){
@@ -328,16 +335,23 @@ export async function loadNativeWorldModel(gl, file, active = () => true, {captu
       return true;
     }
     function sample(rate=0){
-      if(parked||!worldDriven||sampleKey===lastSample)return;
+      if(parked||!worldDriven)return;
+      const requested=nativeGpuPaletteEnabled&&!captureOnly&&!paletteFailed&&!!u.uCpmDirect;
+      if(requested&&!paletteGpu){try{paletteGpu=createDirectPalette(gl);}catch{paletteFailed=true;}if(!paletteGpu)paletteFailed=true;}
+      const nextPalette=requested&&!paletteFailed&&!!paletteGpu;
+      if(nextPalette!==usePalette){usePalette=nextPalette;lastSample='';nextPoseAt=0;revision=-1;}
+      if(sampleKey===lastSample)return;
       const interval=rate>0?1000/rate:0;
       // Pose/gesture selection still starts immediately. Continuous gait,
       // camera and held-item inputs take effect on the next scheduled pose.
       const force=sampleMode!==lastSampleMode||rate!==lastPoseRate;
       if(interval&&!force&&renderClock+.45<nextPoseAt)return;
       try{
+        iframe.contentWindow.cpmWorldCompactPalette=usePalette;
         if(api.renderWorldFrame()){
+          const rephase=rate!==lastPoseRate||!lastSampleMode;
+          nextPoseAt=cpmNextPoseAt(renderClock,nextPoseAt,rate,force,rephase,posePhase);
           lastSample=sampleKey;lastSampleMode=sampleMode;lastPoseRate=rate;
-          nextPoseAt=force||renderClock-nextPoseAt>=interval?renderClock+interval:nextPoseAt+interval;
         }
       }catch(error){
         worldDriven=false;api.setWorldDriven(false);api.setTargetFps(60);
@@ -426,23 +440,27 @@ export async function loadNativeWorldModel(gl, file, active = () => true, {captu
       const next = bridge.snapshot();
       if (next.revision !== revision) {
         revision = next.revision;
-        packets = next.frame.map((p,i) => {
+        const uploadState=usePalette&&paletteGpu?paletteGpu.beginUpload():null;
+        try{packets = next.frame.map((p,i) => {
           const buf = buffers[i] ?? (buffers[i]={points:gl.createBuffer(),indices:gl.createBuffer()});
-          gl.bindBuffer(gl.ARRAY_BUFFER,buf.points);
-          if(!buf.vertexCapacity||p.vertices.byteLength>buf.vertexCapacity){
+          let direct=null;if(usePalette&&paletteGpu){try{direct=paletteGpu.prepare(p,buf)}catch(error){paletteFailed=true;console.warn("CPM direct fallback",error)}}
+          if(!direct){gl.bindBuffer(gl.ARRAY_BUFFER,buf.points);
+          const byteLength=(p.vertexCount??p.vertices.length/p.stride)*p.stride*4;
+          if(!buf.vertexCapacity||byteLength>buf.vertexCapacity){
             // Reuse vertex storage rather than orphaning it every animation frame.
-            buf.vertexCapacity=Math.ceil(p.vertices.byteLength/16384)*16384;
+            buf.vertexCapacity=Math.ceil(byteLength/16384)*16384;
             gl.bufferData(gl.ARRAY_BUFFER,buf.vertexCapacity,gl.DYNAMIC_DRAW);
           }
-          gl.bufferSubData(gl.ARRAY_BUFFER,0,p.vertices);
+          gl.bufferSubData(gl.ARRAY_BUFFER,0,materializePalette(p));}
           const prior=buf.order;
-          if(!prior||prior.length!==p.indices.length||!p.indices.every((value,j)=>value===prior[j])){
+          if((p.vertices||buf.orderSource!==p.indices)&&(!prior||prior.length!==p.indices.length||!p.indices.every((value,j)=>value===prior[j]))){
             buf.order=p.indices.slice();
             gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.indices);
             gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,p.indices,gl.STATIC_DRAW);
           }
-          return {key:p.key,stride:p.stride,uv:p.uv,color:p.color,glow:p.glow,count:p.indices.length,headRanges:p.headRanges,buf};
-        });
+          buf.orderSource=p.indices;
+          return {direct,source:p,key:p.key,stride:p.stride,uv:p.uv,color:p.color,glow:p.glow,count:p.indices.length,headRanges:p.headRanges,buf};
+        });}finally{if(uploadState)paletteGpu.endUpload(uploadState);}
       }
     }
     function castShadow(submit,player){
@@ -450,7 +468,9 @@ export async function loadNativeWorldModel(gl, file, active = () => true, {captu
       for(const p of packets){
         if(p.glow)continue;
         const texture=syncTexture(p.key);if(p.key&&!texture)continue;
-        submit(p.buf.points,p.count,p.stride*4,p.uv*4,texture,player.x,player.y,player.z,-(player.facingYaw??player.yaw),true,p.buf.indices,.1,player.glideTilt??0,0,null,player.impactRoll??0);
+        const direct=submit.cpmPalette===true?p.direct:null;
+        if(p.direct&&!direct){gl.bindBuffer(gl.ARRAY_BUFFER,p.buf.points);gl.bufferData(gl.ARRAY_BUFFER,materializePalette(p.source),gl.DYNAMIC_DRAW);p.buf.vertexCapacity=0;}
+        submit(direct?.points??p.buf.points,p.count,direct?36:p.stride*4,direct?24:p.uv*4,texture,player.x,player.y,player.z,-(player.facingYaw??player.yaw),true,p.buf.indices,.1,player.glideTilt??0,0,null,player.impactRoll??0,gl.UNSIGNED_SHORT,false,direct);
       }
     }
     // Native animations are sampled before draw. Give the inventory its own
@@ -488,7 +508,7 @@ export async function loadNativeWorldModel(gl, file, active = () => true, {captu
       const {x,y,z}=player;
       gl.uniform3f(u.uViewOrigin,view[0]*x+view[4]*y+view[8]*z+view[12],view[1]*x+view[5]*y+view[9]*z+view[13],view[2]*x+view[6]*y+view[10]*z+view[14]);
       gl.uniform3f(u.origin,x,y,z); gl.uniform1f(u.yaw,-(player.facingYaw??player.yaw));
-      gl.uniform1i(u.skin,0);gl.uniform1f(u.uTilt,player.glideTilt??0);gl.uniform1f(u.uImpactRoll,player.impactRoll??0);
+      gl.uniform1i(u.skin,0);if(u.uCpmPalette){gl.uniform1i(u.uCpmPalette,DIRECT_PALETTE_UNIT);bindDirectPalette(gl);}gl.uniform1f(u.uTilt,player.glideTilt??0);gl.uniform1f(u.uImpactRoll,player.impactRoll??0);
       gl.uniform1f(u.uFirstPerson,firstPersonEye?1:0);
       if(firstPersonEye)gl.uniform3fv(u.uEye,firstPersonEye);
       gl.enable(gl.BLEND); gl.depthFunc(gl.LEQUAL);
@@ -503,10 +523,13 @@ export async function loadNativeWorldModel(gl, file, active = () => true, {captu
         // CPM editor glow is ONE+ONE (not SRC_ALPHA+ONE). Keep scene alpha compositable.
         gl.blendFuncSeparate(p.glow?gl.ONE:gl.SRC_ALPHA,p.glow?gl.ONE:gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(true);
-        gl.bindBuffer(gl.ARRAY_BUFFER,p.buf.points); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.buf.indices);
-        gl.enableVertexAttribArray(a.p); gl.vertexAttribPointer(a.p,3,gl.FLOAT,false,p.stride*4,0);
-        gl.enableVertexAttribArray(a.color); gl.vertexAttribPointer(a.color,4,gl.FLOAT,false,p.stride*4,p.color*4);
-        if (texture) { gl.enableVertexAttribArray(a.uv); gl.vertexAttribPointer(a.uv,2,gl.FLOAT,false,p.stride*4,p.uv*4); }
+        const dp=p.direct; if(u.uCpmDirect){gl.uniform1i(u.uCpmDirect,dp?1:0);gl.uniform1i(u.uCpmShade,dp?.shade?1:0);if(dp)bindDirectPalette(gl,dp.texture);}
+        gl.bindBuffer(gl.ARRAY_BUFFER,dp?.points??p.buf.points);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.buf.indices);
+        const stride=dp?36:p.stride*4;
+        gl.enableVertexAttribArray(a.p);gl.vertexAttribPointer(a.p,3,gl.FLOAT,false,stride,0);
+        if(dp){gl.disableVertexAttribArray(a.color);gl.vertexAttrib4f(a.color,1,1,1,1);gl.enableVertexAttribArray(a.cpmNormal);gl.vertexAttribPointer(a.cpmNormal,3,gl.FLOAT,false,stride,12);gl.enableVertexAttribArray(a.cpmPart);gl.vertexAttribPointer(a.cpmPart,1,gl.FLOAT,false,stride,32);}
+        else{gl.enableVertexAttribArray(a.color);gl.vertexAttribPointer(a.color,4,gl.FLOAT,false,stride,p.color*4);if(a.cpmNormal>=0)gl.disableVertexAttribArray(a.cpmNormal);if(a.cpmPart>=0)gl.disableVertexAttribArray(a.cpmPart);}
+        if(texture){gl.enableVertexAttribArray(a.uv);gl.vertexAttribPointer(a.uv,2,gl.FLOAT,false,stride,dp?24:p.uv*4);}
         else { gl.disableVertexAttribArray(a.uv); gl.vertexAttrib2f(a.uv,0,0); }
         const omit=firstPersonEye&&p.headRanges;
         if(!omit?.length)gl.drawElements(gl.TRIANGLES,p.count,gl.UNSIGNED_SHORT,0);
@@ -519,8 +542,9 @@ export async function loadNativeWorldModel(gl, file, active = () => true, {captu
           if(start<p.count)gl.drawElements(gl.TRIANGLES,p.count-start,gl.UNSIGNED_SHORT,start*2);
         }
       }
-      gl.depthMask(true); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND);
+      if(a.cpmNormal>=0)gl.disableVertexAttribArray(a.cpmNormal);if(a.cpmPart>=0)gl.disableVertexAttribArray(a.cpmPart);gl.depthMask(true); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND);
     }
-    return { native:true, replacePlayerSkin, publish(){iframe.classList.add('native-model-runtime');}, cachedEntries, animations, animationGroups:state.animationGroups, conditions:conditionMeta.rules.map(r=>r.main), unsupportedConditions:conditionMeta.unsupported.length, conditionTuning:conditionMeta.rules.filter(r=>r.thresholds.length).map(({main,identity,thresholds})=>({main,identity,thresholds})), tunedCondition:(id,slot)=>conditionOverrides.get(id)?.get(slot), tuneCondition, setLayer:staged?setLayer:undefined, layerValue:key=>layerValues.get(key), resetLayers, setParked, hasLightInput:state.hasLightInput, hasEyeGlow:state.hasEyeGlow, swimStyle:state.swimStyle, control, sample, resetPlayback, drawPreview, onGestureEnded(callback){gestureEnded=callback;}, draw, castShadow, handBone:()=>bone, heldHand:(left=false)=>left?bridge.snapshot().leftHand:bridge.snapshot().rightHand, dispose, trackCount:animations.length, hasHand:false };
+
+    return { native:true, prepareRender:syncPackets,needsPrepareRender:()=>!!(usePalette&&paletteGpu&&bridge.snapshot().revision!==revision), poseOutside(distance){return distance>3.1&&capturedPoseOutside(bridge.snapshot().frame,distance);}, replacePlayerSkin, publish(){iframe.classList.add('native-model-runtime');}, cachedEntries, animations, animationGroups:state.animationGroups, conditions:conditionMeta.rules.map(r=>r.main), unsupportedConditions:conditionMeta.unsupported.length, conditionTuning:conditionMeta.rules.filter(r=>r.thresholds.length).map(({main,identity,thresholds})=>({main,identity,thresholds})), tunedCondition:(id,slot)=>conditionOverrides.get(id)?.get(slot), tuneCondition, setLayer:staged?setLayer:undefined, layerValue:key=>layerValues.get(key), resetLayers, setParked, hasLightInput:state.hasLightInput, hasEyeGlow:state.hasEyeGlow, swimStyle:state.swimStyle, control, sample, resetPlayback, drawPreview, onGestureEnded(callback){gestureEnded=callback;}, draw, castShadow, handBone:()=>bone, heldHand:(left=false)=>left?bridge.snapshot().leftHand:bridge.snapshot().rightHand, dispose, trackCount:animations.length, hasHand:false };
   } catch (error) { dispose(); throw error; }
 }

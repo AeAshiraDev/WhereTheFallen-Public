@@ -74,17 +74,69 @@ export function createMovementPose() {
 }
 
 // Blend from the last presented pose so rapid switches never snap back to an older state.
-export function createPoseBlend({linear=false}={}) {
-  let key, start=0, previous=new Map(), source=null, targets=new Map();
+
+// Native snapshots are private to the blender until a transition actually needs them.
+function densePoseSnapshot(){
+  const LIMIT=65536, STRIDE=10;
+  let values=new Float64Array(0), kinds=new Uint8Array(0), ids=[], seen=new Uint32Array(0), epoch=0;
+  function grow(id){
+    if(id<seen.length)return;
+    const size=Math.min(LIMIT,Math.max(2048,2**Math.ceil(Math.log2(id+1))));
+    const v=new Float64Array(size*STRIDE),k=new Uint8Array(size),s=new Uint32Array(size);
+    v.set(values);k.set(kinds);s.set(seen);values=v;kinds=k;seen=s;
+  }
+  return {
+    capture(nodes){
+      if(!Array.isArray(nodes))return false;
+      epoch=(epoch+1)>>>0;
+      if(epoch===0){seen.fill(0);epoch=1;}
+      ids.length=0;
+      for(const n of nodes){
+        const id=n.id;
+        if(!Number.isInteger(id)||id<0||id>=LIMIT||Object.is(id,-0))return false;
+        const {px,py,pz,rx,ry,rz,scaleX,scaleY,scaleZ,color}=n;
+        if(typeof px!=='number'||typeof py!=='number'||typeof pz!=='number'||
+           typeof rx!=='number'||typeof ry!=='number'||typeof rz!=='number'||
+           typeof scaleX!=='number'||typeof scaleY!=='number'||typeof scaleZ!=='number'||
+           (color!==null&&color!==undefined&&typeof color!=='number'))return false;
+        grow(id);
+        if(seen[id]!==epoch){seen[id]=epoch;ids.push(id);}
+        const b=id*STRIDE;
+        values[b]=px;values[b+1]=py;values[b+2]=pz;
+        values[b+3]=rx;values[b+4]=ry;values[b+5]=rz;
+        values[b+6]=scaleX;values[b+7]=scaleY;values[b+8]=scaleZ;
+        kinds[id]=color===null?1:color===undefined?2:0;values[b+9]=color??0;
+      }
+      return true;
+    },
+    materialize(){
+      const map=new Map();
+      for(const id of ids){
+        const b=id*STRIDE;
+        const n={id,px:values[b],py:values[b+1],pz:values[b+2],rx:values[b+3],ry:values[b+4],rz:values[b+5],
+          scaleX:values[b+6],scaleY:values[b+7],scaleZ:values[b+8],color:kinds[id]===1?null:kinds[id]===2?undefined:values[b+9]};
+        map.set(id,n);
+      }
+      return map;
+    }
+  };
+}
+
+export function createPoseBlend({linear=false,dense=false}={}) {
+  let key, start=0, previous=new Map(), source=null, targets=new Map(), previousDense=false;
+  const snapshot=dense?densePoseSnapshot():null;
   return {
     select(next,now,immediate=false) {
       if (key === next) return;
+      if(!immediate&&previousDense){previous=snapshot.materialize();previousDense=false;}
       source=!immediate&&previous.size ? previous : null; targets=new Map(); key=next; start=now;
     },
     sample(nodes,now) {
       const raw=(now-start)/POSE_BLEND_MS;
       const weight=linear?Math.max(0,Math.min(1,raw)):easing(raw);
       if (raw>=1) source=null;
+      if(!source&&snapshot&&snapshot.capture(nodes)){previousDense=true;previous=null;targets.clear();return [];}
+      previousDense=false;
       const out=[], current=new Map(), currentTargets=new Map();
       for (const n of nodes) {
         const remembered=source?.get(n.id);

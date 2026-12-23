@@ -414,5 +414,8 @@
   "Grass through snow": "ให้ใบหญ้าโผล่ผ่านหิมะ",
   "0% density disables decorative turf. Higher spread covers more of each block.": "ความหนาแน่น 0% ปิดหญ้าตกแต่ง ค่าการกระจายสูงทำให้หญ้าปกคลุมหน้าบล็อกมากขึ้น",
   "Grass render radius": "ระยะแสดงหญ้า",
-  "Grass distance LOD": "ลดความละเอียดหญ้าตามระยะ"
+  "Grass distance LOD": "ลดความละเอียดหญ้าตามระยะ",
+  "CPM GPU renderer (experimental)": "ระบบเรนเดอร์ CPM บน GPU (ทดลอง)",
+  "WebGL2 only. Keeps full animation and model detail; disable to use the original CPU renderer.": "ใช้ได้เฉพาะ WebGL2 คงรายละเอียดโมเดลและแอนิเมชันเต็ม ปิดเพื่อลองกลับไปใช้ตัวเรนเดอร์ CPU เดิม",
+  "Requires WebGL2 (open the game with ?renderer=gl2). CPU renderer is active.": "ต้องใช้ WebGL2 (เปิดเกมด้วย ?renderer=gl2) ขณะนี้ใช้ตัวเรนเดอร์ CPU"
 }

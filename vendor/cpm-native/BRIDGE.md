@@ -33,3 +33,43 @@ The host applies the game camera, world depth buffer and player transform. The l
 18. Held Condition custom poses keep sampling until the gate closes, regardless of the gesture loop checkbox. Non-looping pulse rules (e.g. landing) finish once. Setup/Finish links attach to the full native play group; phase transitions bypass the default blend and outgoing Finish tracks compose over the new base without resetting it.
  
 19. Local movement condition directions project post-collision travel onto the body yaw, with a stationary dead zone and 55-degree cones. Tune Conditions overrides numeric comparison thresholds per model/rule in local browser storage, leaving input velocity, physics, and authored CPM files unchanged.
+
+20. World-driven quad capture unwraps only known forwarding buffers and a single native transformed buffer, then emits the identical Float64 packed replay fields directly. Unrecognized paths and non-world mode retain the previous renderer. No model, animation, UV, lighting, atlas or frame-rate changes.
+
+21. The hidden world-driven CPM renderer skips editor mouse-picking-only triangle construction when no selected outline can be drawn. Editor and preview paths and selected outlines stay unchanged. Actual native per-frame position, index, glow/UV, hand transforms, and texture bytes matched with identical animation clocks.
+
+22. Normal world-only node collection reuses the native part ID/name and head classification for each loaded model generation, and a frame-local direct ID lookup. Every dynamic visibility, pose, scale, tint, size and offset is refreshed, including the full nodes() API. Capture-only viewers and other previews retain native collection.
+
+23. World-driven native tree pre/post render recursion iterates the same children directly; no per-node temporary Java callback. Editor and capture-only paths retain original recursion. Animation, copy transforms and full geometry unchanged.
+
+24. World-driven polynomial splines with validated unit-spaced integer knots use the direct segment index instead of a binary search. The same polynomial coefficients and phase subtraction are retained. Nonuniform knots, signed negative zero, NaN and non-world preview use the original lookup.
+
+25. Normal world-driven authored cube rest reset avoids the temporary rotation cloned by the generic reset and immediately replaced with the degree-to-radian rotation. The same offset, position, scale copies, visibility, color, flags and attachment data remain; roots, unknown subclasses and editor paths use the original reset. No mutable-vector reuse.
+
+26. Experimental opt-in WebGL2 world GPU palette skips expansion of supported immutable quad mesh commands, uploads local geometry and per-pose matrices, then transforms in the normal color/shadow vertex shader. Mixed/unsupported packets retain exact CPU replay; CPU remains default; GL1 and capture-only viewers use original path. No animation cadence or model detail changes.
+
+- Exact dirty atlas bounding box: scan vertical limits first, then horizontal pixels only outside established bounds; full atlas copy and unaligned fallback retained. Cache dirtybounds1.
+
+- World-only known QuadMesh and no-op mesh render-stage wrappers cached within synchronous pass; invalidated on flush or unknown mesh. cache stagecache1.
+
+- World-driven identity matrix multiplication shortcut with signed-zero normalization and nonfinite fallback; exact local 1 scale, +0 translation/rotation only. cache identity1.
+
+- Exact all-constant polynomial spline fast path for valid world-driven phase; signed zero and range fallback preserved. Cache constspline1.
+
+- World-driven bounded dense ID lookup replaces per-frame Map for ordinary loaded node IDs; length reset prevents stale lookup, large/invalid counters use Map. Cache denseids1.
+
+- Outer matrix values copied by eW once and shared across LV compact commands. Optional direct GL2 uses 8 texels per command plus shared outer rows, 14-texel fallback for high-row/low-sharing packets; CPU replay unaffected. Cache outerpalette1.
+
+- Hidden gameplay runtime opts into cpmWorldSuppressEditorOutlines. The native editor overlay traversal returns before inspecting selection; standalone/editor, capture-only and non-world paths retain existing behavior. Model geometry, texture, transforms and held item paths unchanged. Cache gameplayeditor1.
+
+- Gameplay-only animation texture destination hints: remember exact clipped destination rectangles for known AnimatedTex writes, compute true dirty extent within them at upload. Unknown writes, source replacement, shared array buffers, initial upload, and non-world paths fall back to full pixel comparison. Full CPU copy and revision semantics retained; no texture cadence changes. Cache atlashint1.
+
+- Hidden world-only loaded CPM project reset uses a precompiled preorder list. Exact original pre-render reset and post-render copy transform operations remain ordered. Registered model list mutations, model reload/root replacement and queued callbacks invalidate or fall back to live traversal. Standalone/editor/capture-only retain original recursion. Cache flatreset1.
+
+- Loaded gameplay CPM project node collector captures original rendered preorder and metadata records once for each valid authored reset-plan token, definition and load epoch. Rebuild on topology invalidation/root change. Dynamic fields and per-frame ID lookup are refreshed normally. Other viewer modes use original recursive collection. Cache flatnode1.
+
+2026-12-24: scalarnode1 splits ordinary planned node capture from rare root capture and computes size*scale as scalar values without temporary rU; all live values and original fallback preserved. 52,586,600 same-frame fields and 53,658,920 frozen geometry/texture/index words exact.
+
+2026-12-24: renderwalk1 uses guarded direct live native wZ/cfb child traversal in hidden world loaded projects; preserves all draw/visibility/transform semantics; 1,892,304 exact child refs and 53,658,920 frozen geometry/index/texture words. Original renderer for other paths.
+
+2026-12-24: curvededup1 compiles exact equivalent interpolation curves within a track in hidden world loaded projects, evaluates unique curves once per phase, performs all original per-part writes. 12,570,180 exact live channels; 139,512,760 frozen geometry/index/texture words. Unsupported/fallback native path retained.

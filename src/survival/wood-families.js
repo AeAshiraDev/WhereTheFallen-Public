@@ -9,6 +9,8 @@ export const EXTRA_WOODS=Object.freeze([
  ['mangrove','Mangrove','#60323a','#94505c','#bb6d72','#dc9793','#c6a277']
 ]);
 export const WOOD_FAMILIES=Object.freeze([['oak','Oak'],['poplar','Poplar'],['pine','Pine'],...EXTRA_WOODS.map(([key,name])=>[key,name])]);
-export const PLANK_IDS=Object.freeze(WOOD_FAMILIES.map(([key])=>key+'_planks'));
+// These finishes are catalog materials, not Overworld tree-generation families.
+export const BUILDING_ONLY_WOODS=Object.freeze([['bamboo','Bamboo','#81723c','#beaa60','#dac77c','#f0dc9d','#81934f'],['crimson','Crimson','#583040','#93546c','#b46d83','#d698a3','#e5b08d'],['warped','Warped','#2c5658','#488e88','#6da9a1','#9ed0b7','#b8dfab']]);
+export const PLANK_IDS=Object.freeze([...WOOD_FAMILIES,...BUILDING_ONLY_WOODS].map(([key])=>key+'_planks'));
 const plankSet=new Set(PLANK_IDS);
 export const isPlank=id=>plankSet.has(id);

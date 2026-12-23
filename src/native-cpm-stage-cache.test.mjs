@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const src=fs.readFileSync(new URL('../vendor/cpm-native/cpm-viewer.js',import.meta.url),'utf8');
+const a=src.indexOf('function cpmStageBuffer('),b=src.indexOf('function tyb(',a);
+let calls=0;const ctx={Number,ZV(owner,stage,mode){return {owner,stage,mode,id:++calls}}};vm.createContext(ctx);vm.runInContext(src.slice(a,b)+';globalThis.fn=cpmStageBuffer;',ctx);
+const owner={},stage={},m0={C:0},m1={C:1};const x=ctx.fn(owner,stage,m0),y=ctx.fn(owner,stage,m1);
+assert.equal(ctx.fn(owner,stage,m0),x);assert.equal(ctx.fn(owner,stage,m1),y);assert.equal(calls,2);
+const other={C:0},z=ctx.fn(owner,stage,other);assert.notEqual(z,x);assert.equal(ctx.fn(owner,stage,other),z);
+const newStage={};assert.notEqual(ctx.fn(owner,newStage,other),z);
+owner.cpmStageCache=null;const next=ctx.fn(owner,newStage,other);assert.equal(ctx.fn(owner,newStage,other),next);
+assert.notEqual(ctx.fn(owner,newStage,{C:999}),ctx.fn(owner,newStage,{C:999}));
+console.log('render stage cache scope, modes and invalidation verified');

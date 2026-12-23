@@ -146,7 +146,7 @@
 /* Neutral, beveled panels over the live world. Item art keeps its original palette. */
 #inventory-panel .inventory-window{
   color:#212121;background:#d0d0d0;border:2px solid #292929;border-radius:3px;
-  box-shadow:inset 2px 2px #fff,inset -2px -2px #8b8b8b,0 4px 0 #191919;
+  box-shadow:inset 2px 2px #fff,inset -2px -2px #8b8b8b,0 4px 0 #191919; 
 }
 #inventory-panel .inventory-heading .panel-eyebrow{color:#474747}
 #inventory-panel .close-help{background:#aaa;color:#222;border:1px solid #535353;box-shadow:inset 1px 1px #efefef;border-radius:0}

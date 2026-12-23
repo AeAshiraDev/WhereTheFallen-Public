@@ -8,7 +8,7 @@ function register(input,output,count=1){
  if(!recipes.has(input))recipes.set(input,new Map());
  recipes.get(input).set(output,Object.freeze({input,output,count}));
 }
-for(const [id] of BUILDING_MATERIALS)if(!id.endsWith('_planks')){
+for(const [id] of BUILDING_MATERIALS)if(!id.endsWith('_planks')&&id!=='bamboo_mosaic'){
  register(id,id+'_slab',2);register(id,id+'_stairs');
 }
 for(const f of BUILDING_FIXTURES){
@@ -44,3 +44,4 @@ export function drawCutterTile(id,g,glow=false){
  for(const x of [0,5,10,15])r('#eaf0e6',x,0,1,3);
  }return true;
 }
+

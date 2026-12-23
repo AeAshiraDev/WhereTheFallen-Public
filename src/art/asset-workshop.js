@@ -16,7 +16,7 @@ import {drawFixtureTile} from '../survival/architecture.js?v=allshape1';
 import {drawBiomeMaterialTile,BIOME_MATERIAL_NAMES} from '../world/biome-materials.js?v=woodland1';
 import {BIOME_DECOR,PEBBLE_SURFACES,drawBiomeDecor,pebbleParts} from '../world/biome-decor.js?v=woodland1';
 import {HIGHLAND_TEXTURE_NAMES,drawHighlandTile} from '../world/highlands-blocks.js';
-import {BED_ITEM,bedModelBoxes,furnitureMesh} from '../survival/furniture.js?v=building1';
+import {isBedItem,bedModelBoxes,furnitureMesh} from '../survival/furniture.js?v=building1';
 import {BLOCK_BY_ID,artSapling} from './block-catalog.js?v=building1';
 import {isDoorItem,doorModelBoxes} from '../survival/architecture.js?v=allshape1';
 import {drawCabinetTile} from '../survival/placed-stations.js?v=2';
@@ -192,7 +192,7 @@ async function template(id,textureLookup,cubeMode=false){
    return project(id,elements,elements.map(e=>e.uuid),atlas);
  }
  const pebble=block.rock&&pebbleParts(0,0,0).map(p=>({...pixelBox(p.bounds,{all:block.rock}),angle:p.angle,cx:p.cx,cz:p.cz}));
- const parts=isDoorItem(id)?doorModelBoxes(id):id===BED_ITEM?bedModelBoxes():furnitureMesh(id)?.boxes
+ const parts=isDoorItem(id)?doorModelBoxes(id):isBedItem(id)?bedModelBoxes(id):furnitureMesh(id)?.boxes
    ??(pebble||[{bounds:[0,0,0,1,1,1]}]);
  for(const [i,box] of parts.entries()){
    const faces={};

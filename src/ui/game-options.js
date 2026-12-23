@@ -42,7 +42,7 @@ function displayCode(code) {
   return symbols[code] ?? code?.replace(/^(?:Key|Digit)/, '').replace(/^Numpad/, 'Num ');
 }
 
-export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomActive=()=>false, roomGuest=()=>false, storage, mount = document.body } = {}) {
+export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomActive=()=>false, roomGuest=()=>false, cpmGpuAvailable=()=>false, storage, mount = document.body } = {}) {
   if (storage === undefined) { try { storage = window.localStorage; } catch {} }
   let saved;
   try { saved = JSON.parse(read(storage, STORAGE)); } catch {}
@@ -71,6 +71,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
     itemLootBeam:saved?.itemLootBeam!==false,
     damageShake:['on','auto','off'].includes(saved?.damageShake)?saved.damageShake:'on',
     vsync:saved?.vsync===true,
+    cpmGpuPalette:saved?.cpmGpuPalette===true,
     cpmPoseRate:CPM_POSE_RATES.includes(saved?.cpmPoseRate)?saved.cpmPoseRate:60,
     maxFps:FRAME_LIMITS.includes(saved?.maxFps)?saved.maxFps:0,
     renderScale:normalizeRenderScale(saved?.renderScale),
@@ -104,6 +105,8 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
           <option value="7">7 chunks</option><option value="8">8 chunks</option><option value="9">9 chunks</option><option value="10">10 chunks</option><option value="11">11 chunks</option><option value="12">12 chunks</option>
         </select></label>
           <label>Maximum FPS <select data-setting="maxFps"><option value="0">Display refresh / uncapped</option>${FRAME_LIMITS.map(n=>'<option value="'+n+'">'+n+' FPS</option>').join('')}</select></label>
+          <label>CPM GPU renderer (experimental) <input type="checkbox" aria-describedby="cpm-gpu-note" data-setting="cpmGpuPalette"></label>
+          <small id="cpm-gpu-note">WebGL2 only. Keeps full animation and model detail; disable to use the original CPU renderer.</small>
           <label>VSync (even refresh intervals) <input aria-describedby="video-vsync-note" type="checkbox" data-setting="vsync"></label>
           <small id="video-vsync-note">VSync can lower FPS when the cap does not divide the monitor refresh rate.</small>
         </section>
@@ -277,6 +280,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
   const status = dialog.querySelector('.game-options-status');
 
   function lockReason(key) {
+    if(key==='cpmGpuPalette'&&!cpmGpuAvailable())return 'Requires WebGL2 (open the game with ?renderer=gl2). CPU renderer is active.';
     if(key==='renderDistance'&&roomActive())return 'Multiplayer uses 6 detailed chunks.';
     if(key==='deathLoot'&&roomActive())return 'Death loot drops are currently single-player only.';
     if(['nightCreatures','dayCreatures','automaticDoors'].includes(key)&&roomGuest())return 'Only the room host can change this.';
@@ -322,6 +326,7 @@ export function createGameOptions({ onChange, onOpen, onClose, clearInput, roomA
     else if (key==='paperDoll') value=paperDollMode(input);
     else if (key==='entityDistance') value = entityDistance(input);
     else if (key==='shadowDistance') value = shadowDistance(input);
+    else if (key==='cpmGpuPalette') value=input===true;
     else if (key==='cpmPoseRate') value=input!==''&&input!=null&&CPM_POSE_RATES.includes(Number(input))?Number(input):60;
     else if (key==='clouds') value=cloudStyle(input);
     else if (key==='waterReflections') value=waterReflectionStyle(input);

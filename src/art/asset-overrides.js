@@ -3,7 +3,7 @@ import {readPreviewModel,decodePreviewTexture} from './bbmodel-preview.js?v=2';
 import {itemArtNames} from './item-art.js?v=tools2-forge3';
 import {BLOCK_BY_ID} from './block-catalog.js?v=building1';
 import {isDoorItem} from '../survival/architecture.js?v=allshape1';
-import {BED_ITEM} from '../survival/furniture.js?v=building1';
+import {isBedItem} from '../survival/furniture.js?v=building1';
 
 export const isArtBlock=id=>{
  const block=BLOCK_BY_ID.get(id);
@@ -126,7 +126,7 @@ export function inspectArtModel(id,source){
  if(m.triangles>(isArtBlock(id)?480:2400))throw Error('Too many faces. Limit: 480 triangles for a block, 2400 for equipment.');
  if(m.textures.length!==1||!m.batches.has(0)||m.batches.size!==1)throw Error('All visible faces need the same embedded PNG texture.');
  if(isArtBlock(id)){
-   const door=isDoorItem(id),bed=id===BED_ITEM;
+   const door=isDoorItem(id),bed=isBedItem(id);
    const bounds=[1,door?2:1,bed?2:1];
    if(m.min.some(x=>x<-.001)||m.max.some((x,i)=>x>bounds[i]+.001)){
      throw Error(door?'Door models must fit inside 16 × 32 × 16.':bed?'Bunk models must fit inside 16 × 16 × 32.':'Block models must fit inside 0–16 on all axes.');
@@ -167,7 +167,7 @@ export function artVertices(id,model,region,atlasW,atlasH,cubeProbe=false){
  }
  if(!block)return {held:out};
  const held=out.slice();
- const door=isDoorItem(id),bed=id===BED_ITEM,scale=(door||bed) ? .52 : 1;
+ const door=isDoorItem(id),bed=isBedItem(id),scale=(door||bed) ? .52 : 1;
  for(let i=0;i<held.length;i+=6){
    held[i]=(held[i]-.5)*scale;
    held[i+1]=held[i+1]*scale-.5;

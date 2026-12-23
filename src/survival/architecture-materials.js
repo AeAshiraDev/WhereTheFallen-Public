@@ -1,10 +1,10 @@
-import {EXTRA_WOODS} from './wood-families.js?v=1';
+import {EXTRA_WOODS,BUILDING_ONLY_WOODS} from './wood-families.js?v=1';
 // Every finish has a fixed art palette, grain/panel pattern and hardware profile.
 export const FINISHES=Object.freeze([
   {key:'oak',material:'oak_planks',name:'Oak',shadow:'#443125',mid:'#9b7048',light:'#bb8f59',edge:'#e1b677',accent:'#ebbf76'},
   {key:'poplar',material:'poplar_planks',name:'Poplar',shadow:'#665035',mid:'#bca277',light:'#dec697',edge:'#f1ddaf',accent:'#819a75'},
   {key:'pine',material:'pine_planks',name:'Pine',shadow:'#302822',mid:'#674e39',light:'#977652',edge:'#bf9b6f',accent:'#b8a667'},
-  ...EXTRA_WOODS.map(([key,name,shadow,mid,light,edge,accent])=>({key,material:key+'_planks',name,shadow,mid,light,edge,accent})),
+  ...[...EXTRA_WOODS,...BUILDING_ONLY_WOODS].map(([key,name,shadow,mid,light,edge,accent])=>({key,material:key+'_planks',name,shadow,mid,light,edge,accent})),
   {key:'iron',material:'iron_ingot',name:'Iron',shadow:'#303c3e',mid:'#536969',light:'#869c94',edge:'#c6d2bc',accent:'#a2bfac'},
 ]);
 const byKey=new Map(FINISHES.map(f=>[f.key,f]));

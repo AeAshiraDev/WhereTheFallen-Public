@@ -23,8 +23,7 @@ export function showWorldPing(p,player){
 export function makePingHud(root){
   const pool=[];
   function update(pins,view,projection,ox,oz,w,h,player,priority=null,routeActive=false){
-    if(!pins.length){root.hidden=true;return;}
-    root.hidden=false;
+    if(!pins.length){if(!root.hidden)root.hidden=true;return;}
     const points=[],ordered=pins.filter(p=>Number.isInteger(p.y)).map(p=>{
       const [x,y,z]=pinCenter(p),distance=Math.hypot(x-player.x,y+.2-player.y,z-player.z);
       return {p,x,y,z,distance};
@@ -47,19 +46,21 @@ export function makePingHud(root){
         item={el,icon,name,arrow};pool.push(item);
       }
       const {el,icon,name,arrow}=item;
-      el.hidden=false;el.classList.toggle('ping-edge',loc.edge);
-      el.classList.toggle('ping-guided',guided);name.hidden=guided;
-      el.style.left=loc.x.toFixed(1)+'px';el.style.top=loc.y.toFixed(1)+'px';
+      if(el.hidden)el.hidden=false;el.classList.toggle('ping-edge',loc.edge);
+      el.classList.toggle('ping-guided',guided);if(name.hidden!==guided)name.hidden=guided;
+      const left=loc.x.toFixed(1)+'px',topCss=loc.y.toFixed(1)+'px';
+      if(item.left!==left){item.left=left;el.style.left=left;}
+      if(item.top!==topCss){item.top=topCss;el.style.top=topCss;}
       const color=pingColor(p.color),symbol=PING_ICONS[pingIcon(p.icon)],label=p.name+' · '+Math.round(distance)+' m';
       if(el.dataset.color!==color){el.dataset.color=color;el.style.setProperty('--ping-color',color);}
       if(icon.textContent!==symbol)icon.textContent=symbol;
       if(name.textContent!==label)name.textContent=label;
-      if(loc.edge)arrow.style.transform='rotate('+loc.angle.toFixed(3)+'rad)';
+      if(loc.edge){const turn='rotate('+loc.angle.toFixed(3)+'rad)';if(item.turn!==turn){item.turn=turn;arrow.style.transform=turn;}}
     }
-    for(let i=n;i<pool.length;i++)pool[i].el.hidden=true;
-    root.hidden=!n;
+    for(let i=n;i<pool.length;i++)if(!pool[i].el.hidden)pool[i].el.hidden=true;
+    if(root.hidden===!!n)root.hidden=!n;
   }
-  return {update,hide:()=>{root.hidden=true;}};
+  return {update,hide:()=>{if(!root.hidden)root.hidden=true;}};
 }
 export function makePinEditor(root,{save,remove,close,guide,stop,hasRoute,visibility,shareState=()=>null,share=()=>false,canCoreWarp=()=>false,coreWarpNeedsCharge=()=>false,coreWarp=()=>false}){
   const header=root.querySelector('header'),shell=root.parentElement;

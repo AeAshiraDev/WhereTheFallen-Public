@@ -56,18 +56,25 @@ export async function publishedMobSource(entry){
 
 const ID=[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
 const RAD=Math.PI/180,TAU=2*Math.PI,ZERO=[0,0,0],ONE=[1,1,1];
-function multiply(a,b){
- const out=new Float32Array(16);
- for(let i=0;i<16;i+=4)for(let j=0;j<4;j++)out[i+j]=a[j]*b[i]+a[j+4]*b[i+1]+a[j+8]*b[i+2]+a[j+12]*b[i+3];
+function multiplyInto(out,offset,a,b){
+ for(let i=0;i<16;i+=4){
+   const x=b[i],y=b[i+1],z=b[i+2],w=b[i+3],j=offset+i;
+   out[j]=a[0]*x+a[4]*y+a[8]*z+a[12]*w;
+   out[j+1]=a[1]*x+a[5]*y+a[9]*z+a[13]*w;
+   out[j+2]=a[2]*x+a[6]*y+a[10]*z+a[14]*w;
+   out[j+3]=a[3]*x+a[7]*y+a[11]*z+a[15]*w;
+ }
  return out;
 }
+function multiply(a,b){return multiplyInto(new Float32Array(16),0,a,b);}
+
 function inverseRigid(a){
  const o=[a[0],a[4],a[8],0,a[1],a[5],a[9],0,a[2],a[6],a[10],0,0,0,0,1];
  for(let i=0;i<3;i++)o[12+i]=-(o[i]*a[12]+o[4+i]*a[13]+o[8+i]*a[14]);
  return o;
 }
 function local({rot,pivot:p},track){
- const [x,y,z]=rot.map((v,i)=>(v+(track?.rotation?.[i]??0))*RAD);
+ const r=track?.rotation,x=(rot[0]+(r?.[0]??0))*RAD,y=(rot[1]+(r?.[1]??0))*RAD,z=(rot[2]+(r?.[2]??0))*RAD;
  const a=Math.cos(x),b=Math.sin(x),c=Math.cos(y),d=Math.sin(y),e=Math.cos(z),f=Math.sin(z);
  const [sx,sy,sz]=track?.scale??ONE,t=track?.position??ZERO;
  const o=[e*c*sx,f*c*sx,-d*sx,0,
@@ -79,15 +86,15 @@ function local({rot,pivot:p},track){
 export function compileMobRig(bones,animations){
  const ids=new Set(bones.map(b=>b.id).filter(Boolean));
  if(bones.filter(b=>b.id).length!==ids.size)throw Error('Each bone group must have a unique ID.');
- const clips=readPlayerClips(animations,ids,MOB_CLIPS),rest=[],inv=[];
+ const clips=readPlayerClips(animations,ids,MOB_CLIPS),rest=[],inv=[],locals=[],restSkin=[];
  for(const [i,b] of bones.entries()){
-   const bind=local(b);
+   const bind=locals[i]=local(b);
    rest[i]=b.parent<0?bind:multiply(rest[b.parent],bind);
-   inv[i]=inverseRigid(rest[i]);
+   inv[i]=inverseRigid(rest[i]);restSkin[i]=multiply(rest[i],inv[i]);
  }
  const bind=new Float32Array((bones.length+1)*16);
  for(let i=0;i<=bones.length;i++)bind.set(ID,i*16);
- return {bones,inv,clips,bind};
+ return {bones,inv,clips,bind,rest,locals,restSkin};
 }
 const wrap=n=>((n%1)+1)%1;
 const clamp=n=>Math.max(0,Math.min(1,n));
@@ -106,12 +113,19 @@ export function mobPose(rig,m){
  if(!m.previewState&&(state==='walk'||state==='run'||state==='repelled')&&clip!==clips.get('idle')&&clip.loop)
    progress=(m.gaitPhase??m.walk??0)/TAU;
  progress=clip.loop?wrap(progress):clamp(progress);
- const track=samplePlayerClip(clip,progress),world=[];
+ const track=samplePlayerClip(clip,progress),world=[],changed=[];
  const palette=new Float32Array(rig.bind.length);palette.set(ID);
  for(const [i,b] of rig.bones.entries()){
-   const pose=local(b,track.get(b.id));
+   const motion=track.get(b.id),parentChanged=b.parent>=0&&changed[b.parent];
+   changed[i]=!!motion||!!parentChanged;
+   if(!changed[i]){
+     world[i]=rig.rest[i];
+     palette.set(rig.restSkin[i],(i+1)*16);
+     continue;
+   }
+   const pose=motion?local(b,motion):rig.locals[i];
    world[i]=b.parent<0?pose:multiply(world[b.parent],pose);
-   palette.set(multiply(world[i],rig.inv[i]),(i+1)*16);
+   multiplyInto(palette,(i+1)*16,world[i],rig.inv[i]);
  }
  return palette;
 }

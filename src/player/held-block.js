@@ -471,6 +471,18 @@ export function makeHeldRenderer(gl,link,faces,uvFor,tintFor,isIcon=()=>false,sh
       if(!g.count)return;
       submit(g.buffer,g.count,24,12,atlas,0,0,0,0,false,null,.42,0,0,model);
     },
+    // Adjacent foliage of one tree has identical material and lighting.
+    // Retain exact draw order and shader; only the transform differs.
+    drawGroup(type,projection,view,models,atlas,lighting,light=null){
+      if(!type||!atlas||!models.length)return;
+      this.draw(type,projection,view,models[0],atlas,lighting,light);
+      const g=geometry(type);
+      if(!g.count)return;
+      for(let i=1;i<models.length;i++){
+        gl.uniformMatrix4fv(u.uHeldModel,false,models[i]);
+        gl.drawArrays(gl.TRIANGLES,0,g.count);
+      }
+    },
     draw(type,projection,view,model,atlas,lighting,light=null,edge=0,goldEdge=false,rigGlow=null,omit=0,baked=null,warpClip=null,portalClip=null){
       if(!type||!atlas)return;
       const g=baked??geometry(type,omit,model?.bowPull);

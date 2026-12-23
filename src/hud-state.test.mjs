@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {commitTargetHud} from './ui/hud-state.js';
+let writes=0,hidden=true,text='',skill=false;
+const el={get hidden(){return hidden;},set hidden(v){writes++;hidden=v;},get textContent(){return text;},set textContent(v){writes++;text=v;},classList:{contains(){return skill;},toggle(name,v){assert.equal(name,'skill-reading');writes++;skill=v;}}};
+for(let i=0;i<600;i++)commitTargetHud(el,true,'',false);
+assert.equal(writes,0);
+commitTargetHud(el,false,'Iron Ore / 2.5s to mine',true);
+assert.equal(writes,3);assert.equal(text,'Iron Ore / 2.5s to mine');
+for(let i=0;i<600;i++)commitTargetHud(el,false,'Iron Ore / 2.5s to mine',true);
+assert.equal(writes,3);
+commitTargetHud(el,false,'Crop / 2s to ripen',true);assert.equal(writes,4);
+commitTargetHud(el,true,'',false);assert.equal(writes,7);
+console.log('HUD state mutations are change driven');

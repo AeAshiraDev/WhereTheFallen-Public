@@ -414,5 +414,8 @@
   "Grass through snow": "Grass through snow",
   "0% density disables decorative turf. Higher spread covers more of each block.": "0% density disables decorative turf. Higher spread covers more of each block.",
   "Grass render radius": "Grass render radius",
-  "Grass distance LOD": "Grass distance LOD"
+  "Grass distance LOD": "Grass distance LOD",
+  "CPM GPU renderer (experimental)": "CPM GPU renderer (experimental)",
+  "WebGL2 only. Keeps full animation and model detail; disable to use the original CPU renderer.": "WebGL2 only. Keeps full animation and model detail; disable to use the original CPU renderer.",
+  "Requires WebGL2 (open the game with ?renderer=gl2). CPU renderer is active.": "Requires WebGL2 (open the game with ?renderer=gl2). CPU renderer is active."
 }

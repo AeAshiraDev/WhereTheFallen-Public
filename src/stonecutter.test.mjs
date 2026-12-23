@@ -10,7 +10,7 @@ for(const id of cutterInputs){
  assert.ok(BLOCK_BY_ID.has(id));
  for(const r of cutterRecipes(id)){assert.ok(BLOCK_BY_ID.has(r.output));assert.ok(r.count>0&&r.count<=2);methods++;}
 }
-assert.equal(cutterInputs.length,51);assert.equal(cutterRecipe('oak_planks','oak_planks_slab'),undefined);
+assert.equal(cutterInputs.length,67);assert.equal(cutterRecipe("bamboo_mosaic","bamboo_mosaic_slab"),undefined);assert.equal(cutterRecipe('oak_planks','oak_planks_slab'),undefined);
 assert.ok(fixtureMesh(STONECUTTER).boxes.length===5);assert.ok(fixtureItemMesh(STONECUTTER));assert.ok(BLOCK_BY_ID.has(STONECUTTER));
 for(const id of ['cutter_base','cutter_table','cutter_blade']){assert.ok(BLOCK_TEXTURE_NAMES.includes(id));assert.ok(drawFixtureTile(id,{fillRect(){}}));}
 assert.equal(miningRule(STONECUTTER,'iron_pickaxe').drop,STONECUTTER);
@@ -28,3 +28,4 @@ full.slots[0]={id:'stone',count:100};assert.equal(full.cutMaterial('stone','ston
 const partial=createSurvivalInventory();for(let i=0;i<45;i++)partial.slots[i]={id:'dirt',count:9999};partial.slots[0]={id:'stone',count:9999};partial.slots[1]={id:'stone_slab',count:9991};
 assert.equal(partial.cutMaterial('stone','stone_slab',true),8);assert.equal(partial.slots[0].count,9995);
 console.log(cutterInputs.length,'materials,',methods,'operations; atomic survival cutting, locked slots, save rollback, full/partial pack verified');
+

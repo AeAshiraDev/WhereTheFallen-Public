@@ -551,7 +551,8 @@ export function makeWorldMap(shell,{sample,paint,caveChunks,material,tree,player
   function tick(now){
     if(performance.now()>=nextCoreRefresh){nextCoreRefresh=performance.now()+400;refreshCores();}
     const vis=canShow();
-    launch.hidden=touchLaunch.hidden=!vis;mini.hidden=!vis||['map','pins','journal'].includes(state)||state!=='layout'&&!showMini();
+    const hideLaunch=!vis,hideMini=!vis||['map','pins','journal'].includes(state)||state!=='layout'&&!showMini();
+    if(launch.hidden!==hideLaunch)launch.hidden=hideLaunch;if(touchLaunch.hidden!==hideLaunch)touchLaunch.hidden=hideLaunch;if(mini.hidden!==hideMini)mini.hidden=hideMini;
     if(!vis||state==='pins'||state==='journal'||state!=='map'&&(mini.hidden||prefs.folded))return;
     reloadPins();
     if(now-since<27&&!dirty)return;
@@ -563,7 +564,7 @@ export function makeWorldMap(shell,{sample,paint,caveChunks,material,tree,player
       if(lastMiniCell!==test){const value=underground?.(p);if(value!==null){lastMiniCell=test;autoCave=!!value;}}
     }
     const isCave=isMini?prefs.layer==='cave'||prefs.layer==='auto'&&autoCave:caveEnabled,slice=isMini?y:level;
-    if(isMini){mini.dataset.layer=isCave?'cave':'surface';miniLabel.textContent=isCave?'Cave':'Surface';miniLabel.title=isCave?'Cave Y '+y+' | '+band+' block slice':'Surface';}
+    if(isMini){const layer=isCave?'cave':'surface',label=isCave?'Cave':'Surface',title=isCave?'Cave Y '+y+' | '+band+' block slice':'Surface';if(mini.dataset.layer!==layer)mini.dataset.layer=layer;if(miniLabel.textContent!==label)miniLabel.textContent=label;if(miniLabel.title!==title)miniLabel.title=title;}
     const v=isMini?{scale:w/(isCave?82:122),x:p.x,z:p.z}:view;
     const roster=companions();
     syncCompanions(roster);

@@ -203,9 +203,18 @@ export function createWorldDrops({waterline=null,solid=()=>false,loaded=()=>true
   function lineClear(ax,ay,az,bx,by,bz,radius=0){
     const dx=bx-ax,dy=by-ay,dz=bz-az;
     const count=Math.max(1,Math.ceil(Math.hypot(dx,dy,dz)/.13));
-    const obstructed=radius?hits:cell;
-    for(let i=1;i<=count;i++){
-      const t=i/count;if(obstructed(ax+dx*t,ay+dy*t,az+dz*t))return false;
+    if(radius){
+      for(let i=1;i<=count;i++){const t=i/count;if(hits(ax+dx*t,ay+dy*t,az+dz*t))return false;}
+    }else{
+      // Point rays sample at the same positions but visit each consecutive
+      // voxel once; full-block pickup/merge barriers cannot vary inside it.
+      let lx=NaN,ly=NaN,lz=NaN;
+      for(let i=1;i<=count;i++){
+        const t=i/count,x=Math.floor(ax+dx*t),y=Math.floor(ay+dy*t),z=Math.floor(az+dz*t);
+        if(x===lx&&y===ly&&z===lz)continue;
+        lx=x;ly=y;lz=z;
+        if(obstacle(x,y,z))return false;
+      }
     }
     return true;
   }

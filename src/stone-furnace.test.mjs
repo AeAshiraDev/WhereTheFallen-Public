@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {stoneFurnaceMesh,drawStoneFurnaceTile,FURNACE_VISUAL_TILES} from './render/stone-furnace.js';
 import {furnaceSmokeAnchor,makePixelFlames} from './render/pixel-effects.js';
-import {stationDisplayMesh} from './render/station-display.js';
+import {stationDisplayMesh,isStationDisplay} from './render/station-display.js';
 import {makeFurnaces,FORGE_KEY} from './survival/survival-furnace.js';
 import {BLOCK_BY_ID} from './art/block-catalog.js';
 for(let dir=0;dir<4;dir++){
@@ -23,3 +23,23 @@ const furn=makeFurnaces({getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)
 furn.load();assert.deepEqual([...furn.burningDisplayRows()],[['1,2,3',[null,'raw_iron',null]]]);
 furn.step(20);assert.deepEqual([...furn.burningDisplayRows()],[]);
 console.log('Stone furnace cavity, four oriented mouths, cold art, actual smelt material rows and unchanged machine tiles/collision verified.');
+
+const stack=(id,count)=>({id,count});
+const source=[stack('oak_log',5),null,null,stack('charcoal',2),null,null],faces=[{tile:'oak_log',corners:[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],shade:1}];
+for(let dir=0;dir<4;dir++){
+ const v=stationDisplayMesh('furnace',source,dir,()=>[0,0,1,1],id=>id,()=>faces);
+ assert.equal(v.length,7*6*6);
+ const y=v.filter((_,i)=>i%6===1);assert.equal(y.filter(n=>n<1).length,30);assert.equal(y.filter(n=>n>1).length,12);
+ for(let i=0;i<v.length;i+=6){assert.ok(v[i]>=0&&v[i]<=1);assert.ok(v[i+2]>=0&&v[i+2]<=1);}
+}
+const large=stationDisplayMesh('furnace',[stack('oak_log',9999),null,null,stack('charcoal',9999),null,null],0,()=>[0,0,1,1],id=>id,()=>faces);
+assert.ok(large.length>24*36&&large.length<7000);
+assert.ok(isStationDisplay(['furnace',1,2,3,null,source]));
+for(const n of [0,10000,1.5,NaN])assert.ok(!isStationDisplay(['furnace',1,2,3,null,[stack('oak_log',n),null,null,null,null,null]]));
+const m2=new Map([[FORGE_KEY,JSON.stringify([['5,2,3',{...st,burn:5,burnMax:5,input:[null,null,stack('oak_log',3)],out:[null,null,stack('charcoal',2)]}]])]]);
+const f2=makeFurnaces({getItem:k=>m2.get(k),setItem:(k,v)=>m2.set(k,v)});f2.load();
+assert.deepEqual([...f2.displayRows()][0][1], [null,null,stack('oak_log',3),null,null,stack('charcoal',2)]);
+f2.step(5);
+assert.deepEqual([...f2.displayRows()][0][1], [null,null,stack('oak_log',2),null,null,stack('charcoal',3)]);
+assert.equal([...f2.burningKeys()].length,0);f2.remove('5,2,3');assert.deepEqual([...f2.displayRows()],[]);
+console.log('Quantity exact, real transfer input to output, cold furnace persistence, orientation, bounded count geometry and safe room display validation.');

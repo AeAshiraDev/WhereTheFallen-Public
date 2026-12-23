@@ -121,7 +121,8 @@ export function makeFaceLightSampler(){
 
 // Keep normal light fields local and use flat byte storage instead of a Map
 // of coordinate strings. Bounds cover the radius of every emitter. Very
-// spread out or nonstandard fields retain the sparse/reference path.
+// spread out fields use numeric sparse storage; extreme/nonstandard fields
+// retain the reference path. A wider dense field is bounded to 256 KiB.
 export function localBlockLight(sources,passable,levelOf=emitterLevel,seedInSolid=false,target=null){
   if(!sources.length)return blockLight(sources,passable,levelOf,seedInSolid);
   const strengths=new Uint8Array(sources.length);
@@ -136,30 +137,32 @@ export function localBlockLight(sources,passable,levelOf=emitterLevel,seedInSoli
     hx=Math.max(hx,x+r);hy=Math.max(hy,y+r);hz=Math.max(hz,z+r);
   }
   const w=hx-lx+1,h=hy-ly+1,d=hz-lz+1,layer=w*h,size=layer*d;
-  if(size>98304)return blockLight(sources,passable,levelOf,seedInSolid);
+  if(size>8388608||w>2048||h>2048||d>2048)return blockLight(sources,passable,levelOf,seedInSolid);
   // A path that cannot reach a requested X/Z cell before its residual
   // light expires cannot contribute to any rendered face in that chunk.
   // The full reference is retained lazily for custom models sampling outside.
   const clipped=!seedInSolid&&target&&target.length===4&&target.every(Number.isSafeInteger)&&target[0]<=target[2]&&target[1]<=target[3];
   const distX=clipped?Uint16Array.from({length:w},(_,i)=>Math.min(65535,Math.max(0,target[0]-lx-i,lx+i-target[2]))):null;
   const distZ=clipped?Uint16Array.from({length:d},(_,i)=>Math.min(65535,Math.max(0,target[1]-lz-i,lz+i-target[3]))):null;
-  const levels=new Int8Array(size),queue=[];
+  const dense=size<=262144,levels=dense?new Int8Array(size):null,sparse=dense?null:new Map(),queue=[];
+  const get=i=>dense?levels[i]:sparse.get(i)??0;
+  const set=(i,n)=>{if(dense)levels[i]=n;else sparse.set(i,n);};
   let full=null;
   const index=(x,y,z)=>x-lx+(y-ly)*w+(z-lz)*layer;
   function offer(x,y,z,i,n){
-    const old=levels[i];
+    const old=get(i);
     if(old===-1||old>=n)return;
     if(clipped&&distX[x-lx]+distZ[z-lz]>=n)return;
     if(!passable(x,y,z)){
       // A seed placed in solid may already carry light; keep its value.
-      if(!old)levels[i]=-1;
+      if(!old)set(i,-1);
       return;
     }
-    levels[i]=n;queue.push(i*16+n);
+    set(i,n);queue.push(i*16+n);
   }
   for(let k=0;k<sources.length;k++){
     const {x,y,z}=sources[k],n=strengths[k],i=index(x,y,z);
-    if(seedInSolid){levels[i]=n;queue.push(i*16+n);}
+    if(seedInSolid){set(i,n);queue.push(i*16+n);}
     else offer(x,y,z,i,n);
   }
   for(let k=0;k<queue.length;k++){
@@ -182,6 +185,6 @@ export function localBlockLight(sources,passable,levelOf=emitterLevel,seedInSoli
       full??=localBlockLight(sources,passable,levelOf,seedInSolid);
       return full(x,y,z);
     }
-    return Math.max(0,levels[a+b*w+c*layer]);
+    return Math.max(0,get(a+b*w+c*layer));
   };
 }

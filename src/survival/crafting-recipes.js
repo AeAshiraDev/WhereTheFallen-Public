@@ -60,6 +60,7 @@ export const RECIPES = [
   ['sandstone',1,['sand sand','sand sand']],
   ['slate',4,['shale shale','shale shale']],
   ['camp_bunk',1,['plank plank','stick stick']],
+  ...DYE_COLORS.map(c=>[c.key+'_bed',1,[Array(3).fill(c.key+'_wool').join(' '),'plank plank plank']]),
   ['wooden_hoe',1,['plank plank','. stick']],
   ['berry_seed',2,['wildberry']],
   ['torch',4,['coal','stick']],

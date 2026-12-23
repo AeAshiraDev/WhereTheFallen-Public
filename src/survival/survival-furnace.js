@@ -11,7 +11,7 @@ const logs=['oak_log','poplar_log','pine_log',...biomeMaterials.filter(b=>b.mate
 const leaves=['oak_leaves','pine_leaves','red_leaves','orange_leaves','yellow_leaves',...biomeMaterials.filter(b=>b.material==='foliage').map(b=>b.id)];
 const plants=Object.values(BIOME_DECOR).filter(b=>b.plant&&!b.rock).map(b=>b.id);
 const FUELS=new Map([
-  ['coal',40],['charcoal',40],...PLANK_IDS.map(id=>[id,10]),['stick',5],
+  ['coal',40],['charcoal',40],...PLANK_IDS.filter(id=>id!=='crimson_planks'&&id!=='warped_planks').map(id=>[id,10]),['stick',5],
   ...logs.map(id=>[id,10]),
   ...[...leaves,...plants,'moss_block','mushroom_stem','mushroom_cap','berry_seed'].map(id=>[id,2.5]),
   ['bamboo',5],['dead_shrub',5],
@@ -325,6 +325,9 @@ export function makeFurnaces(storage,{skills=()=>({}),produced=()=>{}}={}){
       if(ids.some(Boolean))yield [id,ids];
     }
   }
-  return {load,save,reset,remove,takeBrokenStation,relocateStations,step,burningKeys,burningSmokeRows,burningDisplayRows,move,spreadHeld,dropStack,quickMove,fuelTime,takeAll,canMove:(...args)=>!!plan(...args),get:id=>clone(get(id)),hasContents:id=>filled(get(id)),
+  // Stored inputs and finished outputs remain visible even after fuel runs out.
+  function* displayRows(){for(const [id,s] of stations)if(s.input.some(Boolean)||s.out.some(Boolean))yield [id,[...s.input,...s.out].map(item=>item?{id:item.id,count:item.count}:null)];}
+  return {load,save,reset,remove,takeBrokenStation,relocateStations,step,burningKeys,burningSmokeRows,burningDisplayRows,displayRows,move,spreadHeld,dropStack,quickMove,fuelTime,takeAll,canMove:(...args)=>!!plan(...args),get:id=>clone(get(id)),hasContents:id=>filled(get(id)),
     get revision(){return revision;}};
 }
+

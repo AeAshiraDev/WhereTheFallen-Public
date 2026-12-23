@@ -1,3 +1,4 @@
+import {DECOR_SHAPES,rotateDecorBox,decorRecipes} from './catalog-decor.js?v=1';
 import {WOOD_FAMILIES} from './wood-families.js?v=1';
 import {MASONRY} from './masonry.js?v=1';
 import {DYE_COLORS} from './dye-colors.js?v=1';
@@ -8,7 +9,8 @@ export const BUILDING_MATERIALS=Object.freeze([
  ['slate','Slate'],['granite','Granite'],['limestone','Limestone'],['basalt','Basalt'],
  ['blackstone','Blackstone'],['terra_cotta','Terracotta'],['glass_block','Clear Glass'],
  ...DYE_COLORS.map(c=>[c.glass,c.name+' Stained Glass']),
- ...DYE_COLORS.map(c=>['color_block_'+c.key,c.name+' Stone']),...MASONRY.map(([id,name])=>[id,name])
+ ...DYE_COLORS.map(c=>['color_block_'+c.key,c.name+' Stone']),...MASONRY.map(([id,name])=>[id,name]),
+ ...[['smooth_stone','Smooth Stone'],['mossy_cobblestone','Mossy Cobblestone'],['polished_diorite','Polished Diorite'],['polished_andesite','Polished Andesite'],['tuff_bricks','Tuff Bricks'],['deepslate_bricks','Deepslate Bricks'],['deepslate_tiles','Deepslate Tiles'],['quartz_block','Quartz'],['quartz_bricks','Quartz Bricks'],['prismarine_bricks','Prismarine Bricks'],['end_stone_bricks','End Stone Bricks'],['mud_bricks','Mud Bricks'],['red_sandstone','Red Sandstone'],['cut_red_sandstone','Cut Red Sandstone'],['polished_blackstone','Polished Blackstone'],['polished_blackstone_bricks','Polished Blackstone Bricks'],['bamboo_planks','Bamboo'],['bamboo_mosaic','Bamboo Mosaic'],['crimson_planks','Crimson'],['warped_planks','Warped']]
 ]);
 const byId=new Map(),materials=new Map(),dirs=[[0,-1],[1,0],[0,1],[-1,0]];
 export const SHAPES=['straight','inner_left','inner_right','outer_left','outer_right'];
@@ -23,11 +25,12 @@ for(const [base,name] of BUILDING_MATERIALS){
  }
  materials.set(base,name);
 }
+for(const decor of DECOR_SHAPES)for(let dir=0;dir<decor.directions;dir++){const id=dir?decor.id+'_dir'+dir:decor.id;byId.set(id,{kind:'decor',dir,base:decor.base,item:decor.id,decor});}
 export const buildingShape=id=>byId.get(id);
 export const buildingItem=id=>byId.get(id)?.item??id;
-export function buildingDefinitions(){return [...byId].map(([id,s])=>({id,name:materials.get(s.base)+(s.kind==='slab'?' Slab':' Stairs'),partial:s.kind==='stairs'||s.half!=='double',internal:id!==s.item,baseMaterial:s.base}));}
+export function buildingDefinitions(){return [...byId].map(([id,s])=>({id,name:s.kind==='decor'?s.decor.name:materials.get(s.base)+(s.kind==='slab'?' Slab':' Stairs'),partial:s.kind==='stairs'||s.half!=='double',internal:id!==s.item,baseMaterial:s.base,...(s.decor?.catalogOnly?{catalogOnly:true}:{})}));}
 export function slabPlacement(item,half){const s=byId.get(item);return s?.kind==='slab'?slabId(s.base,half):item;}
-export function stairPlacement(item,yaw,top){const s=byId.get(item);if(s?.kind!=='stairs')return item;return stairId(s.base,((Math.round(yaw/(Math.PI/2))%4)+4)%4,top,'straight');}
+export function stairPlacement(item,yaw,top){const s=byId.get(item);if(s?.kind==='decor'){const d=((Math.round(yaw/(Math.PI/2))%s.decor.directions)+s.decor.directions)%s.decor.directions;return d?s.item+'_dir'+d:s.item;}if(s?.kind!=='stairs')return item;return stairId(s.base,((Math.round(yaw/(Math.PI/2))%4)+4)%4,top,'straight');}
 const turn=(d,n)=>(d+n+4)%4;
 const same=(a,b)=>a?.kind==='stairs'&&b?.kind==='stairs'&&a.top===b.top;
 export function resolveStair(id,x,y,z,read){
@@ -47,6 +50,7 @@ const cache=new Map();
 function makeBoxes(id){
  const s=byId.get(id);if(!s)return null;
  const tile=null;
+ if(s.kind==='decor')return s.decor.boxes.map(b=>pixelBox(rotateDecorBox(b.bounds,s.dir),b.tile?{all:b.tile}:null));
  if(s.kind==='slab'){
   const lo=s.half==='top'?.5:0,hi=s.half==='bottom'?.5:1;
   const p=pixelBox([0,lo,0,1,hi,1],tile);
@@ -55,7 +59,7 @@ function makeBoxes(id){
  }
  const cells=new Set();
  const forward=(x,z)=>s.dir===0?z===0:s.dir===1?x===1:s.dir===2?z===1:x===0;
-
+ 
  const onLeft=(x,z)=>s.dir===0?x===0:s.dir===1?z===0:s.dir===2?x===1:z===1;
  for(let x=0;x<2;x++)for(let z=0;z<2;z++){
   const f=forward(x,z),l=onLeft(x,z);
@@ -84,10 +88,10 @@ export function buildingBounds(id){
  const boxes=buildingHitboxes(id);if(!boxes)return null;
  return [0,1,2].map(i=>Math.min(...boxes.map(b=>b[i]))).concat([3,4,5].map(i=>Math.max(...boxes.map(b=>b[i]))));
 }
-export function buildingRecipes(){return BUILDING_MATERIALS.flatMap(([base])=>[
+export function buildingRecipes(){return [...decorRecipes(),...BUILDING_MATERIALS.flatMap(([base])=>[
  [slabId(base,'bottom'),6,[base+' '+base+' '+base]],
  [stairId(base,0,false,'straight'),4,[base+' . .',base+' '+base+' .',base+' '+base+' '+base]]
-]);}
+])];}
 
 
 // A double slab is one world cell and yields two slabs when mined.
@@ -114,8 +118,19 @@ export function placementHalf(normal,hitY){
 // // Work on the same half-block grid as slabs and stairs. A single occupancy
 // boundary prevents coincident faces between pieces and with the world.
 export function buildingPreviewSurface(rows,readWorld=()=>null){
- const occupied=new Set(),key=(x,y,z)=>[x,y,z].join(',');
- for(const [x,y,z,id] of rows)for(const {bounds:b} of buildingMesh(id)?.boxes??[]){
+ const occupied=new Set(),key=(x,y,z)=>[x,y,z].join(',');const decorFaces=[];
+ for(const [x,y,z,id] of rows){
+  if(buildingShape(id)?.kind!=='decor')continue;if(readWorld(x,y,z)===true)continue;
+  const origin=[x,y,z];
+  for(const {bounds:b} of buildingMesh(id).boxes)for(let axis=0;axis<3;axis++)for(const sign of [-1,1]){
+   const coord=b[axis+(sign>0?3:0)],adj=origin.slice();adj[axis]+=sign;
+   if(coord===(sign>0?1:0)&&readWorld(...adj)===true)continue;
+   const other=[0,1,2].filter(k=>k!==axis),points=[];
+   for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){const p=origin.slice();p[axis]+=coord;p[other[0]]+=b[other[0]+u*3];p[other[1]]+=b[other[1]+v*3];points.push(p);}
+   if(sign!==(axis===1?-1:1))points.reverse();decorFaces.push({axis,plane:origin[axis]+coord,points});
+  }
+ }
+ for(const [x,y,z,id] of rows.filter(row=>buildingShape(row[3])?.kind!=='decor'))for(const {bounds:b} of buildingMesh(id)?.boxes??[]){
   for(let a=Math.round(b[0]*2);a<Math.round(b[3]*2);a++)
    for(let c=Math.round(b[1]*2);c<Math.round(b[4]*2);c++)
     for(let d=Math.round(b[2]*2);d<Math.round(b[5]*2);d++)occupied.add(key(x*2+a,y*2+c,z*2+d));
@@ -132,7 +147,7 @@ export function buildingPreviewSurface(rows,readWorld=()=>null){
   const p=[(a+.5)/2-x,(b+.5)/2-y,(c+.5)/2-z];
   return boxes.some(box=>p.every((v,i)=>v>box[i]&&v<box[i+3]));
  }
- const faces=[],sides=[
+ const faces=decorFaces,sides=[
   [0,-1],[0,1],[1,-1],[1,1],[2,-1],[2,1]
  ];
  for(const cell of occupied){
@@ -171,4 +186,5 @@ export function buildingPreviewFaces(rows,ox=0,oz=0,readWorld){
  }
  return new Float32Array(out);
 }
+
 

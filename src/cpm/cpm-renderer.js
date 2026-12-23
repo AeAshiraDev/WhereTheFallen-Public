@@ -13,8 +13,11 @@ import { makePlayerClipSampler, playerChannels } from '../player/vanilla-animati
 
 const identity = () => [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
 function multiply(a,b) {
-  const out = new Array(16).fill(0);
-  for (let c=0;c<4;c++) for (let r=0;r<4;r++) for (let k=0;k<4;k++) out[c*4+r] += a[k*4+r]*b[c*4+k];
+  const out=new Array(16);
+  for(let c=0;c<16;c+=4){
+    const b0=b[c],b1=b[c+1],b2=b[c+2],b3=b[c+3];
+    for(let r=0;r<4;r++)out[c+r]=0+a[r]*b0+a[4+r]*b1+a[8+r]*b2+a[12+r]*b3;
+  }
   return out;
 }
 function transform(m,p) { return [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]]; }
@@ -41,8 +44,14 @@ const faces = [
 ];
 function defaultUV(p,face) {
   const t=Math.abs(p.textureSize||1), u=(p.u||0)*t,v=(p.v||0)*t, w=Math.ceil(Math.abs(p.size.x||0)*t),h=Math.ceil(Math.abs(p.size.y||0)*t),d=Math.ceil(Math.abs(p.size.z||0)*t);
-  const rect={west:[u,v+d,u+d,v+d+h],north:[u+d,v+d,u+d+w,v+d+h],east:[u+d+w,v+d,u+d+w+d,v+d+h],south:[u+d+w+d,v+d,u+d+w+d+w,v+d+h],up:[u+d,v,u+d+w,v+d],down:[u+d+w,v+d,u+d+w+w,v]}[face];
-  return {sx:rect[0],sy:rect[1],ex:rect[2],ey:rect[3],rot:'0'};
+  switch(face){
+    case 'west':return {sx:u,sy:v+d,ex:u+d,ey:v+d+h,rot:'0'};
+    case 'north':return {sx:u+d,sy:v+d,ex:u+d+w,ey:v+d+h,rot:'0'};
+    case 'east':return {sx:u+d+w,sy:v+d,ex:u+d+w+d,ey:v+d+h,rot:'0'};
+    case 'south':return {sx:u+d+w+d,sy:v+d,ex:u+d+w+d+w,ey:v+d+h,rot:'0'};
+    case 'up':return {sx:u+d,sy:v,ex:u+d+w,ey:v+d,rot:'0'};
+    default:return {sx:u+d+w,sy:v+d,ex:u+d+w+w,ey:v,rot:'0'};
+  }
 }
 export function makeGeometry(config, poses = new Map(), options = {}) {
   const vertices=[], glowVertices=[]; const tw=config.skinSize?.x||64, th=config.skinSize?.y||64;
@@ -56,7 +65,10 @@ export function makeGeometry(config, poses = new Map(), options = {}) {
   let headRanges=null;
   const roots={head:[0,0,0],body:[0,0,0],left_arm:[5,2,0],right_arm:[-5,2,0],left_leg:[2,12,0],right_leg:[-2,12,0]};
   function visit(part,parent,visible=true) {
-    const state=poses.get(part.storeID);
+    if(!visible)return;const state=poses.get(part.storeID);
+    const shown=state?.visible??(part.show!==false&&part.hidden!==true);
+    // An invisible parent suppresses every child in the original traversal.
+    if(!shown)return;
     let animated=state;
     if(part.bbBone&&options.bbFrame){
       const vector=o=>[o?.x??0,o?.y??0,o?.z??0];
@@ -66,7 +78,6 @@ export function makeGeometry(config, poses = new Map(), options = {}) {
       animated={pos:pos.map((n,i)=>n+bb.position[i]),rotation:rot.map((n,i)=>n+bb.rotation[i]*180/Math.PI),scale:scale.map((n,i)=>n*bb.scale[i])};
     }
     const matrix=multiply(parent,partMatrix(part,animated));
-    const shown=visible&&(state?.visible??(part.show!==false&&part.hidden!==true));
     const size=part.size;
     if(shown && size && (size.x||size.y||size.z)) {
       const off=part.offset||{}, sc=part.scale||{}, inflate=part.mcScale||0;
@@ -75,6 +86,7 @@ export function makeGeometry(config, poses = new Map(), options = {}) {
       const textured=part.texture!==false;
       const color=(part.recolor || !textured) ? (Number.parseInt(part.color||'ffffff',16) || 0) : 0xffffff;
       const tint=state && (part.recolor||!textured) ? state.color.map(c=>c/255) : [((color>>16)&255)/255,((color>>8)&255)/255,(color&255)/255];
+      const transformed=new Array(8),mirrored=part.mirror&&!part.faceUV,dest=part.glow?glowVertices:vertices;
       for(const [name,corners,shade] of faces) {
         const uvFace=part.javaSkinUV?(name==='west'?'east':name==='east'?'west':name):name;
         const bb=part.bbUV?.[name];
@@ -83,12 +95,12 @@ export function makeGeometry(config, poses = new Map(), options = {}) {
         if(!uv) continue;
         const turns=((Math.round(Number(uv.rot||0)/90)%4)+4)%4;
         for(const index of [0,1,2,0,2,3]){
-          const c=corners[index],mirrored=part.mirror&&!part.faceUV;
-          const v=transform(matrix,[origin[0]+extent[0]*(mirrored?1-c[0]:c[0]),origin[1]+extent[1]*c[1],origin[2]+extent[2]*c[2]]);
+          const c=corners[index],key=c[0]+2*c[1]+4*c[2];
+          const v=transformed[key]??(transformed[key]=transform(matrix,[origin[0]+extent[0]*(mirrored?1-c[0]:c[0]),origin[1]+extent[1]*c[1],origin[2]+extent[2]*c[2]]));
           const uvIndex=part.faceUV?(index+turns+3)%4:(index+3)%4;
           const farU=uvIndex!==0&&uvIndex!==1;
           const u=farU!==!!part.javaSkinUV?uv.ex:uv.sx,texV=uvIndex!==0&&uvIndex!==3?uv.ey:uv.sy;
-          (part.glow?glowVertices:vertices).push(v[0]/16,-v[1]/16+1.5,v[2]/16,(bb?bb[index][0]:u)/tw,(bb?bb[index][1]:texV)/th,part.glow?1:shade,...tint,textured?1:0);
+          dest.push(v[0]/16,-v[1]/16+1.5,v[2]/16,(bb?bb[index][0]:u)/tw,(bb?bb[index][1]:texV)/th,part.glow?1:shade,tint[0],tint[1],tint[2],textured?1:0);
         }
       }
     }
@@ -154,7 +166,8 @@ export function makeGeometry(config, poses = new Map(), options = {}) {
     for(const child of root.children||[]) visit(child,matrix);
     if(head)headRanges=[[head[0],vertices.length/10],[head[1],glowVertices.length/10]];
   }
-  return { headRanges, data: new Float32Array([...vertices,...glowVertices]), normalCount: vertices.length/10, glowCount: glowVertices.length/10 };
+  const data=new Float32Array(vertices.length+glowVertices.length);data.set(vertices);data.set(glowVertices,vertices.length);
+  return {headRanges,data,normalCount:vertices.length/10,glowCount:glowVertices.length/10};
 }
 function shader(gl,type,source) { const s=gl.createShader(type);gl.shaderSource(s,actorSource(gl,type,source));gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(s);gl.deleteShader(s);throw new Error(message);}return s; }
 function handAnchor(data) {

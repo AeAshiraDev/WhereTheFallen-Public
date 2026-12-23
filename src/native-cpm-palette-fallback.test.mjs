@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {materializePalette} from './cpm/cpm-gpu-palette.js';
+const p=[1,0,0,.25,0,1,0,.5,0,0,1,.75],o=[1,0,0,0,1,0,0,0,1],p2=[0,0,1,.5,0,-1,0,1.5,1,0,0,.5],o2=[0,0,1,0,-1,0,1,0,0];
+const local=new Float64Array([1,0,0,0,0,0,.1,.2,1,0,0,.3,.2,1,1,0,.3,.4,0,1,0,.1,.4]);
+const c={spec:{local,vertices:4},p,o,p2,o2,rgba:[.125,.5,1,.75],head:1};
+const palette={valid:true,vertices:4,shade:false,commands:[c]};
+let result=materializePalette({vertices:null,palette,uv:3,stride:12});
+assert.deepEqual(Array.from(result.slice(0,12)),Array.from(new Float32Array([1.25,1,.75,.1,.2,.125,.5,1,.75,0,0,1])));
+assert.deepEqual(Array.from(result.slice(12,24)),Array.from(new Float32Array([1.25,1,1.75,.3,.2,.125,.5,1,.75,0,0,1])));
+assert.deepEqual(Array.from(result.slice(24,36)),Array.from(new Float32Array([1.25,0,1.75,.3,.4,.125,.5,1,.75,0,0,1])));
+result=materializePalette({vertices:null,palette,uv:0,stride:7});
+assert.deepEqual(Array.from(result.slice(0,7)),[1.25,1,.75,.125,.5,1,.75]);
+const original=new Float32Array([1,2,3]);assert.equal(materializePalette({vertices:original}),original);
+palette.shade=true;result=materializePalette({vertices:null,palette,uv:3,stride:12});
+assert.equal(result[5],Math.fround(.125*(0.6000000238418579+0.4000000059604645*0.5659199953079224)));assert.equal(result[6],Math.fround(.5*(0.6000000238418579+0.4000000059604645*0.5659199953079224)));assert.equal(result[8],.75);
+console.log('Compact CPU fallback preserves both transforms, UV, normals, color, textureless layout and alpha.');

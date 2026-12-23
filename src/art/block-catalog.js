@@ -8,7 +8,7 @@ import {portalBlocks} from './portal-block-art.js?v=portal1';
 import {AIR_VENT_VARIANTS,WHEEL_VARIANTS,RIG_SIDE_WHEEL} from '../world/vehicle-layout.js?v=overworld1024';
 import {HATCH,HATCH_VARIANTS} from '../survival/deck-hatch.js?v=1';
 import {STATION_PARTS,CABINET_TILES} from '../survival/placed-stations.js?v=cabinet-lock4';
-import {BED_ITEM,BED_PARTS,FURNITURE_TILES} from '../survival/furniture.js?v=building1';
+import {BED_ITEM,BED_PARTS,COLORED_BEDS,bedPart,colorBedTile,FURNITURE_TILES} from '../survival/furniture.js?v=building1';
 import {FIXTURES,FIXTURE_PARTS,FIXTURE_TILES} from '../survival/architecture.js?v=glass-solo2';
 import {logEndNames} from './block-art.js?v=woodland1';
 import {CAVE_LIGHT_COLORS,CAVE_LIGHT_IDS as LIMINAL_LIGHTS} from '../world/cave-light-colors.js?v=1';
@@ -163,7 +163,8 @@ for(const id of HATCH_VARIANTS)BLOCK_BY_ID.set(id,{...BLOCK_BY_ID.get(HATCH),id,
 for(const [i,id] of AIR_VENT_VARIANTS.entries())BLOCK_BY_ID.set(id,{...BLOCK_BY_ID.get('rig_air_vent'),id,internal:true,
   textures:{all:'outpost_frame',[["right","left","top","bottom","front","back"][i]]:'rig_air_vent_panel'}});
 for(const id of REPAIR_BENCH_PARTS)BLOCK_BY_ID.set(id,{...BLOCK_BY_ID.get(REPAIR_BENCH),id,internal:true});
-for(const id of BED_PARTS)BLOCK_BY_ID.set(id,{...BLOCK_BY_ID.get(BED_ITEM),id,internal:true});
+for(const c of COLORED_BEDS)BLOCK_BY_ID.set(c.id,{id:c.id,name:c.name,partial:true,textures:{top:colorBedTile(c.id,'foot'),side:colorBedTile(c.id,'edge'),bottom:'bunk_native_wood'}});
+for(const id of BED_PARTS)BLOCK_BY_ID.set(id,{...BLOCK_BY_ID.get(bedPart(id).item),id,internal:true});
 for(const block of FIXTURES)BLOCK_BY_ID.set(block.id,block);
 for(const [id,item] of FIXTURE_PARTS)BLOCK_BY_ID.set(id,{...BLOCK_BY_ID.get(item),id,internal:true});
 for(const tile of ['furnace_top',...FURNACE_VISUAL_TILES,...FURNITURE_TILES,...CABINET_TILES,...FIXTURE_TILES,...PEBBLE_SURFACES,...logEndNames,...HIGHLAND_TEXTURE_NAMES,...BIOME_MATERIAL_NAMES,...Object.keys(BIOME_DECOR)])if(!BLOCK_TEXTURE_NAMES.includes(tile))BLOCK_TEXTURE_NAMES.push(tile);

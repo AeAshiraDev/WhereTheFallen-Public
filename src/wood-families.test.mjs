@@ -25,5 +25,6 @@ for(const [key] of EXTRA_WOODS){
  const door=doorPlacement(0,1,0,0,()=>true,key+'_door');const read=(x,y,z)=>door.find(a=>a[0]===x&&a[1]===y&&a[2]===z)?.[3];assert.equal(toggleDoor(0,1,0,door[0][3],read).length,2);assert.ok(fixtureMesh(door[0][3]));
  assert.ok(drawMaterialTile('fixture_'+key+'_door_top_back',ctx));assert.ok(lanternMesh(key+'_lantern'));assert.ok(drawLanternFace('lantern_'+key+'_light',ctx));assert.ok(isLightEmitter(key+'_lantern'));
 }
-assert.equal(PLANK_IDS.length,10);
-console.log('10 plank families; 7 new log crafts, generic craft, fuel, fixtures, doors, lanterns and textures verified.');
+assert.equal(PLANK_IDS.length,13);
+console.log('13 plank materials; 10 native tree families; 7 new log crafts, generic craft, fuel, fixtures, doors, lanterns and textures verified.');
+
